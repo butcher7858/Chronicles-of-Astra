@@ -240,8 +240,9 @@ function bindInput(){
   cv.addEventListener('pointerdown',e=>{
     if(!G.started||P.dead)return;
     if(e.pointerType==='touch')document.body.classList.add('touch');
+    const isTouch=e.pointerType==='touch'||document.body.classList.contains('touch');
     const w=screenToWorld(e.clientX,e.clientY);
-    clickWorld(w.x,w.y,e.button===2);
+    clickWorld(w.x,w.y,e.button===2||isTouch);
     hideTip();
     if(e.button===2 && P.target && (P.target.isPlayer || P.target.bot)){
       const tm=$('targetMenu');
@@ -284,24 +285,37 @@ function bindInput(){
   const jend=e=>{if(e.pointerId===jid){jid=null;G.joy=null;G.sprintToggle=false;knob.style.transform=''}};
   joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
   
-  if($('tbAtk'))$('tbAtk').onclick=()=>{P.autoAtk=true;if(!P.target)cycleTarget()};
-  if($('tbAct'))$('tbAct').onclick=()=>{if(typeof checkNoticeBoardInteract!=='function'||!checkNoticeBoardInteract())interact()};
-  if($('tbDodge'))$('tbDodge').onclick=dodge;
-  if($('tbMountM'))$('tbMountM').onclick=toggleMount;
-  if($('tbTargetM'))$('tbTargetM').onclick=cycleTarget;
-  if($('tbQuick1'))$('tbQuick1').onclick=()=>{if(typeof useQuick==='function')useQuick(0);else usePotion('hp')};
-  if($('tbRun'))$('tbRun').onclick=()=>{G.sprintToggle=!G.sprintToggle;syncToggles()};
+  const bindTap=(id,fn)=>{
+    const el=$(id);if(!el)return;
+    el.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='touch')document.body.classList.add('touch');
+      e.preventDefault();e.stopPropagation();
+      fn();
+    });
+  };
+  bindTap('tbAtk',()=>{P.autoAtk=true;if(!P.target)cycleTarget()});
+  bindTap('tbAct',()=>{if(typeof checkNoticeBoardInteract!=='function'||!checkNoticeBoardInteract())interact()});
+  bindTap('tbDodge',dodge);
+  bindTap('tbMountM',toggleMount);
+  bindTap('tbTargetM',cycleTarget);
+  bindTap('tbQuick1',()=>{if(typeof useQuick==='function')useQuick(0);else usePotion('hp')});
+  bindTap('tbRun',()=>{G.sprintToggle=!G.sprintToggle;syncToggles()});
+
+  bindTap('bChatMobile',()=>{if($('chat'))$('chat').classList.toggle('open');const m=$('menu');if(m)m.classList.remove('open')});
+  bindTap('bQuestMobile',()=>{togglePanel('pQuest');const m=$('menu');if(m)m.classList.remove('open')});
+  bindTap('bInvMobile',()=>{togglePanel('pInv');const m=$('menu');if(m)m.classList.remove('open')});
 
   const mToggle=$('btnMobileMenuToggle');
   if(mToggle){
-    mToggle.onclick=()=>{
+    mToggle.addEventListener('pointerdown',e=>{
+      e.preventDefault();e.stopPropagation();
       const menu=$('menu');
       if(menu){
         menu.hidden=false;
         menu.classList.toggle('open');
         mToggle.style.color=menu.classList.contains('open')?'#fff':'var(--gold)';
       }
-    };
+    });
   }
   const menuEl=$('menu');
   if(menuEl){

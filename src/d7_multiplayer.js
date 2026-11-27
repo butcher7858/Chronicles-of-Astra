@@ -63,8 +63,14 @@ const MP={
         const e=MP.remote[d.id];if(!e)return;
         e.tx=d.x;e.ty=d.y;e.dir=d.d>=0?1:-1;e.mounted=!!d.mo;e.mountType=d.mt||'horse';e.lastPos=Date.now();
         if(d.l)e.level=d.l;
+        if(d.hp!==undefined){e.hp=d.hp;e.maxhp=d.mhp||e.maxhp||100;e.res=d.res||0;e.maxres=d.mres||100}
+        if(typeof PARTY!=='undefined'&&PARTY.inParty()){
+          const pm=PARTY.members.find(m=>m.id===d.id);
+          if(pm){pm.hp=e.hp;pm.maxhp=e.maxhp;pm.res=e.res;pm.maxres=e.maxres;pm.level=e.level;if(typeof renderPartyFrame==='function')renderPartyFrame()}
+        }
       },
       onChat(d){if(!d||!d.n||!d.b)return;log('<b style="color:#7fd0ff">['+esc(d.n)+']</b> '+esc(d.b),'gen')},
+      onEvent(ev){if(typeof handleMpEvent==='function')handleMpEvent(ev)},
       onDown(){MP.on=false;MP.down=true;MP.refreshCount()},
       onError(e){console.warn('realtime',e)}
     });
@@ -81,15 +87,20 @@ const MP={
     BE.rt.chat({id:P.charId,n:P.name,b:txt});
     BE.sendChat({id:P.charId,name:P.name},txt).catch(()=>{});
   },
+  send(type,to,data){
+    if(!MP.on||!P)return;
+    try{BE.rt.event({t:type,from:P.charId,fromName:P.name,to:to||null,d:data||{}})}catch(e){}
+  },
   tick(dt){
     if(!MP.on)return;
     MP.acc+=dt;MP.hbT+=dt;
     if(MP.acc>=0.2){
       MP.acc=0;
-      const s=Math.round(P.x)+','+Math.round(P.y)+','+P.dir+','+(P.mounted?1:0)+','+(P.mount||'horse');
+      const hpR=Math.round(P.hp),resR=Math.round(P.res);
+      const s=Math.round(P.x)+','+Math.round(P.y)+','+P.dir+','+(P.mounted?1:0)+','+(P.mount||'horse')+','+hpR+','+resR;
       if(s!==MP.last||MP.hbT>2){
         MP.last=s;MP.hbT=0;
-        BE.rt.pos({id:P.charId,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mo:P.mounted?1:0,mt:P.mount||'horse',l:P.level});
+        BE.rt.pos({id:P.charId,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mo:P.mounted?1:0,mt:P.mount||'horse',l:P.level,hp:hpR,mhp:Math.round(P.maxhp),res:resR,mres:Math.round(P.maxres)});
       }
     }
     if(MP.meta&&MP.meta.level!==P.level){MP.meta=MP.metaOf();BE.rt.track(MP.meta)}

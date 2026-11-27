@@ -93,6 +93,22 @@ const LocalBE=(function(){
       Object.assign(c,ch,{last_seen:new Date().toISOString()});d.states[ch.id]=Object.assign({character_id:ch.id,user_id:sess?sess.id:(c.user_id||'local')},st);store(d);
     },
     async top(n){return load().chars.slice().sort((a,b)=>b.level-a.level||b.kills-a.kills).slice(0,n)},
+    async guildsTop(){
+      const d=load();
+      return (d.guilds||[]).slice().sort((a,b)=>(b.level||1)-(a.level||1));
+    },
+    async saveGuild(g){
+      if(!g||!g.name)return;
+      const d=load();d.guilds=d.guilds||[];
+      const idx=d.guilds.findIndex(x=>x.name.toLowerCase()===g.name.toLowerCase());
+      const row={id:g.id||g.name,name:g.name,motd:g.motd||'¡Gloria a Astra!',level:g.level||1,data:{members:g.members||[],guild_bank:g.guild_bank||{items:[],gold:0,logs:[]}}};
+      if(idx>=0)d.guilds[idx]=row;else d.guilds.push(row);
+      store(d);return row;
+    },
+    async loadGuild(name){
+      if(!name)return null;
+      const d=load();return (d.guilds||[]).find(x=>x.name.toLowerCase()===name.toLowerCase())||null;
+    },
     async residents(exclude){
       const lim=Date.now()-7*864e5;
       return load().chars.filter(c=>c.x!=null&&new Date(c.last_seen).getTime()>lim).slice(0,40);
@@ -205,7 +221,7 @@ const SupaBE=USE_SB?(function(){
       if(!beacon)await fresh();
       const now=new Date().toISOString();
       const a=raw('/rest/v1/characters?id=eq.'+q(ch.id)+'&user_id=eq.'+q(S.user.id),{method:'PATCH',keepalive:!!beacon,headers:{Prefer:'return=minimal'},
-        body:{level:ch.level,x:ch.x,y:ch.y,zone:ch.zone,kills:ch.kills,appearance:ch.appearance,last_seen:now}});
+        body:{level:ch.level,x:ch.x,y:ch.y,zone:ch.zone,kills:ch.kills,appearance:ch.appearance,guild_name:ch.guild_name!==undefined?ch.guild_name:null,last_seen:now}});
       let b;
       try{
         b=await raw('/rest/v1/character_state?on_conflict=character_id',{method:'POST',keepalive:!!beacon,headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
@@ -229,7 +245,19 @@ const SupaBE=USE_SB?(function(){
       }
       await a;
     },
-    top:n=>api('/rest/v1/characters?select=name,class,level,kills&order=level.desc,kills.desc&limit='+n),
+    top:n=>api('/rest/v1/characters?select=id,name,class,level,kills,guild_name,last_seen&order=level.desc,kills.desc&limit='+n),
+    guildsTop:()=>api('/rest/v1/guilds?select=id,name,leader_id,motd,level,data,created_at&order=level.desc&limit=30'),
+    async saveGuild(g){
+      if(!g||!g.name)return null;
+      const rows=await api('/rest/v1/guilds?on_conflict=name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},
+        body:{name:g.name,leader_id:S.user.id,motd:g.motd||'¡Gloria a Astra!',level:g.level||1,data:{members:g.members||[],guild_bank:g.guild_bank||{items:[],gold:0,logs:[]}}}});
+      return Array.isArray(rows)?rows[0]:rows;
+    },
+    async loadGuild(name){
+      if(!name)return null;
+      const rows=await api('/rest/v1/guilds?select=*&name=eq.'+q(name)+'&limit=1');
+      return rows&&rows[0]||null;
+    },
     residents(){
       const since=new Date(Date.now()-7*864e5).toISOString();
       return api('/rest/v1/characters?select=id,user_id,name,class,level,appearance,x,y,zone&x=not.is.null&last_seen=gte.'+q(since)+'&order=last_seen.desc&limit=40');

@@ -788,31 +788,45 @@ const PARTY={
   isLeader(){return this.members.length>0&&this.members[0].id===P.charId}
 };
 
+function showMpInvite(txt,onAccept,onDecline){
+  const bar=$('mpInviteBar'),tEl=$('mpInviteTxt'),bA=$('btnMpAccept'),bD=$('btnMpDecline');
+  if(!bar||!tEl||!bA||!bD)return;
+  tEl.textContent=txt;bar.hidden=false;
+  sfx('open');
+  const cleanup=()=>{bar.hidden=true;bA.onclick=null;bD.onclick=null};
+  bA.onclick=()=>{cleanup();if(onAccept)onAccept()};
+  bD.onclick=()=>{cleanup();if(onDecline)onDecline()};
+}
+
 function partyInvite(targetName){
-  if(!targetName||targetName===P.name){toast('Objetivo inválido');return}
-  if(PARTY.members.length>=4){toast('El grupo está lleno (máx 4)');return}
+  if(!targetName||targetName===P.name){toast('Objetivo inválido','warn');return}
+  if(PARTY.members.length>=4){toast('El grupo está lleno (máx 4)','warn');return}
   if(!PARTY.inParty()){
     PARTY.members.push({id:P.charId,name:P.name,cls:P.cls,level:P.level,hp:P.hp,maxhp:P.maxhp,res:P.res,maxres:P.maxres,isLeader:true});
   }
-  // Buscar bot o jugador
   const ent=G.bots.find(b=>b.name.toLowerCase()===targetName.toLowerCase());
   if(ent){
-    if(PARTY.members.some(m=>m.name===ent.name)){toast(ent.name+' ya está en el grupo');return}
-    PARTY.members.push({id:ent.id||uid(),name:ent.name,cls:ent.cls,level:ent.level,hp:ent.hp||100,maxhp:ent.maxhp||100,res:100,maxres:100,isBot:true});
-    toast('¡'+ent.name+' se ha unido a tu grupo!');
-    log('<span style="color:#5cd0ff"><b>[Grupo]</b> '+esc(ent.name)+' se une al grupo.</span>','party');
-    sfx('buff');
-    renderPartyFrame();
+    if(PARTY.members.some(m=>m.id===ent.id||m.name===ent.name)){toast(ent.name+' ya está en el grupo','info');return}
+    if(ent.remote&&typeof MP!=='undefined'&&MP.on){
+      MP.send('party_inv',ent.id,{leaderId:P.charId,leaderName:P.name,members:PARTY.members});
+      toast('Invitación de grupo enviada a '+ent.name,'info');
+    }else{
+      PARTY.members.push({id:ent.id||uid(),name:ent.name,cls:ent.cls,level:ent.level,hp:ent.hp||100,maxhp:ent.maxhp||100,res:100,maxres:100,isBot:true});
+      toast('¡'+ent.name+' se ha unido a tu grupo!','success');
+      log('<span style="color:#5cd0ff"><b>[Grupo]</b> '+esc(ent.name)+' se une al grupo.</span>','party');
+      sfx('buff');renderPartyFrame();
+    }
   } else {
-    // Multijugador real
-    BE.rt.chat({id:P.charId,n:P.name,b:'/pinvite '+targetName});
-    toast('Invitación enviada a '+targetName);
+    toast('Jugador no encontrado cerca','warn');
   }
 }
 function partyLeave(){
   if(!PARTY.inParty())return;
+  if(typeof MP!=='undefined'&&MP.on){
+    MP.send('party_leave',null,{partyIds:PARTY.members.map(m=>m.id),leaverId:P.charId,leaverName:P.name});
+  }
   PARTY.members=[];
-  toast('Has abandonado el grupo');
+  toast('Has abandonado el grupo','info');
   renderPartyFrame();
 }
 function renderPartyFrame(){
@@ -848,25 +862,21 @@ function sendWhisper(targetName,msg){
   log('<span style="color:#ff7ae8"><b>[Para '+esc(targetName)+']:</b> '+esc(msg)+'</span>','whisper');
   sfx('buff');
   const bot=G.bots.find(b=>b.name.toLowerCase()===targetName.toLowerCase());
-  if(bot){
+  if(bot&&!bot.remote){
     setTimeout(()=>{
       LAST_WHISPER_SENDER=bot.name;
       const resp=['¡Saludos, viajero! Cuenta con mi acero.','¿Nos vemos en Bastión de Piedra?','Buena caza en Astra.','¡Por la gloria de nuestra orden!'][Math.floor(Math.random()*4)];
       log('<span style="color:#ff7ae8"><b>[De '+esc(bot.name)+']:</b> '+esc(resp)+'</span>','whisper');
       sfx('coin');
     },700);
-  } else {
-    BE.rt.chat({id:P.charId,n:P.name,b:'/whisper_to '+targetName+' '+msg});
+  } else if(typeof MP!=='undefined'&&MP.on){
+    MP.send('whisper',bot?bot.id:targetName,{targetName:targetName,msg:msg});
   }
 }
 
 /* ---------- 9. DUELOS (DUELS PVP) ---------- */
 let ACTIVE_DUEL=null, duelCountdownTimer=null;
-function startDuel(target){
-  if(!target||target.dead){toast('Objetivo no válido para duelo');return}
-  if(ACTIVE_DUEL||duelCountdownTimer){toast('Ya hay un duelo en curso');return}
-  toast('¡Desafío de duelo a '+target.name+'!');
-  log('<span style="color:#ff5544"><b>[Duelo]</b> Desafías a '+esc(target.name)+' a un duelo.</span>','cmb');
+function beginDuelCountdown(target){
   let countdown=3;
   float(P.x,P.y-30,'Duelo en 3...','#ffcc00',20);
   sfx('hit');
@@ -882,15 +892,22 @@ function startDuel(target){
       clearInterval(duelCountdownTimer);duelCountdownTimer=null;
       float(P.x,P.y-30,'¡A LUCHAR!','#ff4433',24);
       sfx('boom');
-      ACTIVE_DUEL={
-        target:target,
-        origin:{x:P.x,y:P.y},
-        time:0,
-        r:180
-      };
+      ACTIVE_DUEL={target:target,origin:{x:P.x,y:P.y},time:0,r:180};
       G.duelRing={x:P.x,y:P.y,r:180};
     }
   },1000);
+}
+function startDuel(target){
+  if(!target||target.dead){toast('Objetivo no válido para duelo','warn');return}
+  if(ACTIVE_DUEL||duelCountdownTimer){toast('Ya hay un duelo en curso','warn');return}
+  if(target.remote&&typeof MP!=='undefined'&&MP.on){
+    MP.send('duel_req',target.id,{x:Math.round(P.x),y:Math.round(P.y)});
+    toast('Desafío de duelo enviado a '+target.name,'info');
+    return;
+  }
+  toast('¡Desafío de duelo a '+target.name+'!','info');
+  log('<span style="color:#ff5544"><b>[Duelo]</b> Desafías a '+esc(target.name)+' a un duelo.</span>','cmb');
+  beginDuelCountdown(target);
 }
 function endDuel(winnerName,loserName){
   if(duelCountdownTimer){clearInterval(duelCountdownTimer);duelCountdownTimer=null;}
@@ -911,18 +928,27 @@ function endDuel(winnerName,loserName){
 
 /* ---------- 10. COMERCIO (TRADE) ---------- */
 let TRADE_SESSION=null;
+function tradeSyncRemote(){
+  if(TRADE_SESSION&&TRADE_SESSION.target&&TRADE_SESSION.target.remote&&typeof MP!=='undefined'&&MP.on){
+    MP.send('trade_upd',TRADE_SESSION.target.id,{
+      items:TRADE_SESSION.myItems,
+      gold:TRADE_SESSION.myGold,
+      locked:TRADE_SESSION.myLocked
+    });
+  }
+}
 function tradeAddItem(it){
   if(!TRADE_SESSION)return false;
-  if(TRADE_SESSION.myLocked){toast('Tu oferta está bloqueada');return true}
-  if(TRADE_SESSION.myItems.length>=4){toast('Límite de 4 objetos por intercambio');return true}
-  if(it.bind==='bound'){toast('No puedes comerciar con objetos ligados al alma');return true}
-  if(TRADE_SESSION.myItems.includes(it)){toast('Este objeto ya está en la oferta');return true}
+  if(TRADE_SESSION.myLocked){toast('Tu oferta está bloqueada','warn');return true}
+  if(TRADE_SESSION.myItems.length>=4){toast('Límite de 4 objetos por intercambio','warn');return true}
+  if(it.bind==='bound'){toast('No puedes comerciar con objetos ligados al alma','warn');return true}
+  if(TRADE_SESSION.myItems.includes(it)){toast('Este objeto ya está en la oferta','info');return true}
   TRADE_SESSION.myItems.push(it);
   renderTradeUI();
+  tradeSyncRemote();
   return true;
 }
-function startTrade(target){
-  if(!target||target.dead){toast('Objetivo inválido para comerciar');return}
+function openTradeWindow(target){
   TRADE_SESSION={
     target:target,
     myItems:[],
@@ -936,8 +962,19 @@ function startTrade(target){
   showPanel('pTrade');
   if($('pInv').hidden)showPanel('pInv');
   $('tradeOtherName').textContent='Oferta de '+target.name;
+  if($('tradeMyGold'))$('tradeMyGold').value='0';
+  if($('tradeOtherGold'))$('tradeOtherGold').textContent='0';
   renderTradeUI();
-  toast('Comercio iniciado. Haz clic en tus objetos para ofertarlos.');
+}
+function startTrade(target){
+  if(!target||target.dead){toast('Objetivo inválido para comerciar','warn');return}
+  if(target.remote&&typeof MP!=='undefined'&&MP.on){
+    MP.send('trade_req',target.id,{});
+    toast('Solicitud de comercio enviada a '+target.name,'info');
+    return;
+  }
+  openTradeWindow(target);
+  toast('Comercio iniciado. Haz clic en tus objetos para ofertarlos.','info');
 }
 function renderTradeUI(){
   if(!TRADE_SESSION)return;
@@ -948,7 +985,7 @@ function renderTradeUI(){
     b.innerHTML=it?itemIcon(it):'';
     b.onclick=()=>{
       if(TRADE_SESSION.myLocked)return;
-      if(it){TRADE_SESSION.myItems.splice(i,1);renderTradeUI()}
+      if(it){TRADE_SESSION.myItems.splice(i,1);renderTradeUI();tradeSyncRemote()}
     };
     mySlots.appendChild(b);
   }
@@ -959,6 +996,7 @@ function renderTradeUI(){
     b.innerHTML=it?itemIcon(it):'';
     otSlots.appendChild(b);
   }
+  if($('tradeOtherGold'))$('tradeOtherGold').textContent=TRADE_SESSION.otherGold||0;
   $('tradeMyStatus').textContent=TRADE_SESSION.myLocked?'✓ Oferta Bloqueada':'Esperando cambios...';
   $('tradeMyStatus').className='trade-status'+(TRADE_SESSION.myLocked?' ready':'');
   $('tradeOtherStatus').textContent=TRADE_SESSION.otherLocked?'✓ Oferta Bloqueada':'Esperando cambios...';
@@ -966,13 +1004,43 @@ function renderTradeUI(){
   $('btnTradeAccept').disabled=!(TRADE_SESSION.myLocked&&TRADE_SESSION.otherLocked);
 }
 
+function finalizeTrade(){
+  if(!TRADE_SESSION||!TRADE_SESSION.myLocked||!TRADE_SESSION.otherLocked)return false;
+  const maxSlots=typeof maxInventorySlots==='function'?maxInventorySlots():24;
+  const netSlotsNeeded=TRADE_SESSION.otherItems.filter(it=>it.t==='gear'||it.t==='bag'||!P.inv.some(x=>x.key===it.key)).length - TRADE_SESSION.myItems.length;
+  if(P.inv.length+netSlotsNeeded>maxSlots){
+    toast('No tienes suficiente espacio en la mochila','warn');
+    return false;
+  }
+  P.gold-=TRADE_SESSION.myGold;
+  P.gold+=TRADE_SESSION.otherGold;
+  for(const it of TRADE_SESSION.myItems){
+    const idx=P.inv.indexOf(it);
+    if(idx>=0)P.inv.splice(idx,1);
+  }
+  for(const it of TRADE_SESSION.otherItems){
+    if(it.t==='gear'||it.t==='bag')P.inv.push(it);
+    else addStack(it.key,it.n||1);
+  }
+  toast('¡Intercambio realizado con éxito!','success');
+  sfx('coin');
+  $('pTrade').hidden=true;
+  TRADE_SESSION=null;
+  refreshUI();
+  return true;
+}
+
 function bindTradeButtons(){
+  if($('tradeMyGold')) $('tradeMyGold').oninput=()=>{
+    if(!TRADE_SESSION||TRADE_SESSION.myLocked)return;
+    TRADE_SESSION.myGold=Math.min(P.gold,Math.max(0,+($('tradeMyGold').value||0)));
+    tradeSyncRemote();
+  };
   if($('btnTradeLock')) $('btnTradeLock').onclick=()=>{
     if(!TRADE_SESSION)return;
     TRADE_SESSION.myGold=Math.min(P.gold,Math.max(0,+($('tradeMyGold').value||0)));
     TRADE_SESSION.myLocked=!TRADE_SESSION.myLocked;
-    // Si comerciamos con un bot, el bot responde inteligentemente
-    if(TRADE_SESSION.target.bot&&TRADE_SESSION.myLocked){
+    if(!TRADE_SESSION.target.remote&&TRADE_SESSION.target.bot&&TRADE_SESSION.myLocked){
       TRADE_SESSION.otherGold=Math.min(30,Math.floor(Math.random()*20+5));
       if($('tradeOtherGold')) $('tradeOtherGold').textContent=TRADE_SESSION.otherGold;
       if(TRADE_SESSION.otherItems.length===0){
@@ -981,59 +1049,193 @@ function bindTradeButtons(){
       TRADE_SESSION.otherLocked=true;
     }
     renderTradeUI();
+    tradeSyncRemote();
   };
   if($('btnTradeAccept')) $('btnTradeAccept').onclick=()=>{
     if(!TRADE_SESSION||!TRADE_SESSION.myLocked||!TRADE_SESSION.otherLocked)return;
-    const maxSlots=typeof maxInventorySlots==='function'?maxInventorySlots():24;
-    const netSlotsNeeded=TRADE_SESSION.otherItems.filter(it=>it.t==='gear'||it.t==='bag'||!P.inv.some(x=>x.key===it.key)).length - TRADE_SESSION.myItems.length;
-    if(P.inv.length+netSlotsNeeded>maxSlots){
-      toast('No tienes suficiente espacio en la mochila');
-      return;
+    const tgt=TRADE_SESSION.target;
+    if(finalizeTrade()&&tgt&&tgt.remote&&typeof MP!=='undefined'&&MP.on){
+      MP.send('trade_done',tgt.id,{});
     }
-    // Transferir oro
-    P.gold-=TRADE_SESSION.myGold;
-    P.gold+=TRADE_SESSION.otherGold;
-    // Eliminar objetos de tu bolsa
-    for(const it of TRADE_SESSION.myItems){
-      const idx=P.inv.indexOf(it);
-      if(idx>=0)P.inv.splice(idx,1);
-    }
-    // Añadir objetos recibidos
-    for(const it of TRADE_SESSION.otherItems){
-      if(it.t==='gear'||it.t==='bag')P.inv.push(it);
-      else addStack(it.key,it.n||1);
-    }
-    toast('¡Intercambio realizado con éxito!');
-    sfx('coin');
-    $('pTrade').hidden=true;
-    TRADE_SESSION=null;
-    refreshUI();
   };
 }
 
+function handleMpEvent(ev){
+  if(!ev||!P||ev.from===P.charId)return;
+  if(ev.to&&ev.to!==P.charId&&ev.to!==P.name)return;
+  const d=ev.d||{};
+  if(ev.t==='mob_hit'){
+    const m=(G.mobs[d.id]&&G.mobs[d.id]._idx===d.id)?G.mobs[d.id]:G.mobs.find(x=>x._idx===d.id);
+    if(!m||m.dead)return;
+    m.hp=d.hp;m.flash=0.12;
+    if(dist(P,m)<650)float(m.x,m.y-m.size*1.8,d.dmg,'#ffd8a8',14);
+    if(m.hp<=0){
+      m.dead=true;m.deadT=0;m.state='idle';m.dots=[];
+      if(P.target===m)P.autoAtk=false;
+      burst(m.x,m.y-8,'#d8c8a0',10,100);
+    }
+  }else if(ev.t==='party_kill'){
+    if(!PARTY.inParty()||!Array.isArray(d.partyIds)||d.partyIds.indexOf(P.charId)<0)return;
+    if(Math.hypot(d.x-P.x,d.y-P.y)<1800){
+      if(typeof killQuest==='function')killQuest({type:d.mobType,name:d.mobName});
+      const sharedXp=Math.round((d.xp||0)*0.65);
+      if(sharedXp>0&&typeof gainXP==='function'){
+        gainXP(sharedXp);
+        float(P.x,P.y-66,'+'+sharedXp+' XP (Grupo)','#5cd0ff',13);
+      }
+      refreshUI();
+    }
+  }else if(ev.t==='party_inv'){
+    showMpInvite(esc(ev.fromName)+' te invita a su grupo.',()=>{
+      PARTY.members=(d.members||[]).slice();
+      if(!PARTY.members.some(m=>m.id===P.charId)){
+        PARTY.members.push({id:P.charId,name:P.name,cls:P.cls,level:P.level,hp:P.hp,maxhp:P.maxhp,res:P.res,maxres:P.maxres});
+      }
+      MP.send('party_acc',null,{partyIds:PARTY.members.map(m=>m.id),members:PARTY.members});
+      toast('Te has unido al grupo de '+ev.fromName,'success');
+      renderPartyFrame();
+    });
+  }else if(ev.t==='party_acc'||ev.t==='party_sync'){
+    if(!Array.isArray(d.members)||!d.members.some(m=>m.id===P.charId))return;
+    PARTY.members=d.members;
+    if(ev.t==='party_acc')toast(ev.fromName+' se ha unido al grupo','success');
+    renderPartyFrame();
+  }else if(ev.t==='party_leave'){
+    if(!PARTY.inParty())return;
+    PARTY.members=PARTY.members.filter(m=>m.id!==d.leaverId);
+    if(PARTY.members.length<=1)PARTY.members=[];
+    toast(d.leaverName+' ha abandonado el grupo','info');
+    renderPartyFrame();
+  }else if(ev.t==='whisper'){
+    LAST_WHISPER_SENDER=ev.fromName;
+    log('<span style="color:#ff7ae8"><b>[De '+esc(ev.fromName)+']:</b> '+esc(d.msg||'')+'</span>','whisper');
+    sfx('coin');
+  }else if(ev.t==='duel_req'){
+    const src=MP.remote[ev.from];if(!src)return;
+    showMpInvite(esc(ev.fromName)+' te desafía a un duelo.',()=>{
+      MP.send('duel_acc',ev.from,{});
+      beginDuelCountdown(src);
+    });
+  }else if(ev.t==='duel_acc'){
+    const src=MP.remote[ev.from];if(!src)return;
+    toast('¡'+ev.fromName+' aceptó el duelo!','warn');
+    beginDuelCountdown(src);
+  }else if(ev.t==='duel_dmg'){
+    if(!ACTIVE_DUEL)return;
+    const dmg=Math.max(1,Math.round(d.dmg||1));
+    P.hp=Math.max(1,P.hp-dmg);
+    float(P.x,P.y-30,d.crit?dmg+'!':dmg,d.crit?'#ffd34d':'#ff4433',d.crit?24:16);
+    sfx('hit');
+    if(P.hp<=1){
+      MP.send('duel_end',ev.from,{winner:ev.fromName,loser:P.name});
+      endDuel(ev.fromName,P.name);
+    }
+  }else if(ev.t==='duel_end'){
+    endDuel(d.winner,d.loser);
+  }else if(ev.t==='trade_req'){
+    const src=MP.remote[ev.from];if(!src)return;
+    showMpInvite(esc(ev.fromName)+' quiere comerciar contigo.',()=>{
+      MP.send('trade_acc',ev.from,{});
+      openTradeWindow(src);
+    });
+  }else if(ev.t==='trade_acc'){
+    const src=MP.remote[ev.from];if(!src)return;
+    openTradeWindow(src);
+    toast(ev.fromName+' aceptó comerciar','info');
+  }else if(ev.t==='trade_upd'){
+    if(!TRADE_SESSION||!TRADE_SESSION.target||TRADE_SESSION.target.id!==ev.from)return;
+    TRADE_SESSION.otherItems=Array.isArray(d.items)?d.items:[];
+    TRADE_SESSION.otherGold=Math.max(0,+d.gold||0);
+    TRADE_SESSION.otherLocked=!!d.locked;
+    renderTradeUI();
+  }else if(ev.t==='trade_done'){
+    if(TRADE_SESSION&&TRADE_SESSION.target&&TRADE_SESSION.target.id===ev.from){
+      finalizeTrade();
+    }
+  }else if(ev.t==='guild_inv'){
+    if(P.guild)return;
+    showMpInvite(esc(ev.fromName)+' te invita a la hermandad «'+esc(d.guildName)+'».',()=>{
+      P.guild={name:d.guildName,level:d.level||1,motd:d.motd||'¡Gloria a Astra!',members:d.members||[]};
+      if(!P.guild.members.some(m=>m.name===P.name))P.guild.members.push({name:P.name,cls:P.cls,lvl:P.level||1,rank:'Recluta'});
+      MP.send('guild_acc',null,{guildName:P.guild.name,member:{name:P.name,cls:P.cls,lvl:P.level||1,rank:'Recluta'}});
+      if(typeof loadGuildBank==='function')loadGuildBank();
+      if(typeof save==='function')save(false);
+      toast('Te has unido a «'+P.guild.name+'»','success');
+      refreshUI();renderGuildUI();
+    });
+  }else if(ev.t==='guild_acc'){
+    if(!P.guild||P.guild.name!==d.guildName)return;
+    if(d.member&&!P.guild.members.some(m=>m.name===d.member.name)){
+      P.guild.members.push(d.member);
+      if(typeof saveGuildState==='function')saveGuildState();
+      toast(d.member.name+' se ha unido a la hermandad','success');
+      renderGuildUI();
+    }
+  }else if(ev.t==='guild_sync'){
+    if(!P.guild||P.guild.name!==d.guildName)return;
+    if(Array.isArray(d.members)){
+      if(!d.members.some(m=>m.name===P.name)){
+        P.guild=null;toast('Has sido expulsado de la hermandad','warn');
+      }else{
+        P.guild.members=d.members;
+        if(d.motd)P.guild.motd=d.motd;
+        if(d.level)P.guild.level=d.level;
+      }
+      if(typeof save==='function')save(false);
+      renderGuildUI();
+    }
+  }else if(ev.t==='guild_bank_sync'){
+    if(!P.guild||P.guild.name!==d.guildName||!d.bank)return;
+    GUILD_BANK=Object.assign({items:[],gold:0,logs:[]},d.bank);
+    if($('pBank')&&!$('pBank').hidden&&typeof renderBankUI==='function')renderBankUI();
+  }
+}
+
 /* ---------- 11. HERMANDADES (GUILDS) ---------- */
+function saveGuildState(){
+  if(!P||!P.guild)return;
+  if(typeof BE!=='undefined'&&BE.saveGuild){
+    BE.saveGuild(Object.assign({},P.guild,{guild_bank:typeof GUILD_BANK!=='undefined'?GUILD_BANK:{items:[],gold:0,logs:[]}})).catch(()=>{});
+  }
+  if(typeof MP!=='undefined'&&MP.on){
+    MP.send('guild_sync',null,{guildName:P.guild.name,members:P.guild.members,motd:P.guild.motd,level:P.guild.level});
+  }
+  if(typeof save==='function')save(false);
+}
+function guildInvitePlayer(targetName){
+  if(!P||!P.guild){toast('No perteneces a una hermandad','warn');return}
+  if(!targetName||targetName===P.name)return;
+  if(P.guild.members.some(m=>m.name.toLowerCase()===targetName.toLowerCase())){toast(targetName+' ya está en la hermandad','info');return}
+  const rm=typeof MP!=='undefined'&&MP.remote?Object.values(MP.remote).find(x=>x.name.toLowerCase()===targetName.toLowerCase()):null;
+  if(rm&&typeof MP!=='undefined'&&MP.on){
+    MP.send('guild_inv',rm.id,{guildName:P.guild.name,level:P.guild.level||1,motd:P.guild.motd,members:P.guild.members});
+    toast('Invitación de hermandad enviada a '+rm.name,'success');
+  }else{
+    toast('El jugador debe estar en línea para invitarlo','warn');
+  }
+}
 function promoteGuildMember(idx){
   if(!P.guild||!Array.isArray(P.guild.members))return;
   const m=P.guild.members[idx];if(!m)return;
   if(m.rank==='Recluta')m.rank='Miembro';
   else if(m.rank==='Miembro')m.rank='Oficial';
-  toast(m.name+' ascendido a '+m.rank);
-  renderGuildUI();
+  toast(m.name+' ascendido a '+m.rank,'success');
+  saveGuildState();renderGuildUI();
 }
 function demoteGuildMember(idx){
   if(!P.guild||!Array.isArray(P.guild.members))return;
   const m=P.guild.members[idx];if(!m)return;
   if(m.rank==='Oficial')m.rank='Miembro';
   else if(m.rank==='Miembro')m.rank='Recluta';
-  toast(m.name+' degradado a '+m.rank);
-  renderGuildUI();
+  toast(m.name+' degradado a '+m.rank,'info');
+  saveGuildState();renderGuildUI();
 }
 function kickGuildMember(idx){
   if(!P.guild||!Array.isArray(P.guild.members))return;
   const m=P.guild.members[idx];if(!m)return;
   P.guild.members.splice(idx,1);
-  toast(m.name+' expulsado de la hermandad');
-  renderGuildUI();
+  toast(m.name+' expulsado de la hermandad','warn');
+  saveGuildState();renderGuildUI();
 }
 function renderGuildUI(){
   const b=$('guildBody');if(!b)return;
@@ -1047,36 +1249,59 @@ function renderGuildUI(){
       '</div></div>';
     b.querySelector('#btnCreateGuild').onclick=()=>{
       const nm=(b.querySelector('#gNameIn').value||'').trim();
-      if(!nm){toast('Introduce un nombre');return}
-      if(P.gold<50){toast('Necesitas 50 de oro');return}
+      if(nm.length<3){toast('El nombre debe tener al menos 3 caracteres','warn');return}
+      if(P.gold<50){toast('Necesitas 50 de oro','warn');return}
       P.gold-=50;
       P.guild={name:nm,level:1,motd:'¡Gloria a '+nm+'! Juntos forjamos el destino de Astra.',members:[{name:P.name,cls:P.cls,lvl:P.level||1,rank:'Líder'}]};
-      toast('¡Has fundado la hermandad '+nm+'!');
+      saveGuildState();
+      toast('¡Has fundado la hermandad '+nm+'!','success');
       sfx('quest');refreshUI();renderGuildUI();
     };
     return;
   }
   const g=P.guild;
   if(!Array.isArray(g.members))g.members=[{name:P.name,cls:P.cls,lvl:P.level||1,rank:'Líder'}];
+  const onlineMap=new Map([[P.name,P.level||1]]);
+  const invitable=[];
+  if(typeof MP!=='undefined'&&MP.remote){
+    for(const k in MP.remote){
+      const rm=MP.remote[k];
+      onlineMap.set(rm.name,rm.level||1);
+      if(!g.members.some(m=>m.name===rm.name))invitable.push(rm.name);
+    }
+  }
+  g.members.forEach(m=>{if(onlineMap.has(m.name))m.lvl=onlineMap.get(m.name)});
   const myMem=g.members.find(m=>m.name===P.name);
   const isLeader=myMem?(myMem.rank==='Líder'):(g.members[0]?.name===P.name);
+  const canInv=isLeader||(myMem&&myMem.rank==='Oficial');
+  const onlineCount=g.members.filter(m=>onlineMap.has(m.name)).length;
   b.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+
     '<h3 style="margin:0;font-family:var(--f-display);color:var(--gold)">'+esc(g.name)+'</h3>'+
-    '<span style="color:var(--muted);font-size:12px">Nivel '+g.level+' · '+(g.members.length)+' miembros</span>'+
+    '<span style="color:var(--muted);font-size:12px">Nivel '+g.level+' · '+onlineCount+'/'+g.members.length+' en línea</span>'+
     '</div>'+
     '<div class="gmotd"><b>Mensaje del día:</b> '+esc(g.motd)+'</div>'+
     '<div class="gperks"><span class="gperk">+12% Velocidad en Montura</span><span class="gperk">+10% Oro en Misiones</span><span class="gperk">+10% Experiencia de Grupo</span></div>'+
+    (canInv?'<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><select id="gInvSel" style="flex:1;min-width:160px;background:#140e08;border:1px solid var(--line);color:var(--ink);padding:5px 8px;border-radius:4px"><option value="">'+(invitable.length?'Seleccionar jugador en línea...':'No hay otros jugadores en línea')+'</option>'+invitable.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+'</select><button class="btn sm" id="btnGInvOnline">Invitar</button></div>':'')+
     '<table class="gtable"><thead><tr><th>Miembro</th><th>Clase</th><th>Nivel</th><th>Rango</th>'+(isLeader?'<th>Gestión</th>':'')+'</tr></thead><tbody>'+
-    g.members.map((m,idx)=>'<tr><td><b>'+esc(m.name)+'</b></td><td>'+(CLS[m.cls]?CLS[m.cls].name:m.cls)+'</td><td style="color:var(--gold)">'+m.lvl+'</td><td>'+esc(m.rank)+'</td>'+
-      (isLeader?(m.name===P.name?'<td style="color:var(--muted);font-size:11px">Líder Supremo</td>':'<td><button class="btn xs" data-gprom="'+idx+'" title="Ascender">▲</button> <button class="btn xs sec" data-gdem="'+idx+'" title="Degradar">▼</button> <button class="btn xs err" data-gkick="'+idx+'" title="Expulsar">✕</button></td>'):'')+'</tr>').join('')+
+    g.members.map((m,idx)=>{
+      const onl=onlineMap.has(m.name);
+      const dot='<span title="'+(onl?'En línea':'Desconectado')+'" style="color:'+(onl?'#5cff8a':'#666')+';margin-right:4px">●</span>';
+      return '<tr><td>'+dot+'<b>'+esc(m.name)+'</b></td><td>'+(CLS[m.cls]?CLS[m.cls].name:m.cls)+'</td><td style="color:var(--gold)">'+m.lvl+'</td><td>'+esc(m.rank)+'</td>'+
+      (isLeader?(m.name===P.name?'<td style="color:var(--muted);font-size:11px">Líder Supremo</td>':'<td><button class="btn xs" data-gprom="'+idx+'" title="Ascender">▲</button> <button class="btn xs sec" data-gdem="'+idx+'" title="Degradar">▼</button> <button class="btn xs err" data-gkick="'+idx+'" title="Expulsar">✕</button></td>'):'')+'</tr>';
+    }).join('')+
     '</tbody></table>'+
     '<div class="btns" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">'+
     '<button class="btn sm gcard-btn" id="btnOpenGBank">'+svg('bank','#e0a93d')+' Banco de Hermandad</button>'+
     '<button class="btn sm sec gcard-btn" id="btnOpenRankings">'+svg('cup','#ffd700')+' Rankings</button>'+
     '<button class="btn sm sec gcard-btn" id="btnLeaveGuild">Abandonar Hermandad</button>'+
     '</div>';
+  if(b.querySelector('#btnGInvOnline'))b.querySelector('#btnGInvOnline').onclick=()=>{
+    const sel=b.querySelector('#gInvSel');if(sel&&sel.value)guildInvitePlayer(sel.value);
+  };
   if(b.querySelector('#btnLeaveGuild'))b.querySelector('#btnLeaveGuild').onclick=()=>{
-    P.guild=null;toast('Has salido de la hermandad');renderGuildUI();
+    P.guild.members=P.guild.members.filter(m=>m.name!==P.name);
+    saveGuildState();P.guild=null;if(typeof save==='function')save(false);
+    toast('Has salido de la hermandad','info');renderGuildUI();
   };
   if(b.querySelector('#btnOpenGBank'))b.querySelector('#btnOpenGBank').onclick=()=>{
     window._bankActiveTab='guild';showPanel('pBank');renderBankUI();

@@ -21,7 +21,8 @@
 html,body{height:100%}
 body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.35 var(--f-ui);
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.touch .panel>header button{width:36px;height:36px;font-size:20px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 #game{position:relative;width:100%;height:100%;overflow:hidden;background:#0d0b08}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -227,21 +228,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 #joySprintRing{position:absolute;inset:5px;border-radius:50%;border:1.5px dashed rgba(255,215,0,.45);pointer-events:none;display:flex;justify-content:center;align-items:flex-start}
 #joySprintRing::after{content:'SPRINT';font-size:7px;font-weight:900;color:rgba(255,215,0,.75);letter-spacing:.1em;margin-top:2px}
 
-#tbtns{position:absolute;right:14px;bottom:14px;display:none;width:162px;height:162px;pointer-events:none;z-index:25}
-.tb{position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,rgba(36,26,15,.92),rgba(16,12,7,.96));border:1.8px solid var(--line);display:grid;place-items:center;padding:0;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.75);color:var(--ink);cursor:pointer;pointer-events:auto;transition:transform .1s,border-color .15s}
-.tb:active{transform:scale(0.90);border-color:var(--gold)}
-.tb svg{width:20px;height:20px}
-.tb.atk{width:58px;height:58px;right:4px;bottom:4px;border-color:var(--gold);background:radial-gradient(circle,#5a3618,#20140a);box-shadow:0 0 16px rgba(224,169,61,.55)}
+#tbtns{position:absolute;right:14px;bottom:14px;display:none;width:170px;height:170px;pointer-events:none;z-index:25}
+.tb{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,rgba(36,26,15,.92),rgba(16,12,7,.96));border:1.8px solid var(--line);display:grid;place-items:center;padding:0;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.75);color:var(--ink);cursor:pointer;pointer-events:auto;transition:transform .08s,border-color .12s}
+.tb:active{transform:scale(0.88);border-color:var(--gold)}
+.tb.ready{border-color:#ffd700;box-shadow:0 0 14px rgba(255,215,0,.65);background:radial-gradient(circle,#4a3416,#1e1408)}
+.tb svg{width:21px;height:21px;pointer-events:none}
+.tb.atk{width:60px;height:60px;right:4px;bottom:4px;border-color:var(--gold);background:radial-gradient(circle,#5a3618,#20140a);box-shadow:0 0 16px rgba(224,169,61,.55)}
 .tb.atk svg{width:28px;height:28px}
-#tbDodge{right:72px;bottom:6px}
-#tbAct{right:6px;bottom:72px}
-#tbMountM{right:54px;bottom:112px}
-#tbTargetM{right:66px;bottom:64px}
-#tbQuick1{right:112px;bottom:52px}
+#tbDodge{right:76px;bottom:6px}
+#tbAct{right:6px;bottom:76px}
+#tbMountM{right:58px;bottom:118px}
+#tbTargetM{right:70px;bottom:68px}
+#tbQuick1{right:118px;bottom:54px}
 
-#mobileTopActions{position:absolute;top:10px;right:10px;display:none;flex-direction:column;gap:8px;z-index:50}
-.mtop-btn{width:38px;height:38px;background:rgba(20,14,8,.88);border:1.5px solid var(--gold);border-radius:8px;color:var(--gold);display:grid;place-items:center;font-size:18px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.6)}
-.mtop-btn:active{transform:scale(0.92)}
+#mobileTopActions{position:absolute;top:10px;right:10px;display:none;flex-direction:column;gap:7px;z-index:50}
+.mtop-btn{width:40px;height:40px;background:linear-gradient(180deg,rgba(28,21,13,.92),rgba(14,10,6,.95));border:1.5px solid var(--gold);border-radius:9px;color:var(--gold);display:grid;place-items:center;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.7);touch-action:none;padding:0;transition:transform .08s}
+.mtop-btn svg{width:20px;height:20px;pointer-events:none}
+.mtop-btn:active{transform:scale(0.90)}
 
 body.touch #joy{display:block}
 body.touch #tbtns{display:block}
@@ -698,8 +701,10 @@ body.touch #pInv,body.touch #pChar{left:50%;right:auto;top:50%;transform:transla
     </div>
 
     <div id="mobileTopActions">
-      <button class="mtop-btn" id="btnMobileMenuToggle" aria-label="Menú">☰</button>
-      <button class="mtop-btn" id="bChatMobile" aria-label="Chat">💬</button>
+      <button class="mtop-btn" id="btnMobileMenuToggle" aria-label="Menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="mtop-btn" id="bChatMobile" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></button>
+      <button class="mtop-btn" id="bQuestMobile" aria-label="Misiones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></button>
+      <button class="mtop-btn" id="bInvMobile" aria-label="Mochila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5zM9 8a3 3 0 016 0"/></svg></button>
     </div>
     <div id="joy"><div id="joySprintRing"></div><div id="joyKnob"></div></div>
     <div id="tbtns">
@@ -967,6 +972,11 @@ body.touch #pInv,body.touch #pChar{left:50%;right:auto;top:50%;transform:transla
     <div id="banner"><h2 id="banH"></h2><p id="banP"></p></div>
     <div id="epicBanner"><div style="background:linear-gradient(90deg,transparent,rgba(20,14,8,0.94) 20%,rgba(20,14,8,0.94) 80%,transparent);border-top:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);padding:8px 36px;box-shadow:0 6px 28px rgba(0,0,0,0.85);"><h2 id="epicBannerTitle" style="margin:0;font-family:var(--f-display);font-size:clamp(20px,4vw,34px);color:var(--gold);text-shadow:0 0 16px rgba(224,169,61,0.7);letter-spacing:.12em;font-weight:900"></h2><p id="epicBannerSub" style="margin:4px 0 0;font-size:14px;color:#f0e2ba;text-shadow:0 1px 4px #000"></p></div></div>
     <div id="toastContainer"></div>
+    <div id="mpInviteBar" hidden style="position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:99990;background:linear-gradient(135deg,rgba(28,21,13,.97),rgba(14,10,6,.98));border:1.5px solid var(--gold);border-radius:10px;padding:10px 16px;box-shadow:0 10px 32px rgba(0,0,0,.9);display:flex;align-items:center;gap:12px;max-width:92vw;backdrop-filter:blur(8px)">
+      <span id="mpInviteTxt" style="font-size:13px;font-weight:700;color:#ffe9a8"></span>
+      <button class="btn sm" id="btnMpAccept">Aceptar</button>
+      <button class="btn sm sec" id="btnMpDecline">Rechazar</button>
+    </div>
     <div id="toast"></div>
   </div>
 
@@ -2532,10 +2542,12 @@ function saveGuildBank(){
   try{
     const gid=P&&P.guild?(P.guild.id||P.guild.name):'default';
     localStorage.setItem('coa_guild_bank_'+gid,JSON.stringify(GUILD_BANK));
-    if(typeof Net!=='undefined'&&Net.sb&&P&&P.guild&&P.guild.id){
-      Net.sb.from('guilds').update({data:Object.assign({},P.guild.data||{},{guild_bank:GUILD_BANK})}).eq('id',P.guild.id).then(()=>{});
-      if(Net.ch)Net.ch.send({type:'broadcast',event:'guild_bank_sync',payload:{gid:P.guild.id,bank:GUILD_BANK}});
+    if(P&&P.guild&&P.guild.name){
+      P.guild.guild_bank=GUILD_BANK;
+      if(typeof BE!=='undefined'&&BE.saveGuild)BE.saveGuild(Object.assign({},P.guild,{guild_bank:GUILD_BANK})).catch(()=>{});
+      if(typeof MP!=='undefined'&&MP.on)MP.send('guild_bank_sync',null,{guildName:P.guild.name,bank:GUILD_BANK});
     }
+    if(typeof save==='function')save(false);
   }catch(e){}
 }
 function loadGuildBank(){
@@ -2543,43 +2555,46 @@ function loadGuildBank(){
     const gid=P&&P.guild?(P.guild.id||P.guild.name):'default';
     const s=localStorage.getItem('coa_guild_bank_'+gid);
     if(s)GUILD_BANK=Object.assign({items:[],gold:0,logs:[]},JSON.parse(s));
-    if(typeof Net!=='undefined'&&Net.sb&&P&&P.guild&&P.guild.id){
-      Net.sb.from('guilds').select('data').eq('id',P.guild.id).single().then(res=>{
-        if(res.data&&res.data.data&&res.data.data.guild_bank){
-          GUILD_BANK=res.data.data.guild_bank;
+    if(P&&P.guild&&P.guild.name&&typeof BE!=='undefined'&&BE.loadGuild){
+      BE.loadGuild(P.guild.name).then(res=>{
+        if(res&&res.data){
+          if(res.data.guild_bank)GUILD_BANK=Object.assign({items:[],gold:0,logs:[]},res.data.guild_bank);
+          if(Array.isArray(res.data.members)&&res.data.members.length)P.guild.members=res.data.members;
+          if(res.motd)P.guild.motd=res.motd;
+          if(res.level)P.guild.level=res.level;
           if(typeof refreshUI==='function')refreshUI();
         }
-      });
+      }).catch(()=>{});
     }
   }catch(e){}
 }
 function bankDepositItem(invIdx){
   if(!P||!P.bank)return;
   const it=P.inv[invIdx];if(!it)return;
-  if(P.bank.length>=MAX_BANK_SLOTS){toast('Banco personal lleno (máx '+MAX_BANK_SLOTS+')');return}
+  if(P.bank.length>=MAX_BANK_SLOTS){toast('Banco personal lleno (máx '+MAX_BANK_SLOTS+')','warn');return}
   P.inv.splice(invIdx,1);P.bank.push(it);
-  sfx('coin');toast('Guardado en banco: '+(it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key)));
-  refreshUI();
+  sfx('coin');toast('Guardado en banco: '+(it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key)),'success');
+  refreshUI();if(typeof save==='function')save(false);
 }
 function bankWithdrawItem(bankIdx){
   if(!P||!P.bank)return;
   const it=P.bank[bankIdx];if(!it)return;
-  if(P.inv.length>=maxInventorySlots()){toast('Mochila llena');return}
+  if(P.inv.length>=maxInventorySlots()){toast('Mochila llena','warn');return}
   P.bank.splice(bankIdx,1);P.inv.push(it);
-  sfx('loot');toast('Retirado del banco: '+(it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key)));
-  refreshUI();
+  sfx('loot');toast('Retirado del banco: '+(it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key)),'info');
+  refreshUI();if(typeof save==='function')save(false);
 }
 function bankDepositGold(amt){
   amt=Math.floor(amt);if(!isFinite(amt)||isNaN(amt)||amt<=0)return;
-  if(P.gold<amt){toast('No tienes suficiente oro');return}
+  if(P.gold<amt){toast('No tienes suficiente oro','warn');return}
   P.gold-=amt;P.bankGold=(P.bankGold||0)+amt;
-  sfx('coin');toast('Depositaste '+amt+' de oro en tu banco');refreshUI();
+  sfx('coin');toast('Depositaste '+amt+' de oro en tu banco','success');refreshUI();if(typeof save==='function')save(false);
 }
 function bankWithdrawGold(amt){
   amt=Math.floor(amt);if(!isFinite(amt)||isNaN(amt)||amt<=0)return;
-  if((P.bankGold||0)<amt){toast('No tienes tanto oro en el banco');return}
+  if((P.bankGold||0)<amt){toast('No tienes tanto oro en el banco','warn');return}
   P.bankGold-=amt;P.gold+=amt;
-  sfx('coin');toast('Retiraste '+amt+' de oro de tu banco');refreshUI();
+  sfx('coin');toast('Retiraste '+amt+' de oro de tu banco','info');refreshUI();if(typeof save==='function')save(false);
 }
 function guildBankDepositItem(invIdx){
   if(!P)return;
@@ -2929,6 +2944,21 @@ function hitMob(m,amount,opt){
   if(m.dead)return;
   const crit=!opt.noCrit&&Math.random()<P.crit/100;
   let d=amount*rand(0.92,1.08);if(crit)d*=1.8;d=Math.max(1,Math.round(d));
+  if(m.remote||m.bot){
+    const inDuel=typeof ACTIVE_DUEL!=='undefined'&&ACTIVE_DUEL&&ACTIVE_DUEL.target===m;
+    if(!inDuel)return;
+    m.flash=0.12;
+    float(m.x,m.y-30,crit?d+'!':d,crit?'#ffd34d':'#ff6b5a',crit?26:16);
+    if(crit&&!opt.dot)G.shake=Math.max(G.shake,2.5);
+    if(!opt.dot)sfx(crit?'crit':'hit');
+    if(m.remote&&typeof MP!=='undefined'&&MP.on){
+      MP.send('duel_dmg',m.id,{dmg:d,crit:crit});
+    }else if(m.bot){
+      m.hp=(m.hp||100)-d;
+      if(m.hp<=1){m.hp=m.maxhp||100;if(typeof endDuel==='function')endDuel(P.name,m.name)}
+    }
+    return;
+  }
   m.hp-=d;m.flash=0.12;
   float(m.x,m.y-m.size*1.8,crit?d+'!':d,crit?'#ffd34d':(opt.color||'#ffffff'),crit?26:16);
   if(crit&&!opt.dot)G.shake=Math.max(G.shake,2.5);
@@ -2936,7 +2966,12 @@ function hitMob(m,amount,opt){
   if(!opt.dot||m.state==='idle')aggroMob(m);
   P.combatT=6;
   if(!opt.dot)sfx(crit?'crit':'hit');
-  if(m.hp<=0)killMob(m);
+  if(m.hp<=0){
+    if(typeof MP!=='undefined'&&MP.on&&m._idx!==undefined)MP.send('mob_hit',null,{id:m._idx,hp:0,dmg:d,x:Math.round(m.x),y:Math.round(m.y)});
+    killMob(m);
+  }else if(typeof MP!=='undefined'&&MP.on&&m._idx!==undefined){
+    MP.send('mob_hit',null,{id:m._idx,hp:Math.max(1,Math.round(m.hp)),dmg:d,x:Math.round(m.x),y:Math.round(m.y)});
+  }
 }
 function aggroMob(m){
   if(m.dead)return;
@@ -3071,7 +3106,8 @@ function tryUse(i){
   let t=null;
   if(ab.tgt){
     t=P.target;
-    if(!t||t.dead||!t.hostile){
+    const isDuelTgt=(t&&!t.dead&&typeof ACTIVE_DUEL!=='undefined'&&ACTIVE_DUEL&&ACTIVE_DUEL.target===t);
+    if(!isDuelTgt&&(!t||t.dead||!t.hostile)){
       let nearest=null,minD=ab.range||350;
       for(const m of G.mobs){
         if(!m.dead&&m.hostile&&!m.def.passive){
@@ -3081,7 +3117,8 @@ function tryUse(i){
       }
       if(nearest){P.target=nearest;t=nearest}
     }
-    if(!t||t.dead||!t.hostile){toast('Necesitas un objetivo enemigo');return}
+    const okDuel=(t&&!t.dead&&typeof ACTIVE_DUEL!=='undefined'&&ACTIVE_DUEL&&ACTIVE_DUEL.target===t);
+    if(!t||t.dead||(!t.hostile&&!okDuel)){toast('Necesitas un objetivo enemigo');return}
     const d=dist(P,t)-t.size;
     if(d>ab.range){toast('Objetivo fuera de alcance');return}
     if(ab.minRange&&d<ab.minRange){toast('Estás demasiado cerca');return}
@@ -3231,6 +3268,7 @@ function initWorldEntities(){
   G.mobs.push(makeMob('void_horror',BOSS_VOID.x,BOSS_VOID.y));
   if(typeof BOSS_CRYPT!=='undefined')G.mobs.push(makeMob('crypt_lord_boss',BOSS_CRYPT.x,BOSS_CRYPT.y));
   if(typeof BOSS_FROST_EMP!=='undefined')G.mobs.push(makeMob('frost_emperor_boss',BOSS_FROST_EMP.x,BOSS_FROST_EMP.y));
+  for(let i=0;i<G.mobs.length;i++)G.mobs[i]._idx=i;
   for(const n of NPC_DEF)G.npcs.push({id:n.id,name:n.name,title:n.title,x:n.tx*TILE+16,y:n.ty*TILE+16,def:n,npc:true,size:12,dir:n.dir||1,anim:rand(0,6)});
   G.nodes=NODES.map(n=>Object.assign({node:true,open:false,t:0,size:12},n));
   makeBots();
@@ -3486,6 +3524,9 @@ function killMob(m){
   m.loot=rollLoot(m);m.lootable=true;m.autoT=G.autoLoot?0.55:-1;
   P.kills++;
   killQuest(m);
+  if(typeof MP!=='undefined'&&MP.on&&typeof PARTY!=='undefined'&&PARTY.inParty()){
+    MP.send('party_kill',null,{partyIds:PARTY.members.map(x=>x.id),mobType:m.type,mobName:m.name,mobLevel:m.level,xp:xp,x:Math.round(m.x),y:Math.round(m.y)});
+  }
   burst(m.x,m.y-8,'#d8c8a0',10,100);
   if(m.boss)banner(m.name.split(',')[0]+' ha caído','Jefe derrotado');
   else if(m.rare)banner('¡'+m.name+' ha caído!','Enemigo raro derrotado');
@@ -5903,9 +5944,11 @@ function clickWorld(wx,wy,onlyEnt){
   }
   if(best){
     P.cast=P.cast&&(P.cast.gather)?null:P.cast;
-    if(best.k==='mob'){P.target=best.e;P.autoAtk=true}
+    if(best.k==='mob'){P.target=best.e;P.autoAtk=!onlyEnt}
     else if(best.k==='player'){P.target=best.e;P.autoAtk=false;ring(best.e.x,best.e.y,24,'#50e3c2')}
-    P.intent={k:best.k,e:best.e,rep:0};P.path=[];
+    if(!onlyEnt||best.k!=='mob'){
+      P.intent={k:best.k,e:best.e,rep:0};P.path=[];
+    }
     if(best.k!=='mob'&&best.k!=='player')ring(best.e.x,best.e.y,22,'#ffe08a');
     return;
   }
@@ -6574,12 +6617,14 @@ function moveTip(e){
 function initTips(){
   tipEl=$('tip');
   document.addEventListener('mouseover',e=>{
+    if(document.body.classList.contains('touch')){hideTip();return}
     const t=e.target.closest&&e.target.closest('[data-tip]');
     if(!t||!G.started){hideTip();return}
     const h=tipHTML(t.getAttribute('data-tip'));
     if(!h){hideTip();return}
     tipEl.innerHTML=h;tipEl.style.display='block';moveTip(e);
   });
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')hideTip()});
   document.addEventListener('mousemove',moveTip);
   document.addEventListener('mouseout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('[data-tip]'))hideTip()});
 }
@@ -6637,6 +6682,16 @@ function buildActionBar(){
     const keyBadge=(i<12&&(typeof KEYBINDS!=='undefined'&&KEYBINDS[String(i+1)]))?prettyCombo(KEYBINDS[String(i+1)]):labels[i%12];
 
     const isItem=(typeof raw==='object'&&raw&&raw.type==='item')||(typeof raw==='string'&&raw.startsWith('item:'));
+    const bindSlotTap=(btn)=>{
+      btn.addEventListener('pointerdown',e=>{
+        if(e.pointerType==='touch'){
+          e.preventDefault();e.stopPropagation();hideTip();
+          btn._tapped=true;tryUse(i);
+          setTimeout(()=>{btn._tapped=false},350);
+        }
+      });
+      btn.onclick=e=>{e.currentTarget.blur();if(!btn._tapped)tryUse(i)};
+    };
     if(isItem){
       const itemKey=typeof raw==='object'?raw.key:raw.slice(5);
       const itemDef=ITEMS[itemKey];
@@ -6646,7 +6701,7 @@ function buildActionBar(){
       const icName=(itemDef&&itemDef.ic)?itemDef.ic:'potion';
       const icCol=(itemDef&&itemDef.col)?itemDef.col:'#e0554a';
       b.innerHTML=svg(icName,icCol)+'<span class="k">'+keyBadge+'</span><span class="cnt">'+(count>0?'x'+count:'0')+'</span><span class="cd"></span><span class="cdt"></span>';
-      b.onclick=e=>{e.currentTarget.blur();tryUse(i)};
+      bindSlotTap(b);
       b.oncontextmenu=e=>{e.preventDefault();if(i<12)P.actionBar[i]=null;else P.actionBar2[i-12]=null;buildActionBar();toast('Ranura '+(i+1)+' limpiada')};
       b.ondragstart=e=>{e.dataTransfer.setData('text/plain','slot:'+i)};
       AB[i]={el:b,cd:b.querySelector('.cd'),cdt:b.querySelector('.cdt'),itemKey:itemKey,cntEl:b.querySelector('.cnt'),ul:1};
@@ -6658,14 +6713,14 @@ function buildActionBar(){
         b.dataset.ul=ab.ul;
         b.setAttribute('data-tip','ab:'+abIdx);
         b.innerHTML=svg(ab.ic,ab.col)+'<span class="k">'+keyBadge+'</span><span class="cd"></span><span class="cdt"></span>';
-        b.onclick=e=>{e.currentTarget.blur();tryUse(i)};
+        bindSlotTap(b);
         b.oncontextmenu=e=>{e.preventDefault();if(i<12)P.actionBar[i]=null;else P.actionBar2[i-12]=null;buildActionBar();toast('Ranura '+(i+1)+' limpiada')};
         b.ondragstart=e=>{e.dataTransfer.setData('text/plain','slot:'+i)};
         AB[i]={el:b,cd:b.querySelector('.cd'),cdt:b.querySelector('.cdt'),ab:ab,ul:ab.ul};
       }else{
         b.className='slot';
         b.innerHTML='<span class="k">'+keyBadge+'</span><span class="cd"></span><span class="cdt"></span>';
-        b.onclick=e=>{e.currentTarget.blur();tryUse(i)};
+        bindSlotTap(b);
         b.ondragstart=e=>e.preventDefault();
         AB[i]={el:b,cd:b.querySelector('.cd'),cdt:b.querySelector('.cdt'),ab:null,ul:99};
       }
@@ -7226,77 +7281,98 @@ function renderAchievementsUI(){
 }
 
 /* ---------- Clasificaciones (Rankings) ---------- */
-let rankTab='players';
+let rankTab='players',_rankTimer=0;
 function renderRankingsUI(){
-  const p=$('pRankings');if(!p||p.hidden)return;
+  const p=$('pRankings');if(!p||p.hidden){clearInterval(_rankTimer);_rankTimer=0;return}
   const tabBtns=document.querySelectorAll('#rankTabs button[data-rtab]');
   tabBtns.forEach(btn=>{
     btn.classList.toggle('active',btn.dataset.rtab===rankTab);
     btn.onclick=()=>{rankTab=btn.dataset.rtab;renderRankingsUI()};
   });
-
-  const content=$('rankingsContent');if(!content)return;
-  let h='';
-  if(rankTab==='players'){
-    const achCount=Object.keys(P.achievements||{}).length;
-    const topP=[
-      {name:P.name,cls:P.cls,lvl:P.level,kills:P.kills||0,duels:P.duelsWon||0,pts:achCount*15,title:P.title,isSelf:true},
-      {name:'Aldrik el Temerario',cls:'war',lvl:60,kills:1240,duels:42,pts:450,title:'immortal'},
-      {name:'Lyra Sombraluna',cls:'mage',lvl:58,kills:980,duels:29,pts:390,title:'void_walker'},
-      {name:'Thorvan Escudoacerado',cls:'paladin',lvl:57,kills:890,duels:31,pts:360,title:'champion_alba'},
-      {name:'Brunhild la Feroz',cls:'dk',lvl:55,kills:810,duels:22,pts:330,title:'frost_walker'},
-      {name:'Kaelis Vientorápido',cls:'hunter',lvl:53,kills:750,duels:18,pts:300,title:'explorer'},
-      {name:'Mirelle de la Luz',cls:'priest',lvl:52,kills:620,duels:15,pts:270,title:'novice'},
-      {name:'Zephyr Sombrío',cls:'rogue',lvl:50,kills:590,duels:25,pts:250,title:'gladiator'},
-      {name:'Sylas el Telúrico',cls:'shaman',lvl:48,kills:520,duels:19,pts:230,title:'novice'},
-      {name:'Rowan el Silvano',cls:'druid',lvl:47,kills:480,duels:14,pts:210,title:'novice'}
-    ];
-    topP.sort((a,b)=>(b.lvl-a.lvl)||(b.pts-a.pts)||(b.kills-a.kills));
-
-    h='<table class="rank-table"><thead><tr><th>#</th><th>Aventurero</th><th>Clase</th><th>Nivel</th><th>Bajas</th><th>Duelos</th><th>Puntos</th></tr></thead><tbody>';
-    topP.forEach((x,idx)=>{
-      const c=CLS[x.cls];
-      const medalCls=idx===0?'m1':idx===1?'m2':idx===2?'m3':'';
-      const medalIco=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':(idx+1);
-      const titleTxt=x.title?' <small style="color:var(--gold);font-style:italic">«'+getTitleName(x.title)+'»</small>':'';
-      h+='<tr class="'+(x.isSelf?'self':'')+'">'+
-        '<td class="rank-medal '+medalCls+'">'+medalIco+'</td>'+
-        '<td><b>'+esc(x.name)+'</b>'+titleTxt+'</td>'+
-        '<td style="color:'+(c?c.color:'#fff')+'">'+(c?c.name:x.cls)+'</td>'+
-        '<td style="color:var(--gold);font-weight:700">'+x.lvl+'</td>'+
-        '<td>'+x.kills+'</td>'+
-        '<td>'+x.duels+'</td>'+
-        '<td style="color:#f4cf5b">'+x.pts+'</td>'+
-      '</tr>';
-    });
-    h+='</tbody></table>';
-  }else{
-    const topG=[
-      {name:'Los Cruzados de Astra',lvl:10,members:48,gold:125000,leader:'Aldrik'},
-      {name:'Orden del Fénix Eterno',lvl:9,members:42,gold:98000,leader:'Thorvan'},
-      {name:'Vanguardia Imperial',lvl:8,members:36,gold:85000,leader:'Brunhild'},
-      {name:'Hermandad de las Sombras',lvl:7,members:29,gold:62000,leader:'Zephyr'},
-      {name:'Guardianes del Bosque',lvl:6,members:24,gold:43000,leader:'Teo'}
-    ];
-    if(P.guild&&P.guild.name){
-      topG.unshift({name:P.guild.name,lvl:P.guild.level||1,members:(P.guild.members||[]).length||1,gold:GUILD_BANK.gold||0,leader:(P.guild.members&&P.guild.members[0]?P.guild.members[0].name:P.name),isSelf:true});
-    }
-    h='<table class="rank-table"><thead><tr><th>#</th><th>Hermandad</th><th>Líder</th><th>Nivel</th><th>Miembros</th><th>Tesorería</th></tr></thead><tbody>';
-    topG.forEach((g,idx)=>{
-      const medalCls=idx===0?'m1':idx===1?'m2':idx===2?'m3':'';
-      const medalIco=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':(idx+1);
-      h+='<tr class="'+(g.isSelf?'self':'')+'">'+
-        '<td class="rank-medal '+medalCls+'">'+medalIco+'</td>'+
-        '<td style="color:var(--gold);font-weight:700">'+esc(g.name)+'</td>'+
-        '<td>'+esc(g.leader)+'</td>'+
-        '<td>Nv '+g.lvl+'</td>'+
-        '<td>'+g.members+'</td>'+
-        '<td style="color:#f4cf5b">'+g.gold+' oro</td>'+
-      '</tr>';
-    });
-    h+='</tbody></table>';
+  if(!_rankTimer){
+    _rankTimer=setInterval(()=>{if(!$('pRankings')||$('pRankings').hidden){clearInterval(_rankTimer);_rankTimer=0;return}renderRankingsUI()},5000);
   }
-  content.innerHTML=h;
+  const content=$('rankingsContent');if(!content)return;
+  const onlineNames=new Set([P.name]);
+  if(typeof MP!=='undefined'&&MP.remote){for(const k in MP.remote)onlineNames.add(MP.remote[k].name)}
+
+  if(rankTab==='players'){
+    content.innerHTML='<div style="padding:16px;text-align:center;color:var(--muted)">Cargando clasificación real en vivo…</div>';
+    Promise.resolve(typeof BE!=='undefined'&&BE.top?BE.top(25):[]).then(rows=>{
+      if($('pRankings').hidden||rankTab!=='players')return;
+      const map=new Map();
+      for(const r of (rows||[])){
+        map.set(r.name,{name:r.name,cls:r.class||r.cls||'war',lvl:r.level||1,kills:r.kills||0,guild:r.guild_name||'',online:onlineNames.has(r.name),isSelf:r.name===P.name});
+      }
+      // Mezclar jugadores en línea en tiempo real (por si subieron de nivel recientemente)
+      if(typeof MP!=='undefined'&&MP.remote){
+        for(const k in MP.remote){
+          const rm=MP.remote[k];
+          const prev=map.get(rm.name)||{kills:0,guild:''};
+          map.set(rm.name,{name:rm.name,cls:rm.cls||'war',lvl:rm.level||prev.lvl||1,kills:prev.kills||0,guild:prev.guild||'',online:true,isSelf:false});
+        }
+      }
+      map.set(P.name,{name:P.name,cls:P.cls,lvl:P.level||1,kills:P.kills||0,guild:(P.guild&&P.guild.name)||'',online:true,isSelf:true});
+      const topP=Array.from(map.values()).sort((a,b)=>(b.lvl-a.lvl)||(b.kills-a.kills));
+      let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--muted)"><span>🟢 Actualización en tiempo real · '+onlineNames.size+' en línea</span><button class="btn sm sec" id="btnRefRank">↻ Actualizar</button></div>';
+      h+='<table class="rank-table"><thead><tr><th>#</th><th>Aventurero</th><th>Clase</th><th>Hermandad</th><th>Nivel</th><th>Bajas</th></tr></thead><tbody>';
+      topP.forEach((x,idx)=>{
+        const c=CLS[x.cls];
+        const medalCls=idx===0?'m1':idx===1?'m2':idx===2?'m3':'';
+        const medalIco=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':(idx+1);
+        const dot=x.online?'<span title="En línea" style="color:#5cff8a;margin-right:4px">●</span>':'<span title="Desconectado" style="color:#666;margin-right:4px">●</span>';
+        h+='<tr class="'+(x.isSelf?'self':'')+'">'+
+          '<td class="rank-medal '+medalCls+'">'+medalIco+'</td>'+
+          '<td>'+dot+'<b>'+esc(x.name)+'</b></td>'+
+          '<td style="color:'+(c?c.color:'#fff')+'">'+(c?c.name:x.cls)+'</td>'+
+          '<td style="color:#5ee88a;font-size:12px">'+(x.guild?esc(x.guild):'—')+'</td>'+
+          '<td style="color:var(--gold);font-weight:700">'+x.lvl+'</td>'+
+          '<td>'+x.kills+'</td>'+
+        '</tr>';
+      });
+      h+='</tbody></table>';
+      content.innerHTML=h;
+      const rf=content.querySelector('#btnRefRank');if(rf)rf.onclick=renderRankingsUI;
+    }).catch(()=>{content.innerHTML='<div style="padding:14px;color:var(--warn)">Error cargando clasificación.</div>'});
+  }else{
+    content.innerHTML='<div style="padding:16px;text-align:center;color:var(--muted)">Cargando hermandades reales…</div>';
+    Promise.resolve(typeof BE!=='undefined'&&BE.guildsTop?BE.guildsTop():[]).then(rows=>{
+      if($('pRankings').hidden||rankTab!=='guilds')return;
+      const gmap=new Map();
+      for(const g of (rows||[])){
+        const mems=(g.data&&Array.isArray(g.data.members))?g.data.members:[];
+        const bankGold=(g.data&&g.data.guild_bank&&g.data.guild_bank.gold)||0;
+        const leader=(mems.find(m=>m.rank==='Líder')||mems[0]||{name:'—'}).name;
+        gmap.set(g.name,{name:g.name,lvl:g.level||1,members:mems.length||1,gold:bankGold,leader:leader,isSelf:!!(P.guild&&P.guild.name===g.name)});
+      }
+      if(P.guild&&P.guild.name){
+        const leader=(P.guild.members&&P.guild.members[0]?P.guild.members[0].name:P.name);
+        gmap.set(P.guild.name,{name:P.guild.name,lvl:P.guild.level||1,members:(P.guild.members||[]).length||1,gold:GUILD_BANK.gold||0,leader:leader,isSelf:true});
+      }
+      const topG=Array.from(gmap.values()).sort((a,b)=>(b.lvl-a.lvl)||(b.members-a.members)||(b.gold-a.gold));
+      let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--muted)"><span>Hermandades reales de Astra</span><button class="btn sm sec" id="btnRefRank">↻ Actualizar</button></div>';
+      if(!topG.length){
+        h+='<div style="padding:18px;text-align:center;color:var(--muted)">Aún no hay hermandades registradas. ¡Sé el primero en fundar una!</div>';
+      }else{
+        h+='<table class="rank-table"><thead><tr><th>#</th><th>Hermandad</th><th>Líder</th><th>Nivel</th><th>Miembros</th><th>Tesorería</th></tr></thead><tbody>';
+        topG.forEach((g,idx)=>{
+          const medalCls=idx===0?'m1':idx===1?'m2':idx===2?'m3':'';
+          const medalIco=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':(idx+1);
+          h+='<tr class="'+(g.isSelf?'self':'')+'">'+
+            '<td class="rank-medal '+medalCls+'">'+medalIco+'</td>'+
+            '<td style="color:var(--gold);font-weight:700">'+esc(g.name)+'</td>'+
+            '<td>'+esc(g.leader)+'</td>'+
+            '<td>Nv '+g.lvl+'</td>'+
+            '<td>'+g.members+'</td>'+
+            '<td style="color:#f4cf5b">'+g.gold+' oro</td>'+
+          '</tr>';
+        });
+        h+='</tbody></table>';
+      }
+      content.innerHTML=h;
+      const rf=content.querySelector('#btnRefRank');if(rf)rf.onclick=renderRankingsUI;
+    }).catch(()=>{content.innerHTML='<div style="padding:14px;color:var(--warn)">Error cargando hermandades.</div>'});
+  }
 }
 
 /* ---------- Salón de belleza y estilo (Barbería) ---------- */
@@ -7813,8 +7889,9 @@ function bindInput(){
   cv.addEventListener('pointerdown',e=>{
     if(!G.started||P.dead)return;
     if(e.pointerType==='touch')document.body.classList.add('touch');
+    const isTouch=e.pointerType==='touch'||document.body.classList.contains('touch');
     const w=screenToWorld(e.clientX,e.clientY);
-    clickWorld(w.x,w.y,e.button===2);
+    clickWorld(w.x,w.y,e.button===2||isTouch);
     hideTip();
     if(e.button===2 && P.target && (P.target.isPlayer || P.target.bot)){
       const tm=$('targetMenu');
@@ -7857,24 +7934,37 @@ function bindInput(){
   const jend=e=>{if(e.pointerId===jid){jid=null;G.joy=null;G.sprintToggle=false;knob.style.transform=''}};
   joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
   
-  if($('tbAtk'))$('tbAtk').onclick=()=>{P.autoAtk=true;if(!P.target)cycleTarget()};
-  if($('tbAct'))$('tbAct').onclick=()=>{if(typeof checkNoticeBoardInteract!=='function'||!checkNoticeBoardInteract())interact()};
-  if($('tbDodge'))$('tbDodge').onclick=dodge;
-  if($('tbMountM'))$('tbMountM').onclick=toggleMount;
-  if($('tbTargetM'))$('tbTargetM').onclick=cycleTarget;
-  if($('tbQuick1'))$('tbQuick1').onclick=()=>{if(typeof useQuick==='function')useQuick(0);else usePotion('hp')};
-  if($('tbRun'))$('tbRun').onclick=()=>{G.sprintToggle=!G.sprintToggle;syncToggles()};
+  const bindTap=(id,fn)=>{
+    const el=$(id);if(!el)return;
+    el.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='touch')document.body.classList.add('touch');
+      e.preventDefault();e.stopPropagation();
+      fn();
+    });
+  };
+  bindTap('tbAtk',()=>{P.autoAtk=true;if(!P.target)cycleTarget()});
+  bindTap('tbAct',()=>{if(typeof checkNoticeBoardInteract!=='function'||!checkNoticeBoardInteract())interact()});
+  bindTap('tbDodge',dodge);
+  bindTap('tbMountM',toggleMount);
+  bindTap('tbTargetM',cycleTarget);
+  bindTap('tbQuick1',()=>{if(typeof useQuick==='function')useQuick(0);else usePotion('hp')});
+  bindTap('tbRun',()=>{G.sprintToggle=!G.sprintToggle;syncToggles()});
+
+  bindTap('bChatMobile',()=>{if($('chat'))$('chat').classList.toggle('open');const m=$('menu');if(m)m.classList.remove('open')});
+  bindTap('bQuestMobile',()=>{togglePanel('pQuest');const m=$('menu');if(m)m.classList.remove('open')});
+  bindTap('bInvMobile',()=>{togglePanel('pInv');const m=$('menu');if(m)m.classList.remove('open')});
 
   const mToggle=$('btnMobileMenuToggle');
   if(mToggle){
-    mToggle.onclick=()=>{
+    mToggle.addEventListener('pointerdown',e=>{
+      e.preventDefault();e.stopPropagation();
       const menu=$('menu');
       if(menu){
         menu.hidden=false;
         menu.classList.toggle('open');
         mToggle.style.color=menu.classList.contains('open')?'#fff':'var(--gold)';
       }
-    };
+    });
   }
   const menuEl=$('menu');
   if(menuEl){
@@ -7988,6 +8078,22 @@ const LocalBE=(function(){
       Object.assign(c,ch,{last_seen:new Date().toISOString()});d.states[ch.id]=Object.assign({character_id:ch.id,user_id:sess?sess.id:(c.user_id||'local')},st);store(d);
     },
     async top(n){return load().chars.slice().sort((a,b)=>b.level-a.level||b.kills-a.kills).slice(0,n)},
+    async guildsTop(){
+      const d=load();
+      return (d.guilds||[]).slice().sort((a,b)=>(b.level||1)-(a.level||1));
+    },
+    async saveGuild(g){
+      if(!g||!g.name)return;
+      const d=load();d.guilds=d.guilds||[];
+      const idx=d.guilds.findIndex(x=>x.name.toLowerCase()===g.name.toLowerCase());
+      const row={id:g.id||g.name,name:g.name,motd:g.motd||'¡Gloria a Astra!',level:g.level||1,data:{members:g.members||[],guild_bank:g.guild_bank||{items:[],gold:0,logs:[]}}};
+      if(idx>=0)d.guilds[idx]=row;else d.guilds.push(row);
+      store(d);return row;
+    },
+    async loadGuild(name){
+      if(!name)return null;
+      const d=load();return (d.guilds||[]).find(x=>x.name.toLowerCase()===name.toLowerCase())||null;
+    },
     async residents(exclude){
       const lim=Date.now()-7*864e5;
       return load().chars.filter(c=>c.x!=null&&new Date(c.last_seen).getTime()>lim).slice(0,40);
@@ -8100,7 +8206,7 @@ const SupaBE=USE_SB?(function(){
       if(!beacon)await fresh();
       const now=new Date().toISOString();
       const a=raw('/rest/v1/characters?id=eq.'+q(ch.id)+'&user_id=eq.'+q(S.user.id),{method:'PATCH',keepalive:!!beacon,headers:{Prefer:'return=minimal'},
-        body:{level:ch.level,x:ch.x,y:ch.y,zone:ch.zone,kills:ch.kills,appearance:ch.appearance,last_seen:now}});
+        body:{level:ch.level,x:ch.x,y:ch.y,zone:ch.zone,kills:ch.kills,appearance:ch.appearance,guild_name:ch.guild_name!==undefined?ch.guild_name:null,last_seen:now}});
       let b;
       try{
         b=await raw('/rest/v1/character_state?on_conflict=character_id',{method:'POST',keepalive:!!beacon,headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
@@ -8124,7 +8230,19 @@ const SupaBE=USE_SB?(function(){
       }
       await a;
     },
-    top:n=>api('/rest/v1/characters?select=name,class,level,kills&order=level.desc,kills.desc&limit='+n),
+    top:n=>api('/rest/v1/characters?select=id,name,class,level,kills,guild_name,last_seen&order=level.desc,kills.desc&limit='+n),
+    guildsTop:()=>api('/rest/v1/guilds?select=id,name,leader_id,motd,level,data,created_at&order=level.desc&limit=30'),
+    async saveGuild(g){
+      if(!g||!g.name)return null;
+      const rows=await api('/rest/v1/guilds?on_conflict=name',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},
+        body:{name:g.name,leader_id:S.user.id,motd:g.motd||'¡Gloria a Astra!',level:g.level||1,data:{members:g.members||[],guild_bank:g.guild_bank||{items:[],gold:0,logs:[]}}}});
+      return Array.isArray(rows)?rows[0]:rows;
+    },
+    async loadGuild(name){
+      if(!name)return null;
+      const rows=await api('/rest/v1/guilds?select=*&name=eq.'+q(name)+'&limit=1');
+      return rows&&rows[0]||null;
+    },
     residents(){
       const since=new Date(Date.now()-7*864e5).toISOString();
       return api('/rest/v1/characters?select=id,user_id,name,class,level,appearance,x,y,zone&x=not.is.null&last_seen=gte.'+q(since)+'&order=last_seen.desc&limit=40');
@@ -8454,7 +8572,7 @@ function bindScreens(){
 
 /* ---------- Guardado ---------- */
 function snapshot(){
-  const ch={id:P.charId,level:P.level,x:Math.round(P.x),y:Math.round(P.y),zone:(G.zone&&G.zone.id)||'town',kills:P.kills|0,appearance:P.app};
+  const ch={id:P.charId,level:P.level,x:Math.round(P.x),y:Math.round(P.y),zone:(G.zone&&G.zone.id)||'town',kills:P.kills|0,appearance:P.app,guild_name:(P.guild&&P.guild.name)?P.guild.name:null};
   const extra={
     bags:P.bags||[null,null,null,null],bank:P.bank||[],bankGold:P.bankGold||0,
     achievements:P.achievements||{},titles:P.titles||['novice'],title:P.title||'',
@@ -8464,18 +8582,16 @@ function snapshot(){
   };
   const st={
     xp:P.xp|0,gold:P.gold|0,inv:P.inv,eq:P.eq,quests:P.quests,disc:P.disc,explored:bitsPack(G.explored),world_time:Math.round(G.worldT),
-    bank_gold:P.bankGold||0,action_bar:P.actionBar||[],action_bar2:P.actionBar2||[],
+    talents:extra.talents,mount:extra.mount,mounts:extra.mounts,guild:extra.guild,
+    bags:extra.bags,bank:extra.bank,bank_gold:extra.bankGold,
+    achievements:extra.achievements,titles:extra.titles,title:extra.title,
+    action_bar:extra.actionBar,action_bar2:extra.actionBar2,recipes:extra.recipes,
     stats_extra:{
       talents:extra.talents,mount:extra.mount,mounts:extra.mounts,guild:extra.guild,
-      bags:extra.bags,bank:extra.bank,achievements:extra.achievements,titles:extra.titles,title:extra.title,
+      bags:extra.bags,bank:extra.bank,bankGold:extra.bankGold,achievements:extra.achievements,titles:extra.titles,title:extra.title,
       recipes:extra.recipes,craftedCount:extra.craftedCount,duelsWon:extra.duelsWon,
       dungeonsCleared:extra.dungeonsCleared,visitedZones:extra.visitedZones
     },
-    talents:extra.talents,mount:extra.mount,mounts:extra.mounts,guild:extra.guild,
-    bags:extra.bags,bank:extra.bank,bankGold:extra.bankGold,
-    achievements:extra.achievements,titles:extra.titles,title:extra.title,
-    actionBar:extra.actionBar,actionBar2:extra.actionBar2,recipes:extra.recipes,
-    craftedCount:extra.craftedCount,duelsWon:extra.duelsWon,dungeonsCleared:extra.dungeonsCleared,visitedZones:extra.visitedZones,
     options:{autoLoot:G.autoLoot,sfx:G.sfxOn,run:G.sprintToggle,shake:!G.shakeOff,_extra:extra}
   };
   return {ch:ch,st:st};
@@ -8637,8 +8753,14 @@ const MP={
         const e=MP.remote[d.id];if(!e)return;
         e.tx=d.x;e.ty=d.y;e.dir=d.d>=0?1:-1;e.mounted=!!d.mo;e.mountType=d.mt||'horse';e.lastPos=Date.now();
         if(d.l)e.level=d.l;
+        if(d.hp!==undefined){e.hp=d.hp;e.maxhp=d.mhp||e.maxhp||100;e.res=d.res||0;e.maxres=d.mres||100}
+        if(typeof PARTY!=='undefined'&&PARTY.inParty()){
+          const pm=PARTY.members.find(m=>m.id===d.id);
+          if(pm){pm.hp=e.hp;pm.maxhp=e.maxhp;pm.res=e.res;pm.maxres=e.maxres;pm.level=e.level;if(typeof renderPartyFrame==='function')renderPartyFrame()}
+        }
       },
       onChat(d){if(!d||!d.n||!d.b)return;log('<b style="color:#7fd0ff">['+esc(d.n)+']</b> '+esc(d.b),'gen')},
+      onEvent(ev){if(typeof handleMpEvent==='function')handleMpEvent(ev)},
       onDown(){MP.on=false;MP.down=true;MP.refreshCount()},
       onError(e){console.warn('realtime',e)}
     });
@@ -8655,15 +8777,20 @@ const MP={
     BE.rt.chat({id:P.charId,n:P.name,b:txt});
     BE.sendChat({id:P.charId,name:P.name},txt).catch(()=>{});
   },
+  send(type,to,data){
+    if(!MP.on||!P)return;
+    try{BE.rt.event({t:type,from:P.charId,fromName:P.name,to:to||null,d:data||{}})}catch(e){}
+  },
   tick(dt){
     if(!MP.on)return;
     MP.acc+=dt;MP.hbT+=dt;
     if(MP.acc>=0.2){
       MP.acc=0;
-      const s=Math.round(P.x)+','+Math.round(P.y)+','+P.dir+','+(P.mounted?1:0)+','+(P.mount||'horse');
+      const hpR=Math.round(P.hp),resR=Math.round(P.res);
+      const s=Math.round(P.x)+','+Math.round(P.y)+','+P.dir+','+(P.mounted?1:0)+','+(P.mount||'horse')+','+hpR+','+resR;
       if(s!==MP.last||MP.hbT>2){
         MP.last=s;MP.hbT=0;
-        BE.rt.pos({id:P.charId,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mo:P.mounted?1:0,mt:P.mount||'horse',l:P.level});
+        BE.rt.pos({id:P.charId,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mo:P.mounted?1:0,mt:P.mount||'horse',l:P.level,hp:hpR,mhp:Math.round(P.maxhp),res:resR,mres:Math.round(P.maxres)});
       }
     }
     if(MP.meta&&MP.meta.level!==P.level){MP.meta=MP.metaOf();BE.rt.track(MP.meta)}
@@ -9460,31 +9587,45 @@ const PARTY={
   isLeader(){return this.members.length>0&&this.members[0].id===P.charId}
 };
 
+function showMpInvite(txt,onAccept,onDecline){
+  const bar=$('mpInviteBar'),tEl=$('mpInviteTxt'),bA=$('btnMpAccept'),bD=$('btnMpDecline');
+  if(!bar||!tEl||!bA||!bD)return;
+  tEl.textContent=txt;bar.hidden=false;
+  sfx('open');
+  const cleanup=()=>{bar.hidden=true;bA.onclick=null;bD.onclick=null};
+  bA.onclick=()=>{cleanup();if(onAccept)onAccept()};
+  bD.onclick=()=>{cleanup();if(onDecline)onDecline()};
+}
+
 function partyInvite(targetName){
-  if(!targetName||targetName===P.name){toast('Objetivo inválido');return}
-  if(PARTY.members.length>=4){toast('El grupo está lleno (máx 4)');return}
+  if(!targetName||targetName===P.name){toast('Objetivo inválido','warn');return}
+  if(PARTY.members.length>=4){toast('El grupo está lleno (máx 4)','warn');return}
   if(!PARTY.inParty()){
     PARTY.members.push({id:P.charId,name:P.name,cls:P.cls,level:P.level,hp:P.hp,maxhp:P.maxhp,res:P.res,maxres:P.maxres,isLeader:true});
   }
-  // Buscar bot o jugador
   const ent=G.bots.find(b=>b.name.toLowerCase()===targetName.toLowerCase());
   if(ent){
-    if(PARTY.members.some(m=>m.name===ent.name)){toast(ent.name+' ya está en el grupo');return}
-    PARTY.members.push({id:ent.id||uid(),name:ent.name,cls:ent.cls,level:ent.level,hp:ent.hp||100,maxhp:ent.maxhp||100,res:100,maxres:100,isBot:true});
-    toast('¡'+ent.name+' se ha unido a tu grupo!');
-    log('<span style="color:#5cd0ff"><b>[Grupo]</b> '+esc(ent.name)+' se une al grupo.</span>','party');
-    sfx('buff');
-    renderPartyFrame();
+    if(PARTY.members.some(m=>m.id===ent.id||m.name===ent.name)){toast(ent.name+' ya está en el grupo','info');return}
+    if(ent.remote&&typeof MP!=='undefined'&&MP.on){
+      MP.send('party_inv',ent.id,{leaderId:P.charId,leaderName:P.name,members:PARTY.members});
+      toast('Invitación de grupo enviada a '+ent.name,'info');
+    }else{
+      PARTY.members.push({id:ent.id||uid(),name:ent.name,cls:ent.cls,level:ent.level,hp:ent.hp||100,maxhp:ent.maxhp||100,res:100,maxres:100,isBot:true});
+      toast('¡'+ent.name+' se ha unido a tu grupo!','success');
+      log('<span style="color:#5cd0ff"><b>[Grupo]</b> '+esc(ent.name)+' se une al grupo.</span>','party');
+      sfx('buff');renderPartyFrame();
+    }
   } else {
-    // Multijugador real
-    BE.rt.chat({id:P.charId,n:P.name,b:'/pinvite '+targetName});
-    toast('Invitación enviada a '+targetName);
+    toast('Jugador no encontrado cerca','warn');
   }
 }
 function partyLeave(){
   if(!PARTY.inParty())return;
+  if(typeof MP!=='undefined'&&MP.on){
+    MP.send('party_leave',null,{partyIds:PARTY.members.map(m=>m.id),leaverId:P.charId,leaverName:P.name});
+  }
   PARTY.members=[];
-  toast('Has abandonado el grupo');
+  toast('Has abandonado el grupo','info');
   renderPartyFrame();
 }
 function renderPartyFrame(){
@@ -9520,25 +9661,21 @@ function sendWhisper(targetName,msg){
   log('<span style="color:#ff7ae8"><b>[Para '+esc(targetName)+']:</b> '+esc(msg)+'</span>','whisper');
   sfx('buff');
   const bot=G.bots.find(b=>b.name.toLowerCase()===targetName.toLowerCase());
-  if(bot){
+  if(bot&&!bot.remote){
     setTimeout(()=>{
       LAST_WHISPER_SENDER=bot.name;
       const resp=['¡Saludos, viajero! Cuenta con mi acero.','¿Nos vemos en Bastión de Piedra?','Buena caza en Astra.','¡Por la gloria de nuestra orden!'][Math.floor(Math.random()*4)];
       log('<span style="color:#ff7ae8"><b>[De '+esc(bot.name)+']:</b> '+esc(resp)+'</span>','whisper');
       sfx('coin');
     },700);
-  } else {
-    BE.rt.chat({id:P.charId,n:P.name,b:'/whisper_to '+targetName+' '+msg});
+  } else if(typeof MP!=='undefined'&&MP.on){
+    MP.send('whisper',bot?bot.id:targetName,{targetName:targetName,msg:msg});
   }
 }
 
 /* ---------- 9. DUELOS (DUELS PVP) ---------- */
 let ACTIVE_DUEL=null, duelCountdownTimer=null;
-function startDuel(target){
-  if(!target||target.dead){toast('Objetivo no válido para duelo');return}
-  if(ACTIVE_DUEL||duelCountdownTimer){toast('Ya hay un duelo en curso');return}
-  toast('¡Desafío de duelo a '+target.name+'!');
-  log('<span style="color:#ff5544"><b>[Duelo]</b> Desafías a '+esc(target.name)+' a un duelo.</span>','cmb');
+function beginDuelCountdown(target){
   let countdown=3;
   float(P.x,P.y-30,'Duelo en 3...','#ffcc00',20);
   sfx('hit');
@@ -9554,15 +9691,22 @@ function startDuel(target){
       clearInterval(duelCountdownTimer);duelCountdownTimer=null;
       float(P.x,P.y-30,'¡A LUCHAR!','#ff4433',24);
       sfx('boom');
-      ACTIVE_DUEL={
-        target:target,
-        origin:{x:P.x,y:P.y},
-        time:0,
-        r:180
-      };
+      ACTIVE_DUEL={target:target,origin:{x:P.x,y:P.y},time:0,r:180};
       G.duelRing={x:P.x,y:P.y,r:180};
     }
   },1000);
+}
+function startDuel(target){
+  if(!target||target.dead){toast('Objetivo no válido para duelo','warn');return}
+  if(ACTIVE_DUEL||duelCountdownTimer){toast('Ya hay un duelo en curso','warn');return}
+  if(target.remote&&typeof MP!=='undefined'&&MP.on){
+    MP.send('duel_req',target.id,{x:Math.round(P.x),y:Math.round(P.y)});
+    toast('Desafío de duelo enviado a '+target.name,'info');
+    return;
+  }
+  toast('¡Desafío de duelo a '+target.name+'!','info');
+  log('<span style="color:#ff5544"><b>[Duelo]</b> Desafías a '+esc(target.name)+' a un duelo.</span>','cmb');
+  beginDuelCountdown(target);
 }
 function endDuel(winnerName,loserName){
   if(duelCountdownTimer){clearInterval(duelCountdownTimer);duelCountdownTimer=null;}
@@ -9583,18 +9727,27 @@ function endDuel(winnerName,loserName){
 
 /* ---------- 10. COMERCIO (TRADE) ---------- */
 let TRADE_SESSION=null;
+function tradeSyncRemote(){
+  if(TRADE_SESSION&&TRADE_SESSION.target&&TRADE_SESSION.target.remote&&typeof MP!=='undefined'&&MP.on){
+    MP.send('trade_upd',TRADE_SESSION.target.id,{
+      items:TRADE_SESSION.myItems,
+      gold:TRADE_SESSION.myGold,
+      locked:TRADE_SESSION.myLocked
+    });
+  }
+}
 function tradeAddItem(it){
   if(!TRADE_SESSION)return false;
-  if(TRADE_SESSION.myLocked){toast('Tu oferta está bloqueada');return true}
-  if(TRADE_SESSION.myItems.length>=4){toast('Límite de 4 objetos por intercambio');return true}
-  if(it.bind==='bound'){toast('No puedes comerciar con objetos ligados al alma');return true}
-  if(TRADE_SESSION.myItems.includes(it)){toast('Este objeto ya está en la oferta');return true}
+  if(TRADE_SESSION.myLocked){toast('Tu oferta está bloqueada','warn');return true}
+  if(TRADE_SESSION.myItems.length>=4){toast('Límite de 4 objetos por intercambio','warn');return true}
+  if(it.bind==='bound'){toast('No puedes comerciar con objetos ligados al alma','warn');return true}
+  if(TRADE_SESSION.myItems.includes(it)){toast('Este objeto ya está en la oferta','info');return true}
   TRADE_SESSION.myItems.push(it);
   renderTradeUI();
+  tradeSyncRemote();
   return true;
 }
-function startTrade(target){
-  if(!target||target.dead){toast('Objetivo inválido para comerciar');return}
+function openTradeWindow(target){
   TRADE_SESSION={
     target:target,
     myItems:[],
@@ -9608,8 +9761,19 @@ function startTrade(target){
   showPanel('pTrade');
   if($('pInv').hidden)showPanel('pInv');
   $('tradeOtherName').textContent='Oferta de '+target.name;
+  if($('tradeMyGold'))$('tradeMyGold').value='0';
+  if($('tradeOtherGold'))$('tradeOtherGold').textContent='0';
   renderTradeUI();
-  toast('Comercio iniciado. Haz clic en tus objetos para ofertarlos.');
+}
+function startTrade(target){
+  if(!target||target.dead){toast('Objetivo inválido para comerciar','warn');return}
+  if(target.remote&&typeof MP!=='undefined'&&MP.on){
+    MP.send('trade_req',target.id,{});
+    toast('Solicitud de comercio enviada a '+target.name,'info');
+    return;
+  }
+  openTradeWindow(target);
+  toast('Comercio iniciado. Haz clic en tus objetos para ofertarlos.','info');
 }
 function renderTradeUI(){
   if(!TRADE_SESSION)return;
@@ -9620,7 +9784,7 @@ function renderTradeUI(){
     b.innerHTML=it?itemIcon(it):'';
     b.onclick=()=>{
       if(TRADE_SESSION.myLocked)return;
-      if(it){TRADE_SESSION.myItems.splice(i,1);renderTradeUI()}
+      if(it){TRADE_SESSION.myItems.splice(i,1);renderTradeUI();tradeSyncRemote()}
     };
     mySlots.appendChild(b);
   }
@@ -9631,6 +9795,7 @@ function renderTradeUI(){
     b.innerHTML=it?itemIcon(it):'';
     otSlots.appendChild(b);
   }
+  if($('tradeOtherGold'))$('tradeOtherGold').textContent=TRADE_SESSION.otherGold||0;
   $('tradeMyStatus').textContent=TRADE_SESSION.myLocked?'✓ Oferta Bloqueada':'Esperando cambios...';
   $('tradeMyStatus').className='trade-status'+(TRADE_SESSION.myLocked?' ready':'');
   $('tradeOtherStatus').textContent=TRADE_SESSION.otherLocked?'✓ Oferta Bloqueada':'Esperando cambios...';
@@ -9638,13 +9803,43 @@ function renderTradeUI(){
   $('btnTradeAccept').disabled=!(TRADE_SESSION.myLocked&&TRADE_SESSION.otherLocked);
 }
 
+function finalizeTrade(){
+  if(!TRADE_SESSION||!TRADE_SESSION.myLocked||!TRADE_SESSION.otherLocked)return false;
+  const maxSlots=typeof maxInventorySlots==='function'?maxInventorySlots():24;
+  const netSlotsNeeded=TRADE_SESSION.otherItems.filter(it=>it.t==='gear'||it.t==='bag'||!P.inv.some(x=>x.key===it.key)).length - TRADE_SESSION.myItems.length;
+  if(P.inv.length+netSlotsNeeded>maxSlots){
+    toast('No tienes suficiente espacio en la mochila','warn');
+    return false;
+  }
+  P.gold-=TRADE_SESSION.myGold;
+  P.gold+=TRADE_SESSION.otherGold;
+  for(const it of TRADE_SESSION.myItems){
+    const idx=P.inv.indexOf(it);
+    if(idx>=0)P.inv.splice(idx,1);
+  }
+  for(const it of TRADE_SESSION.otherItems){
+    if(it.t==='gear'||it.t==='bag')P.inv.push(it);
+    else addStack(it.key,it.n||1);
+  }
+  toast('¡Intercambio realizado con éxito!','success');
+  sfx('coin');
+  $('pTrade').hidden=true;
+  TRADE_SESSION=null;
+  refreshUI();
+  return true;
+}
+
 function bindTradeButtons(){
+  if($('tradeMyGold')) $('tradeMyGold').oninput=()=>{
+    if(!TRADE_SESSION||TRADE_SESSION.myLocked)return;
+    TRADE_SESSION.myGold=Math.min(P.gold,Math.max(0,+($('tradeMyGold').value||0)));
+    tradeSyncRemote();
+  };
   if($('btnTradeLock')) $('btnTradeLock').onclick=()=>{
     if(!TRADE_SESSION)return;
     TRADE_SESSION.myGold=Math.min(P.gold,Math.max(0,+($('tradeMyGold').value||0)));
     TRADE_SESSION.myLocked=!TRADE_SESSION.myLocked;
-    // Si comerciamos con un bot, el bot responde inteligentemente
-    if(TRADE_SESSION.target.bot&&TRADE_SESSION.myLocked){
+    if(!TRADE_SESSION.target.remote&&TRADE_SESSION.target.bot&&TRADE_SESSION.myLocked){
       TRADE_SESSION.otherGold=Math.min(30,Math.floor(Math.random()*20+5));
       if($('tradeOtherGold')) $('tradeOtherGold').textContent=TRADE_SESSION.otherGold;
       if(TRADE_SESSION.otherItems.length===0){
@@ -9653,59 +9848,193 @@ function bindTradeButtons(){
       TRADE_SESSION.otherLocked=true;
     }
     renderTradeUI();
+    tradeSyncRemote();
   };
   if($('btnTradeAccept')) $('btnTradeAccept').onclick=()=>{
     if(!TRADE_SESSION||!TRADE_SESSION.myLocked||!TRADE_SESSION.otherLocked)return;
-    const maxSlots=typeof maxInventorySlots==='function'?maxInventorySlots():24;
-    const netSlotsNeeded=TRADE_SESSION.otherItems.filter(it=>it.t==='gear'||it.t==='bag'||!P.inv.some(x=>x.key===it.key)).length - TRADE_SESSION.myItems.length;
-    if(P.inv.length+netSlotsNeeded>maxSlots){
-      toast('No tienes suficiente espacio en la mochila');
-      return;
+    const tgt=TRADE_SESSION.target;
+    if(finalizeTrade()&&tgt&&tgt.remote&&typeof MP!=='undefined'&&MP.on){
+      MP.send('trade_done',tgt.id,{});
     }
-    // Transferir oro
-    P.gold-=TRADE_SESSION.myGold;
-    P.gold+=TRADE_SESSION.otherGold;
-    // Eliminar objetos de tu bolsa
-    for(const it of TRADE_SESSION.myItems){
-      const idx=P.inv.indexOf(it);
-      if(idx>=0)P.inv.splice(idx,1);
-    }
-    // Añadir objetos recibidos
-    for(const it of TRADE_SESSION.otherItems){
-      if(it.t==='gear'||it.t==='bag')P.inv.push(it);
-      else addStack(it.key,it.n||1);
-    }
-    toast('¡Intercambio realizado con éxito!');
-    sfx('coin');
-    $('pTrade').hidden=true;
-    TRADE_SESSION=null;
-    refreshUI();
   };
 }
 
+function handleMpEvent(ev){
+  if(!ev||!P||ev.from===P.charId)return;
+  if(ev.to&&ev.to!==P.charId&&ev.to!==P.name)return;
+  const d=ev.d||{};
+  if(ev.t==='mob_hit'){
+    const m=(G.mobs[d.id]&&G.mobs[d.id]._idx===d.id)?G.mobs[d.id]:G.mobs.find(x=>x._idx===d.id);
+    if(!m||m.dead)return;
+    m.hp=d.hp;m.flash=0.12;
+    if(dist(P,m)<650)float(m.x,m.y-m.size*1.8,d.dmg,'#ffd8a8',14);
+    if(m.hp<=0){
+      m.dead=true;m.deadT=0;m.state='idle';m.dots=[];
+      if(P.target===m)P.autoAtk=false;
+      burst(m.x,m.y-8,'#d8c8a0',10,100);
+    }
+  }else if(ev.t==='party_kill'){
+    if(!PARTY.inParty()||!Array.isArray(d.partyIds)||d.partyIds.indexOf(P.charId)<0)return;
+    if(Math.hypot(d.x-P.x,d.y-P.y)<1800){
+      if(typeof killQuest==='function')killQuest({type:d.mobType,name:d.mobName});
+      const sharedXp=Math.round((d.xp||0)*0.65);
+      if(sharedXp>0&&typeof gainXP==='function'){
+        gainXP(sharedXp);
+        float(P.x,P.y-66,'+'+sharedXp+' XP (Grupo)','#5cd0ff',13);
+      }
+      refreshUI();
+    }
+  }else if(ev.t==='party_inv'){
+    showMpInvite(esc(ev.fromName)+' te invita a su grupo.',()=>{
+      PARTY.members=(d.members||[]).slice();
+      if(!PARTY.members.some(m=>m.id===P.charId)){
+        PARTY.members.push({id:P.charId,name:P.name,cls:P.cls,level:P.level,hp:P.hp,maxhp:P.maxhp,res:P.res,maxres:P.maxres});
+      }
+      MP.send('party_acc',null,{partyIds:PARTY.members.map(m=>m.id),members:PARTY.members});
+      toast('Te has unido al grupo de '+ev.fromName,'success');
+      renderPartyFrame();
+    });
+  }else if(ev.t==='party_acc'||ev.t==='party_sync'){
+    if(!Array.isArray(d.members)||!d.members.some(m=>m.id===P.charId))return;
+    PARTY.members=d.members;
+    if(ev.t==='party_acc')toast(ev.fromName+' se ha unido al grupo','success');
+    renderPartyFrame();
+  }else if(ev.t==='party_leave'){
+    if(!PARTY.inParty())return;
+    PARTY.members=PARTY.members.filter(m=>m.id!==d.leaverId);
+    if(PARTY.members.length<=1)PARTY.members=[];
+    toast(d.leaverName+' ha abandonado el grupo','info');
+    renderPartyFrame();
+  }else if(ev.t==='whisper'){
+    LAST_WHISPER_SENDER=ev.fromName;
+    log('<span style="color:#ff7ae8"><b>[De '+esc(ev.fromName)+']:</b> '+esc(d.msg||'')+'</span>','whisper');
+    sfx('coin');
+  }else if(ev.t==='duel_req'){
+    const src=MP.remote[ev.from];if(!src)return;
+    showMpInvite(esc(ev.fromName)+' te desafía a un duelo.',()=>{
+      MP.send('duel_acc',ev.from,{});
+      beginDuelCountdown(src);
+    });
+  }else if(ev.t==='duel_acc'){
+    const src=MP.remote[ev.from];if(!src)return;
+    toast('¡'+ev.fromName+' aceptó el duelo!','warn');
+    beginDuelCountdown(src);
+  }else if(ev.t==='duel_dmg'){
+    if(!ACTIVE_DUEL)return;
+    const dmg=Math.max(1,Math.round(d.dmg||1));
+    P.hp=Math.max(1,P.hp-dmg);
+    float(P.x,P.y-30,d.crit?dmg+'!':dmg,d.crit?'#ffd34d':'#ff4433',d.crit?24:16);
+    sfx('hit');
+    if(P.hp<=1){
+      MP.send('duel_end',ev.from,{winner:ev.fromName,loser:P.name});
+      endDuel(ev.fromName,P.name);
+    }
+  }else if(ev.t==='duel_end'){
+    endDuel(d.winner,d.loser);
+  }else if(ev.t==='trade_req'){
+    const src=MP.remote[ev.from];if(!src)return;
+    showMpInvite(esc(ev.fromName)+' quiere comerciar contigo.',()=>{
+      MP.send('trade_acc',ev.from,{});
+      openTradeWindow(src);
+    });
+  }else if(ev.t==='trade_acc'){
+    const src=MP.remote[ev.from];if(!src)return;
+    openTradeWindow(src);
+    toast(ev.fromName+' aceptó comerciar','info');
+  }else if(ev.t==='trade_upd'){
+    if(!TRADE_SESSION||!TRADE_SESSION.target||TRADE_SESSION.target.id!==ev.from)return;
+    TRADE_SESSION.otherItems=Array.isArray(d.items)?d.items:[];
+    TRADE_SESSION.otherGold=Math.max(0,+d.gold||0);
+    TRADE_SESSION.otherLocked=!!d.locked;
+    renderTradeUI();
+  }else if(ev.t==='trade_done'){
+    if(TRADE_SESSION&&TRADE_SESSION.target&&TRADE_SESSION.target.id===ev.from){
+      finalizeTrade();
+    }
+  }else if(ev.t==='guild_inv'){
+    if(P.guild)return;
+    showMpInvite(esc(ev.fromName)+' te invita a la hermandad «'+esc(d.guildName)+'».',()=>{
+      P.guild={name:d.guildName,level:d.level||1,motd:d.motd||'¡Gloria a Astra!',members:d.members||[]};
+      if(!P.guild.members.some(m=>m.name===P.name))P.guild.members.push({name:P.name,cls:P.cls,lvl:P.level||1,rank:'Recluta'});
+      MP.send('guild_acc',null,{guildName:P.guild.name,member:{name:P.name,cls:P.cls,lvl:P.level||1,rank:'Recluta'}});
+      if(typeof loadGuildBank==='function')loadGuildBank();
+      if(typeof save==='function')save(false);
+      toast('Te has unido a «'+P.guild.name+'»','success');
+      refreshUI();renderGuildUI();
+    });
+  }else if(ev.t==='guild_acc'){
+    if(!P.guild||P.guild.name!==d.guildName)return;
+    if(d.member&&!P.guild.members.some(m=>m.name===d.member.name)){
+      P.guild.members.push(d.member);
+      if(typeof saveGuildState==='function')saveGuildState();
+      toast(d.member.name+' se ha unido a la hermandad','success');
+      renderGuildUI();
+    }
+  }else if(ev.t==='guild_sync'){
+    if(!P.guild||P.guild.name!==d.guildName)return;
+    if(Array.isArray(d.members)){
+      if(!d.members.some(m=>m.name===P.name)){
+        P.guild=null;toast('Has sido expulsado de la hermandad','warn');
+      }else{
+        P.guild.members=d.members;
+        if(d.motd)P.guild.motd=d.motd;
+        if(d.level)P.guild.level=d.level;
+      }
+      if(typeof save==='function')save(false);
+      renderGuildUI();
+    }
+  }else if(ev.t==='guild_bank_sync'){
+    if(!P.guild||P.guild.name!==d.guildName||!d.bank)return;
+    GUILD_BANK=Object.assign({items:[],gold:0,logs:[]},d.bank);
+    if($('pBank')&&!$('pBank').hidden&&typeof renderBankUI==='function')renderBankUI();
+  }
+}
+
 /* ---------- 11. HERMANDADES (GUILDS) ---------- */
+function saveGuildState(){
+  if(!P||!P.guild)return;
+  if(typeof BE!=='undefined'&&BE.saveGuild){
+    BE.saveGuild(Object.assign({},P.guild,{guild_bank:typeof GUILD_BANK!=='undefined'?GUILD_BANK:{items:[],gold:0,logs:[]}})).catch(()=>{});
+  }
+  if(typeof MP!=='undefined'&&MP.on){
+    MP.send('guild_sync',null,{guildName:P.guild.name,members:P.guild.members,motd:P.guild.motd,level:P.guild.level});
+  }
+  if(typeof save==='function')save(false);
+}
+function guildInvitePlayer(targetName){
+  if(!P||!P.guild){toast('No perteneces a una hermandad','warn');return}
+  if(!targetName||targetName===P.name)return;
+  if(P.guild.members.some(m=>m.name.toLowerCase()===targetName.toLowerCase())){toast(targetName+' ya está en la hermandad','info');return}
+  const rm=typeof MP!=='undefined'&&MP.remote?Object.values(MP.remote).find(x=>x.name.toLowerCase()===targetName.toLowerCase()):null;
+  if(rm&&typeof MP!=='undefined'&&MP.on){
+    MP.send('guild_inv',rm.id,{guildName:P.guild.name,level:P.guild.level||1,motd:P.guild.motd,members:P.guild.members});
+    toast('Invitación de hermandad enviada a '+rm.name,'success');
+  }else{
+    toast('El jugador debe estar en línea para invitarlo','warn');
+  }
+}
 function promoteGuildMember(idx){
   if(!P.guild||!Array.isArray(P.guild.members))return;
   const m=P.guild.members[idx];if(!m)return;
   if(m.rank==='Recluta')m.rank='Miembro';
   else if(m.rank==='Miembro')m.rank='Oficial';
-  toast(m.name+' ascendido a '+m.rank);
-  renderGuildUI();
+  toast(m.name+' ascendido a '+m.rank,'success');
+  saveGuildState();renderGuildUI();
 }
 function demoteGuildMember(idx){
   if(!P.guild||!Array.isArray(P.guild.members))return;
   const m=P.guild.members[idx];if(!m)return;
   if(m.rank==='Oficial')m.rank='Miembro';
   else if(m.rank==='Miembro')m.rank='Recluta';
-  toast(m.name+' degradado a '+m.rank);
-  renderGuildUI();
+  toast(m.name+' degradado a '+m.rank,'info');
+  saveGuildState();renderGuildUI();
 }
 function kickGuildMember(idx){
   if(!P.guild||!Array.isArray(P.guild.members))return;
   const m=P.guild.members[idx];if(!m)return;
   P.guild.members.splice(idx,1);
-  toast(m.name+' expulsado de la hermandad');
-  renderGuildUI();
+  toast(m.name+' expulsado de la hermandad','warn');
+  saveGuildState();renderGuildUI();
 }
 function renderGuildUI(){
   const b=$('guildBody');if(!b)return;
@@ -9719,36 +10048,59 @@ function renderGuildUI(){
       '</div></div>';
     b.querySelector('#btnCreateGuild').onclick=()=>{
       const nm=(b.querySelector('#gNameIn').value||'').trim();
-      if(!nm){toast('Introduce un nombre');return}
-      if(P.gold<50){toast('Necesitas 50 de oro');return}
+      if(nm.length<3){toast('El nombre debe tener al menos 3 caracteres','warn');return}
+      if(P.gold<50){toast('Necesitas 50 de oro','warn');return}
       P.gold-=50;
       P.guild={name:nm,level:1,motd:'¡Gloria a '+nm+'! Juntos forjamos el destino de Astra.',members:[{name:P.name,cls:P.cls,lvl:P.level||1,rank:'Líder'}]};
-      toast('¡Has fundado la hermandad '+nm+'!');
+      saveGuildState();
+      toast('¡Has fundado la hermandad '+nm+'!','success');
       sfx('quest');refreshUI();renderGuildUI();
     };
     return;
   }
   const g=P.guild;
   if(!Array.isArray(g.members))g.members=[{name:P.name,cls:P.cls,lvl:P.level||1,rank:'Líder'}];
+  const onlineMap=new Map([[P.name,P.level||1]]);
+  const invitable=[];
+  if(typeof MP!=='undefined'&&MP.remote){
+    for(const k in MP.remote){
+      const rm=MP.remote[k];
+      onlineMap.set(rm.name,rm.level||1);
+      if(!g.members.some(m=>m.name===rm.name))invitable.push(rm.name);
+    }
+  }
+  g.members.forEach(m=>{if(onlineMap.has(m.name))m.lvl=onlineMap.get(m.name)});
   const myMem=g.members.find(m=>m.name===P.name);
   const isLeader=myMem?(myMem.rank==='Líder'):(g.members[0]?.name===P.name);
+  const canInv=isLeader||(myMem&&myMem.rank==='Oficial');
+  const onlineCount=g.members.filter(m=>onlineMap.has(m.name)).length;
   b.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+
     '<h3 style="margin:0;font-family:var(--f-display);color:var(--gold)">'+esc(g.name)+'</h3>'+
-    '<span style="color:var(--muted);font-size:12px">Nivel '+g.level+' · '+(g.members.length)+' miembros</span>'+
+    '<span style="color:var(--muted);font-size:12px">Nivel '+g.level+' · '+onlineCount+'/'+g.members.length+' en línea</span>'+
     '</div>'+
     '<div class="gmotd"><b>Mensaje del día:</b> '+esc(g.motd)+'</div>'+
     '<div class="gperks"><span class="gperk">+12% Velocidad en Montura</span><span class="gperk">+10% Oro en Misiones</span><span class="gperk">+10% Experiencia de Grupo</span></div>'+
+    (canInv?'<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><select id="gInvSel" style="flex:1;min-width:160px;background:#140e08;border:1px solid var(--line);color:var(--ink);padding:5px 8px;border-radius:4px"><option value="">'+(invitable.length?'Seleccionar jugador en línea...':'No hay otros jugadores en línea')+'</option>'+invitable.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+'</select><button class="btn sm" id="btnGInvOnline">Invitar</button></div>':'')+
     '<table class="gtable"><thead><tr><th>Miembro</th><th>Clase</th><th>Nivel</th><th>Rango</th>'+(isLeader?'<th>Gestión</th>':'')+'</tr></thead><tbody>'+
-    g.members.map((m,idx)=>'<tr><td><b>'+esc(m.name)+'</b></td><td>'+(CLS[m.cls]?CLS[m.cls].name:m.cls)+'</td><td style="color:var(--gold)">'+m.lvl+'</td><td>'+esc(m.rank)+'</td>'+
-      (isLeader?(m.name===P.name?'<td style="color:var(--muted);font-size:11px">Líder Supremo</td>':'<td><button class="btn xs" data-gprom="'+idx+'" title="Ascender">▲</button> <button class="btn xs sec" data-gdem="'+idx+'" title="Degradar">▼</button> <button class="btn xs err" data-gkick="'+idx+'" title="Expulsar">✕</button></td>'):'')+'</tr>').join('')+
+    g.members.map((m,idx)=>{
+      const onl=onlineMap.has(m.name);
+      const dot='<span title="'+(onl?'En línea':'Desconectado')+'" style="color:'+(onl?'#5cff8a':'#666')+';margin-right:4px">●</span>';
+      return '<tr><td>'+dot+'<b>'+esc(m.name)+'</b></td><td>'+(CLS[m.cls]?CLS[m.cls].name:m.cls)+'</td><td style="color:var(--gold)">'+m.lvl+'</td><td>'+esc(m.rank)+'</td>'+
+      (isLeader?(m.name===P.name?'<td style="color:var(--muted);font-size:11px">Líder Supremo</td>':'<td><button class="btn xs" data-gprom="'+idx+'" title="Ascender">▲</button> <button class="btn xs sec" data-gdem="'+idx+'" title="Degradar">▼</button> <button class="btn xs err" data-gkick="'+idx+'" title="Expulsar">✕</button></td>'):'')+'</tr>';
+    }).join('')+
     '</tbody></table>'+
     '<div class="btns" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">'+
     '<button class="btn sm gcard-btn" id="btnOpenGBank">'+svg('bank','#e0a93d')+' Banco de Hermandad</button>'+
     '<button class="btn sm sec gcard-btn" id="btnOpenRankings">'+svg('cup','#ffd700')+' Rankings</button>'+
     '<button class="btn sm sec gcard-btn" id="btnLeaveGuild">Abandonar Hermandad</button>'+
     '</div>';
+  if(b.querySelector('#btnGInvOnline'))b.querySelector('#btnGInvOnline').onclick=()=>{
+    const sel=b.querySelector('#gInvSel');if(sel&&sel.value)guildInvitePlayer(sel.value);
+  };
   if(b.querySelector('#btnLeaveGuild'))b.querySelector('#btnLeaveGuild').onclick=()=>{
-    P.guild=null;toast('Has salido de la hermandad');renderGuildUI();
+    P.guild.members=P.guild.members.filter(m=>m.name!==P.name);
+    saveGuildState();P.guild=null;if(typeof save==='function')save(false);
+    toast('Has salido de la hermandad','info');renderGuildUI();
   };
   if(b.querySelector('#btnOpenGBank'))b.querySelector('#btnOpenGBank').onclick=()=>{
     window._bankActiveTab='guild';showPanel('pBank');renderBankUI();

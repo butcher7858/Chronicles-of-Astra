@@ -138,12 +138,14 @@ function moveTip(e){
 function initTips(){
   tipEl=$('tip');
   document.addEventListener('mouseover',e=>{
+    if(document.body.classList.contains('touch')){hideTip();return}
     const t=e.target.closest&&e.target.closest('[data-tip]');
     if(!t||!G.started){hideTip();return}
     const h=tipHTML(t.getAttribute('data-tip'));
     if(!h){hideTip();return}
     tipEl.innerHTML=h;tipEl.style.display='block';moveTip(e);
   });
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')hideTip()});
   document.addEventListener('mousemove',moveTip);
   document.addEventListener('mouseout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('[data-tip]'))hideTip()});
 }
@@ -201,6 +203,16 @@ function buildActionBar(){
     const keyBadge=(i<12&&(typeof KEYBINDS!=='undefined'&&KEYBINDS[String(i+1)]))?prettyCombo(KEYBINDS[String(i+1)]):labels[i%12];
 
     const isItem=(typeof raw==='object'&&raw&&raw.type==='item')||(typeof raw==='string'&&raw.startsWith('item:'));
+    const bindSlotTap=(btn)=>{
+      btn.addEventListener('pointerdown',e=>{
+        if(e.pointerType==='touch'){
+          e.preventDefault();e.stopPropagation();hideTip();
+          btn._tapped=true;tryUse(i);
+          setTimeout(()=>{btn._tapped=false},350);
+        }
+      });
+      btn.onclick=e=>{e.currentTarget.blur();if(!btn._tapped)tryUse(i)};
+    };
     if(isItem){
       const itemKey=typeof raw==='object'?raw.key:raw.slice(5);
       const itemDef=ITEMS[itemKey];
@@ -210,7 +222,7 @@ function buildActionBar(){
       const icName=(itemDef&&itemDef.ic)?itemDef.ic:'potion';
       const icCol=(itemDef&&itemDef.col)?itemDef.col:'#e0554a';
       b.innerHTML=svg(icName,icCol)+'<span class="k">'+keyBadge+'</span><span class="cnt">'+(count>0?'x'+count:'0')+'</span><span class="cd"></span><span class="cdt"></span>';
-      b.onclick=e=>{e.currentTarget.blur();tryUse(i)};
+      bindSlotTap(b);
       b.oncontextmenu=e=>{e.preventDefault();if(i<12)P.actionBar[i]=null;else P.actionBar2[i-12]=null;buildActionBar();toast('Ranura '+(i+1)+' limpiada')};
       b.ondragstart=e=>{e.dataTransfer.setData('text/plain','slot:'+i)};
       AB[i]={el:b,cd:b.querySelector('.cd'),cdt:b.querySelector('.cdt'),itemKey:itemKey,cntEl:b.querySelector('.cnt'),ul:1};
@@ -222,14 +234,14 @@ function buildActionBar(){
         b.dataset.ul=ab.ul;
         b.setAttribute('data-tip','ab:'+abIdx);
         b.innerHTML=svg(ab.ic,ab.col)+'<span class="k">'+keyBadge+'</span><span class="cd"></span><span class="cdt"></span>';
-        b.onclick=e=>{e.currentTarget.blur();tryUse(i)};
+        bindSlotTap(b);
         b.oncontextmenu=e=>{e.preventDefault();if(i<12)P.actionBar[i]=null;else P.actionBar2[i-12]=null;buildActionBar();toast('Ranura '+(i+1)+' limpiada')};
         b.ondragstart=e=>{e.dataTransfer.setData('text/plain','slot:'+i)};
         AB[i]={el:b,cd:b.querySelector('.cd'),cdt:b.querySelector('.cdt'),ab:ab,ul:ab.ul};
       }else{
         b.className='slot';
         b.innerHTML='<span class="k">'+keyBadge+'</span><span class="cd"></span><span class="cdt"></span>';
-        b.onclick=e=>{e.currentTarget.blur();tryUse(i)};
+        bindSlotTap(b);
         b.ondragstart=e=>e.preventDefault();
         AB[i]={el:b,cd:b.querySelector('.cd'),cdt:b.querySelector('.cdt'),ab:null,ul:99};
       }
@@ -790,77 +802,98 @@ function renderAchievementsUI(){
 }
 
 /* ---------- Clasificaciones (Rankings) ---------- */
-let rankTab='players';
+let rankTab='players',_rankTimer=0;
 function renderRankingsUI(){
-  const p=$('pRankings');if(!p||p.hidden)return;
+  const p=$('pRankings');if(!p||p.hidden){clearInterval(_rankTimer);_rankTimer=0;return}
   const tabBtns=document.querySelectorAll('#rankTabs button[data-rtab]');
   tabBtns.forEach(btn=>{
     btn.classList.toggle('active',btn.dataset.rtab===rankTab);
     btn.onclick=()=>{rankTab=btn.dataset.rtab;renderRankingsUI()};
   });
-
-  const content=$('rankingsContent');if(!content)return;
-  let h='';
-  if(rankTab==='players'){
-    const achCount=Object.keys(P.achievements||{}).length;
-    const topP=[
-      {name:P.name,cls:P.cls,lvl:P.level,kills:P.kills||0,duels:P.duelsWon||0,pts:achCount*15,title:P.title,isSelf:true},
-      {name:'Aldrik el Temerario',cls:'war',lvl:60,kills:1240,duels:42,pts:450,title:'immortal'},
-      {name:'Lyra Sombraluna',cls:'mage',lvl:58,kills:980,duels:29,pts:390,title:'void_walker'},
-      {name:'Thorvan Escudoacerado',cls:'paladin',lvl:57,kills:890,duels:31,pts:360,title:'champion_alba'},
-      {name:'Brunhild la Feroz',cls:'dk',lvl:55,kills:810,duels:22,pts:330,title:'frost_walker'},
-      {name:'Kaelis Vientorápido',cls:'hunter',lvl:53,kills:750,duels:18,pts:300,title:'explorer'},
-      {name:'Mirelle de la Luz',cls:'priest',lvl:52,kills:620,duels:15,pts:270,title:'novice'},
-      {name:'Zephyr Sombrío',cls:'rogue',lvl:50,kills:590,duels:25,pts:250,title:'gladiator'},
-      {name:'Sylas el Telúrico',cls:'shaman',lvl:48,kills:520,duels:19,pts:230,title:'novice'},
-      {name:'Rowan el Silvano',cls:'druid',lvl:47,kills:480,duels:14,pts:210,title:'novice'}
-    ];
-    topP.sort((a,b)=>(b.lvl-a.lvl)||(b.pts-a.pts)||(b.kills-a.kills));
-
-    h='<table class="rank-table"><thead><tr><th>#</th><th>Aventurero</th><th>Clase</th><th>Nivel</th><th>Bajas</th><th>Duelos</th><th>Puntos</th></tr></thead><tbody>';
-    topP.forEach((x,idx)=>{
-      const c=CLS[x.cls];
-      const medalCls=idx===0?'m1':idx===1?'m2':idx===2?'m3':'';
-      const medalIco=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':(idx+1);
-      const titleTxt=x.title?' <small style="color:var(--gold);font-style:italic">«'+getTitleName(x.title)+'»</small>':'';
-      h+='<tr class="'+(x.isSelf?'self':'')+'">'+
-        '<td class="rank-medal '+medalCls+'">'+medalIco+'</td>'+
-        '<td><b>'+esc(x.name)+'</b>'+titleTxt+'</td>'+
-        '<td style="color:'+(c?c.color:'#fff')+'">'+(c?c.name:x.cls)+'</td>'+
-        '<td style="color:var(--gold);font-weight:700">'+x.lvl+'</td>'+
-        '<td>'+x.kills+'</td>'+
-        '<td>'+x.duels+'</td>'+
-        '<td style="color:#f4cf5b">'+x.pts+'</td>'+
-      '</tr>';
-    });
-    h+='</tbody></table>';
-  }else{
-    const topG=[
-      {name:'Los Cruzados de Astra',lvl:10,members:48,gold:125000,leader:'Aldrik'},
-      {name:'Orden del Fénix Eterno',lvl:9,members:42,gold:98000,leader:'Thorvan'},
-      {name:'Vanguardia Imperial',lvl:8,members:36,gold:85000,leader:'Brunhild'},
-      {name:'Hermandad de las Sombras',lvl:7,members:29,gold:62000,leader:'Zephyr'},
-      {name:'Guardianes del Bosque',lvl:6,members:24,gold:43000,leader:'Teo'}
-    ];
-    if(P.guild&&P.guild.name){
-      topG.unshift({name:P.guild.name,lvl:P.guild.level||1,members:(P.guild.members||[]).length||1,gold:GUILD_BANK.gold||0,leader:(P.guild.members&&P.guild.members[0]?P.guild.members[0].name:P.name),isSelf:true});
-    }
-    h='<table class="rank-table"><thead><tr><th>#</th><th>Hermandad</th><th>Líder</th><th>Nivel</th><th>Miembros</th><th>Tesorería</th></tr></thead><tbody>';
-    topG.forEach((g,idx)=>{
-      const medalCls=idx===0?'m1':idx===1?'m2':idx===2?'m3':'';
-      const medalIco=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':(idx+1);
-      h+='<tr class="'+(g.isSelf?'self':'')+'">'+
-        '<td class="rank-medal '+medalCls+'">'+medalIco+'</td>'+
-        '<td style="color:var(--gold);font-weight:700">'+esc(g.name)+'</td>'+
-        '<td>'+esc(g.leader)+'</td>'+
-        '<td>Nv '+g.lvl+'</td>'+
-        '<td>'+g.members+'</td>'+
-        '<td style="color:#f4cf5b">'+g.gold+' oro</td>'+
-      '</tr>';
-    });
-    h+='</tbody></table>';
+  if(!_rankTimer){
+    _rankTimer=setInterval(()=>{if(!$('pRankings')||$('pRankings').hidden){clearInterval(_rankTimer);_rankTimer=0;return}renderRankingsUI()},5000);
   }
-  content.innerHTML=h;
+  const content=$('rankingsContent');if(!content)return;
+  const onlineNames=new Set([P.name]);
+  if(typeof MP!=='undefined'&&MP.remote){for(const k in MP.remote)onlineNames.add(MP.remote[k].name)}
+
+  if(rankTab==='players'){
+    content.innerHTML='<div style="padding:16px;text-align:center;color:var(--muted)">Cargando clasificación real en vivo…</div>';
+    Promise.resolve(typeof BE!=='undefined'&&BE.top?BE.top(25):[]).then(rows=>{
+      if($('pRankings').hidden||rankTab!=='players')return;
+      const map=new Map();
+      for(const r of (rows||[])){
+        map.set(r.name,{name:r.name,cls:r.class||r.cls||'war',lvl:r.level||1,kills:r.kills||0,guild:r.guild_name||'',online:onlineNames.has(r.name),isSelf:r.name===P.name});
+      }
+      // Mezclar jugadores en línea en tiempo real (por si subieron de nivel recientemente)
+      if(typeof MP!=='undefined'&&MP.remote){
+        for(const k in MP.remote){
+          const rm=MP.remote[k];
+          const prev=map.get(rm.name)||{kills:0,guild:''};
+          map.set(rm.name,{name:rm.name,cls:rm.cls||'war',lvl:rm.level||prev.lvl||1,kills:prev.kills||0,guild:prev.guild||'',online:true,isSelf:false});
+        }
+      }
+      map.set(P.name,{name:P.name,cls:P.cls,lvl:P.level||1,kills:P.kills||0,guild:(P.guild&&P.guild.name)||'',online:true,isSelf:true});
+      const topP=Array.from(map.values()).sort((a,b)=>(b.lvl-a.lvl)||(b.kills-a.kills));
+      let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--muted)"><span>🟢 Actualización en tiempo real · '+onlineNames.size+' en línea</span><button class="btn sm sec" id="btnRefRank">↻ Actualizar</button></div>';
+      h+='<table class="rank-table"><thead><tr><th>#</th><th>Aventurero</th><th>Clase</th><th>Hermandad</th><th>Nivel</th><th>Bajas</th></tr></thead><tbody>';
+      topP.forEach((x,idx)=>{
+        const c=CLS[x.cls];
+        const medalCls=idx===0?'m1':idx===1?'m2':idx===2?'m3':'';
+        const medalIco=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':(idx+1);
+        const dot=x.online?'<span title="En línea" style="color:#5cff8a;margin-right:4px">●</span>':'<span title="Desconectado" style="color:#666;margin-right:4px">●</span>';
+        h+='<tr class="'+(x.isSelf?'self':'')+'">'+
+          '<td class="rank-medal '+medalCls+'">'+medalIco+'</td>'+
+          '<td>'+dot+'<b>'+esc(x.name)+'</b></td>'+
+          '<td style="color:'+(c?c.color:'#fff')+'">'+(c?c.name:x.cls)+'</td>'+
+          '<td style="color:#5ee88a;font-size:12px">'+(x.guild?esc(x.guild):'—')+'</td>'+
+          '<td style="color:var(--gold);font-weight:700">'+x.lvl+'</td>'+
+          '<td>'+x.kills+'</td>'+
+        '</tr>';
+      });
+      h+='</tbody></table>';
+      content.innerHTML=h;
+      const rf=content.querySelector('#btnRefRank');if(rf)rf.onclick=renderRankingsUI;
+    }).catch(()=>{content.innerHTML='<div style="padding:14px;color:var(--warn)">Error cargando clasificación.</div>'});
+  }else{
+    content.innerHTML='<div style="padding:16px;text-align:center;color:var(--muted)">Cargando hermandades reales…</div>';
+    Promise.resolve(typeof BE!=='undefined'&&BE.guildsTop?BE.guildsTop():[]).then(rows=>{
+      if($('pRankings').hidden||rankTab!=='guilds')return;
+      const gmap=new Map();
+      for(const g of (rows||[])){
+        const mems=(g.data&&Array.isArray(g.data.members))?g.data.members:[];
+        const bankGold=(g.data&&g.data.guild_bank&&g.data.guild_bank.gold)||0;
+        const leader=(mems.find(m=>m.rank==='Líder')||mems[0]||{name:'—'}).name;
+        gmap.set(g.name,{name:g.name,lvl:g.level||1,members:mems.length||1,gold:bankGold,leader:leader,isSelf:!!(P.guild&&P.guild.name===g.name)});
+      }
+      if(P.guild&&P.guild.name){
+        const leader=(P.guild.members&&P.guild.members[0]?P.guild.members[0].name:P.name);
+        gmap.set(P.guild.name,{name:P.guild.name,lvl:P.guild.level||1,members:(P.guild.members||[]).length||1,gold:GUILD_BANK.gold||0,leader:leader,isSelf:true});
+      }
+      const topG=Array.from(gmap.values()).sort((a,b)=>(b.lvl-a.lvl)||(b.members-a.members)||(b.gold-a.gold));
+      let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--muted)"><span>Hermandades reales de Astra</span><button class="btn sm sec" id="btnRefRank">↻ Actualizar</button></div>';
+      if(!topG.length){
+        h+='<div style="padding:18px;text-align:center;color:var(--muted)">Aún no hay hermandades registradas. ¡Sé el primero en fundar una!</div>';
+      }else{
+        h+='<table class="rank-table"><thead><tr><th>#</th><th>Hermandad</th><th>Líder</th><th>Nivel</th><th>Miembros</th><th>Tesorería</th></tr></thead><tbody>';
+        topG.forEach((g,idx)=>{
+          const medalCls=idx===0?'m1':idx===1?'m2':idx===2?'m3':'';
+          const medalIco=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':(idx+1);
+          h+='<tr class="'+(g.isSelf?'self':'')+'">'+
+            '<td class="rank-medal '+medalCls+'">'+medalIco+'</td>'+
+            '<td style="color:var(--gold);font-weight:700">'+esc(g.name)+'</td>'+
+            '<td>'+esc(g.leader)+'</td>'+
+            '<td>Nv '+g.lvl+'</td>'+
+            '<td>'+g.members+'</td>'+
+            '<td style="color:#f4cf5b">'+g.gold+' oro</td>'+
+          '</tr>';
+        });
+        h+='</tbody></table>';
+      }
+      content.innerHTML=h;
+      const rf=content.querySelector('#btnRefRank');if(rf)rf.onclick=renderRankingsUI;
+    }).catch(()=>{content.innerHTML='<div style="padding:14px;color:var(--warn)">Error cargando hermandades.</div>'});
+  }
 }
 
 /* ---------- Salón de belleza y estilo (Barbería) ---------- */

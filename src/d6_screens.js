@@ -260,7 +260,7 @@ function bindScreens(){
 
 /* ---------- Guardado ---------- */
 function snapshot(){
-  const ch={id:P.charId,level:P.level,x:Math.round(P.x),y:Math.round(P.y),zone:(G.zone&&G.zone.id)||'town',kills:P.kills|0,appearance:P.app};
+  const ch={id:P.charId,level:P.level,x:Math.round(P.x),y:Math.round(P.y),zone:(G.zone&&G.zone.id)||'town',kills:P.kills|0,appearance:P.app,guild_name:(P.guild&&P.guild.name)?P.guild.name:null};
   const extra={
     bags:P.bags||[null,null,null,null],bank:P.bank||[],bankGold:P.bankGold||0,
     achievements:P.achievements||{},titles:P.titles||['novice'],title:P.title||'',
@@ -270,18 +270,16 @@ function snapshot(){
   };
   const st={
     xp:P.xp|0,gold:P.gold|0,inv:P.inv,eq:P.eq,quests:P.quests,disc:P.disc,explored:bitsPack(G.explored),world_time:Math.round(G.worldT),
-    bank_gold:P.bankGold||0,action_bar:P.actionBar||[],action_bar2:P.actionBar2||[],
+    talents:extra.talents,mount:extra.mount,mounts:extra.mounts,guild:extra.guild,
+    bags:extra.bags,bank:extra.bank,bank_gold:extra.bankGold,
+    achievements:extra.achievements,titles:extra.titles,title:extra.title,
+    action_bar:extra.actionBar,action_bar2:extra.actionBar2,recipes:extra.recipes,
     stats_extra:{
       talents:extra.talents,mount:extra.mount,mounts:extra.mounts,guild:extra.guild,
-      bags:extra.bags,bank:extra.bank,achievements:extra.achievements,titles:extra.titles,title:extra.title,
+      bags:extra.bags,bank:extra.bank,bankGold:extra.bankGold,achievements:extra.achievements,titles:extra.titles,title:extra.title,
       recipes:extra.recipes,craftedCount:extra.craftedCount,duelsWon:extra.duelsWon,
       dungeonsCleared:extra.dungeonsCleared,visitedZones:extra.visitedZones
     },
-    talents:extra.talents,mount:extra.mount,mounts:extra.mounts,guild:extra.guild,
-    bags:extra.bags,bank:extra.bank,bankGold:extra.bankGold,
-    achievements:extra.achievements,titles:extra.titles,title:extra.title,
-    actionBar:extra.actionBar,actionBar2:extra.actionBar2,recipes:extra.recipes,
-    craftedCount:extra.craftedCount,duelsWon:extra.duelsWon,dungeonsCleared:extra.dungeonsCleared,visitedZones:extra.visitedZones,
     options:{autoLoot:G.autoLoot,sfx:G.sfxOn,run:G.sprintToggle,shake:!G.shakeOff,_extra:extra}
   };
   return {ch:ch,st:st};

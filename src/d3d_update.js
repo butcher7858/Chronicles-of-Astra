@@ -86,9 +86,11 @@ function clickWorld(wx,wy,onlyEnt){
   }
   if(best){
     P.cast=P.cast&&(P.cast.gather)?null:P.cast;
-    if(best.k==='mob'){P.target=best.e;P.autoAtk=true}
+    if(best.k==='mob'){P.target=best.e;P.autoAtk=!onlyEnt}
     else if(best.k==='player'){P.target=best.e;P.autoAtk=false;ring(best.e.x,best.e.y,24,'#50e3c2')}
-    P.intent={k:best.k,e:best.e,rep:0};P.path=[];
+    if(!onlyEnt||best.k!=='mob'){
+      P.intent={k:best.k,e:best.e,rep:0};P.path=[];
+    }
     if(best.k!=='mob'&&best.k!=='player')ring(best.e.x,best.e.y,22,'#ffe08a');
     return;
   }

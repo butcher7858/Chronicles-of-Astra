@@ -268,10 +268,12 @@ function saveGuildBank(){
   try{
     const gid=P&&P.guild?(P.guild.id||P.guild.name):'default';
     localStorage.setItem('coa_guild_bank_'+gid,JSON.stringify(GUILD_BANK));
-    if(typeof Net!=='undefined'&&Net.sb&&P&&P.guild&&P.guild.id){
-      Net.sb.from('guilds').update({data:Object.assign({},P.guild.data||{},{guild_bank:GUILD_BANK})}).eq('id',P.guild.id).then(()=>{});
-      if(Net.ch)Net.ch.send({type:'broadcast',event:'guild_bank_sync',payload:{gid:P.guild.id,bank:GUILD_BANK}});
+    if(P&&P.guild&&P.guild.name){
+      P.guild.guild_bank=GUILD_BANK;
+      if(typeof BE!=='undefined'&&BE.saveGuild)BE.saveGuild(Object.assign({},P.guild,{guild_bank:GUILD_BANK})).catch(()=>{});
+      if(typeof MP!=='undefined'&&MP.on)MP.send('guild_bank_sync',null,{guildName:P.guild.name,bank:GUILD_BANK});
     }
+    if(typeof save==='function')save(false);
   }catch(e){}
 }
 function loadGuildBank(){
@@ -279,43 +281,46 @@ function loadGuildBank(){
     const gid=P&&P.guild?(P.guild.id||P.guild.name):'default';
     const s=localStorage.getItem('coa_guild_bank_'+gid);
     if(s)GUILD_BANK=Object.assign({items:[],gold:0,logs:[]},JSON.parse(s));
-    if(typeof Net!=='undefined'&&Net.sb&&P&&P.guild&&P.guild.id){
-      Net.sb.from('guilds').select('data').eq('id',P.guild.id).single().then(res=>{
-        if(res.data&&res.data.data&&res.data.data.guild_bank){
-          GUILD_BANK=res.data.data.guild_bank;
+    if(P&&P.guild&&P.guild.name&&typeof BE!=='undefined'&&BE.loadGuild){
+      BE.loadGuild(P.guild.name).then(res=>{
+        if(res&&res.data){
+          if(res.data.guild_bank)GUILD_BANK=Object.assign({items:[],gold:0,logs:[]},res.data.guild_bank);
+          if(Array.isArray(res.data.members)&&res.data.members.length)P.guild.members=res.data.members;
+          if(res.motd)P.guild.motd=res.motd;
+          if(res.level)P.guild.level=res.level;
           if(typeof refreshUI==='function')refreshUI();
         }
-      });
+      }).catch(()=>{});
     }
   }catch(e){}
 }
 function bankDepositItem(invIdx){
   if(!P||!P.bank)return;
   const it=P.inv[invIdx];if(!it)return;
-  if(P.bank.length>=MAX_BANK_SLOTS){toast('Banco personal lleno (máx '+MAX_BANK_SLOTS+')');return}
+  if(P.bank.length>=MAX_BANK_SLOTS){toast('Banco personal lleno (máx '+MAX_BANK_SLOTS+')','warn');return}
   P.inv.splice(invIdx,1);P.bank.push(it);
-  sfx('coin');toast('Guardado en banco: '+(it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key)));
-  refreshUI();
+  sfx('coin');toast('Guardado en banco: '+(it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key)),'success');
+  refreshUI();if(typeof save==='function')save(false);
 }
 function bankWithdrawItem(bankIdx){
   if(!P||!P.bank)return;
   const it=P.bank[bankIdx];if(!it)return;
-  if(P.inv.length>=maxInventorySlots()){toast('Mochila llena');return}
+  if(P.inv.length>=maxInventorySlots()){toast('Mochila llena','warn');return}
   P.bank.splice(bankIdx,1);P.inv.push(it);
-  sfx('loot');toast('Retirado del banco: '+(it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key)));
-  refreshUI();
+  sfx('loot');toast('Retirado del banco: '+(it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key)),'info');
+  refreshUI();if(typeof save==='function')save(false);
 }
 function bankDepositGold(amt){
   amt=Math.floor(amt);if(!isFinite(amt)||isNaN(amt)||amt<=0)return;
-  if(P.gold<amt){toast('No tienes suficiente oro');return}
+  if(P.gold<amt){toast('No tienes suficiente oro','warn');return}
   P.gold-=amt;P.bankGold=(P.bankGold||0)+amt;
-  sfx('coin');toast('Depositaste '+amt+' de oro en tu banco');refreshUI();
+  sfx('coin');toast('Depositaste '+amt+' de oro en tu banco','success');refreshUI();if(typeof save==='function')save(false);
 }
 function bankWithdrawGold(amt){
   amt=Math.floor(amt);if(!isFinite(amt)||isNaN(amt)||amt<=0)return;
-  if((P.bankGold||0)<amt){toast('No tienes tanto oro en el banco');return}
+  if((P.bankGold||0)<amt){toast('No tienes tanto oro en el banco','warn');return}
   P.bankGold-=amt;P.gold+=amt;
-  sfx('coin');toast('Retiraste '+amt+' de oro de tu banco');refreshUI();
+  sfx('coin');toast('Retiraste '+amt+' de oro de tu banco','info');refreshUI();if(typeof save==='function')save(false);
 }
 function guildBankDepositItem(invIdx){
   if(!P)return;
@@ -665,6 +670,21 @@ function hitMob(m,amount,opt){
   if(m.dead)return;
   const crit=!opt.noCrit&&Math.random()<P.crit/100;
   let d=amount*rand(0.92,1.08);if(crit)d*=1.8;d=Math.max(1,Math.round(d));
+  if(m.remote||m.bot){
+    const inDuel=typeof ACTIVE_DUEL!=='undefined'&&ACTIVE_DUEL&&ACTIVE_DUEL.target===m;
+    if(!inDuel)return;
+    m.flash=0.12;
+    float(m.x,m.y-30,crit?d+'!':d,crit?'#ffd34d':'#ff6b5a',crit?26:16);
+    if(crit&&!opt.dot)G.shake=Math.max(G.shake,2.5);
+    if(!opt.dot)sfx(crit?'crit':'hit');
+    if(m.remote&&typeof MP!=='undefined'&&MP.on){
+      MP.send('duel_dmg',m.id,{dmg:d,crit:crit});
+    }else if(m.bot){
+      m.hp=(m.hp||100)-d;
+      if(m.hp<=1){m.hp=m.maxhp||100;if(typeof endDuel==='function')endDuel(P.name,m.name)}
+    }
+    return;
+  }
   m.hp-=d;m.flash=0.12;
   float(m.x,m.y-m.size*1.8,crit?d+'!':d,crit?'#ffd34d':(opt.color||'#ffffff'),crit?26:16);
   if(crit&&!opt.dot)G.shake=Math.max(G.shake,2.5);
@@ -672,7 +692,12 @@ function hitMob(m,amount,opt){
   if(!opt.dot||m.state==='idle')aggroMob(m);
   P.combatT=6;
   if(!opt.dot)sfx(crit?'crit':'hit');
-  if(m.hp<=0)killMob(m);
+  if(m.hp<=0){
+    if(typeof MP!=='undefined'&&MP.on&&m._idx!==undefined)MP.send('mob_hit',null,{id:m._idx,hp:0,dmg:d,x:Math.round(m.x),y:Math.round(m.y)});
+    killMob(m);
+  }else if(typeof MP!=='undefined'&&MP.on&&m._idx!==undefined){
+    MP.send('mob_hit',null,{id:m._idx,hp:Math.max(1,Math.round(m.hp)),dmg:d,x:Math.round(m.x),y:Math.round(m.y)});
+  }
 }
 function aggroMob(m){
   if(m.dead)return;
@@ -807,7 +832,8 @@ function tryUse(i){
   let t=null;
   if(ab.tgt){
     t=P.target;
-    if(!t||t.dead||!t.hostile){
+    const isDuelTgt=(t&&!t.dead&&typeof ACTIVE_DUEL!=='undefined'&&ACTIVE_DUEL&&ACTIVE_DUEL.target===t);
+    if(!isDuelTgt&&(!t||t.dead||!t.hostile)){
       let nearest=null,minD=ab.range||350;
       for(const m of G.mobs){
         if(!m.dead&&m.hostile&&!m.def.passive){
@@ -817,7 +843,8 @@ function tryUse(i){
       }
       if(nearest){P.target=nearest;t=nearest}
     }
-    if(!t||t.dead||!t.hostile){toast('Necesitas un objetivo enemigo');return}
+    const okDuel=(t&&!t.dead&&typeof ACTIVE_DUEL!=='undefined'&&ACTIVE_DUEL&&ACTIVE_DUEL.target===t);
+    if(!t||t.dead||(!t.hostile&&!okDuel)){toast('Necesitas un objetivo enemigo');return}
     const d=dist(P,t)-t.size;
     if(d>ab.range){toast('Objetivo fuera de alcance');return}
     if(ab.minRange&&d<ab.minRange){toast('Estás demasiado cerca');return}
@@ -967,6 +994,7 @@ function initWorldEntities(){
   G.mobs.push(makeMob('void_horror',BOSS_VOID.x,BOSS_VOID.y));
   if(typeof BOSS_CRYPT!=='undefined')G.mobs.push(makeMob('crypt_lord_boss',BOSS_CRYPT.x,BOSS_CRYPT.y));
   if(typeof BOSS_FROST_EMP!=='undefined')G.mobs.push(makeMob('frost_emperor_boss',BOSS_FROST_EMP.x,BOSS_FROST_EMP.y));
+  for(let i=0;i<G.mobs.length;i++)G.mobs[i]._idx=i;
   for(const n of NPC_DEF)G.npcs.push({id:n.id,name:n.name,title:n.title,x:n.tx*TILE+16,y:n.ty*TILE+16,def:n,npc:true,size:12,dir:n.dir||1,anim:rand(0,6)});
   G.nodes=NODES.map(n=>Object.assign({node:true,open:false,t:0,size:12},n));
   makeBots();
@@ -1222,6 +1250,9 @@ function killMob(m){
   m.loot=rollLoot(m);m.lootable=true;m.autoT=G.autoLoot?0.55:-1;
   P.kills++;
   killQuest(m);
+  if(typeof MP!=='undefined'&&MP.on&&typeof PARTY!=='undefined'&&PARTY.inParty()){
+    MP.send('party_kill',null,{partyIds:PARTY.members.map(x=>x.id),mobType:m.type,mobName:m.name,mobLevel:m.level,xp:xp,x:Math.round(m.x),y:Math.round(m.y)});
+  }
   burst(m.x,m.y-8,'#d8c8a0',10,100);
   if(m.boss)banner(m.name.split(',')[0]+' ha caído','Jefe derrotado');
   else if(m.rare)banner('¡'+m.name+' ha caído!','Enemigo raro derrotado');
