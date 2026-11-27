@@ -127,12 +127,21 @@ function tipHTML(k){
   const d=ITEMS[it.key]||{name:it.key||'Objeto',desc:'Objeto diverso.',price:1};
   return '<h5>'+esc(d.name)+'</h5><p>'+esc(d.desc||'Objeto diverso.')+'</p><div class="t2">'+(d.quest?'Objeto de misión':'Vale '+Math.max(1,Math.floor(d.price*0.4))+' de oro')+'</div>';
 }
-let tipEl=null;
-function hideTip(){if(tipEl)tipEl.style.display='none'}
+let tipEl=null,_tipTm=0,_tipSlot=null;
+function hideTip(){clearTimeout(_tipTm);_tipSlot=null;if(tipEl)tipEl.style.display='none'}
 function moveTip(e){
   if(!tipEl||tipEl.style.display==='none')return;
-  const w=tipEl.offsetWidth,h=tipEl.offsetHeight;let x=e.clientX+16,y=e.clientY+14;
-  if(x+w>window.innerWidth-6)x=e.clientX-w-12;if(y+h>window.innerHeight-6)y=window.innerHeight-h-6;
+  const w=tipEl.offsetWidth,h=tipEl.offsetHeight;
+  if(_tipSlot){
+    const r=_tipSlot.getBoundingClientRect();
+    let x=r.left+r.width/2-w/2,y=r.top-h-8;
+    if(y<6)y=r.bottom+8;
+    tipEl.style.left=Math.max(6,Math.min(window.innerWidth-w-6,x))+'px';
+    tipEl.style.top=y+'px';
+    return;
+  }
+  let x=e.clientX+14,y=e.clientY+12;
+  if(x+w>window.innerWidth-6)x=e.clientX-w-12;if(y+h>window.innerHeight-6)y=e.clientY-h-10;
   tipEl.style.left=Math.max(4,x)+'px';tipEl.style.top=Math.max(4,y)+'px';
 }
 function initTips(){
@@ -141,12 +150,18 @@ function initTips(){
     if(document.body.classList.contains('touch')){hideTip();return}
     const t=e.target.closest&&e.target.closest('[data-tip]');
     if(!t||!G.started){hideTip();return}
-    const h=tipHTML(t.getAttribute('data-tip'));
-    if(!h){hideTip();return}
-    tipEl.innerHTML=h;tipEl.style.display='block';moveTip(e);
+    clearTimeout(_tipTm);
+    const inBar=!!(t.closest&&t.closest('#bottom'));
+    const show=()=>{
+      const h=tipHTML(t.getAttribute('data-tip'));
+      if(!h){hideTip();return}
+      _tipSlot=inBar?t:null;
+      tipEl.innerHTML=h;tipEl.style.display='block';moveTip(e);
+    };
+    if(inBar){_tipTm=setTimeout(show,180)}else{show()}
   });
-  document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')hideTip()});
-  document.addEventListener('mousemove',moveTip);
+  document.addEventListener('pointerdown',()=>hideTip());
+  document.addEventListener('mousemove',e=>{if(!_tipSlot)moveTip(e)});
   document.addEventListener('mouseout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('[data-tip]'))hideTip()});
 }
 
@@ -811,14 +826,14 @@ function renderRankingsUI(){
     btn.onclick=()=>{rankTab=btn.dataset.rtab;renderRankingsUI()};
   });
   if(!_rankTimer){
-    _rankTimer=setInterval(()=>{if(!$('pRankings')||$('pRankings').hidden){clearInterval(_rankTimer);_rankTimer=0;return}renderRankingsUI()},5000);
+    _rankTimer=setInterval(()=>{if(!$('pRankings')||$('pRankings').hidden){clearInterval(_rankTimer);_rankTimer=0;return}renderRankingsUI(true)},8000);
   }
   const content=$('rankingsContent');if(!content)return;
   const onlineNames=new Set([P.name]);
   if(typeof MP!=='undefined'&&MP.remote){for(const k in MP.remote)onlineNames.add(MP.remote[k].name)}
 
   if(rankTab==='players'){
-    content.innerHTML='<div style="padding:16px;text-align:center;color:var(--muted)">Cargando clasificación real en vivo…</div>';
+    if(!content.children.length)content.innerHTML='<div style="padding:16px;text-align:center;color:var(--muted)">Cargando clasificación real en vivo…</div>';
     Promise.resolve(typeof BE!=='undefined'&&BE.top?BE.top(25):[]).then(rows=>{
       if($('pRankings').hidden||rankTab!=='players')return;
       const map=new Map();
@@ -856,7 +871,7 @@ function renderRankingsUI(){
       const rf=content.querySelector('#btnRefRank');if(rf)rf.onclick=renderRankingsUI;
     }).catch(()=>{content.innerHTML='<div style="padding:14px;color:var(--warn)">Error cargando clasificación.</div>'});
   }else{
-    content.innerHTML='<div style="padding:16px;text-align:center;color:var(--muted)">Cargando hermandades reales…</div>';
+    if(!content.children.length)content.innerHTML='<div style="padding:16px;text-align:center;color:var(--muted)">Cargando hermandades reales…</div>';
     Promise.resolve(typeof BE!=='undefined'&&BE.guildsTop?BE.guildsTop():[]).then(rows=>{
       if($('pRankings').hidden||rankTab!=='guilds')return;
       const gmap=new Map();

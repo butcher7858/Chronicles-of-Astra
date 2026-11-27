@@ -831,23 +831,35 @@ function partyLeave(){
 }
 function renderPartyFrame(){
   const f=$('partyFrame');if(!f)return;
-  f.innerHTML='';
-  if(!PARTY.inParty())return;
-  PARTY.members.forEach((m,idx)=>{
-    if(m.id===P.charId)return; // El jugador ya tiene su marco arriba
-    const el=document.createElement('div');el.className='pmem';
-    el.innerHTML='<div class="pmem-port">'+svg(CLS[m.cls]?CLS[m.cls].icon:'shield',CLS[m.cls]?CLS[m.cls].color:'#7fd0ff')+'</div>'+
-      '<div class="pmem-body">'+
-      '<div class="pmem-name"><span>'+esc(m.name)+'</span><span style="color:var(--gold)">'+m.level+'</span></div>'+
-      '<div class="pmem-hp"><i style="width:'+Math.round((m.hp||1)/(m.maxhp||1)*100)+'%"></i></div>'+
-      '<div class="pmem-mana"><i style="width:100%"></i></div>'+
-      '</div>';
-    el.onclick=()=>{
-      const b=G.bots.find(x=>x.name===m.name);
-      if(b)P.target=b;
-    };
-    f.appendChild(el);
-  });
+  if(!PARTY.inParty()){f.innerHTML='';f._sig='';return}
+  const others=PARTY.members.filter(m=>m.id!==P.charId);
+  const sig=others.map(m=>m.id).join(',');
+  if(f._sig!==sig){
+    f._sig=sig;
+    f.innerHTML='';
+    others.forEach(m=>{
+      const el=document.createElement('div');el.className='pmem';el.dataset.pid=m.id;
+      el.innerHTML='<div class="pmem-port">'+svg(CLS[m.cls]?CLS[m.cls].icon:'shield',CLS[m.cls]?CLS[m.cls].color:'#7fd0ff')+'</div>'+
+        '<div class="pmem-body">'+
+        '<div class="pmem-name"><span>'+esc(m.name)+'</span><span class="pmem-lv" style="color:var(--gold)">'+m.level+'</span></div>'+
+        '<div class="pmem-hp"><i style="width:'+Math.round((m.hp||1)/(m.maxhp||1)*100)+'%"></i></div>'+
+        '<div class="pmem-mana"><i style="width:'+Math.round((m.res||1)/(m.maxres||1)*100)+'%"></i></div>'+
+        '</div>';
+      el.onclick=()=>{
+        const b=G.bots.find(x=>x.name===m.name);
+        if(b)P.target=b;
+      };
+      f.appendChild(el);
+    });
+  }else{
+    others.forEach(m=>{
+      const el=f.querySelector('[data-pid="'+m.id+'"]');if(!el)return;
+      const lv=el.querySelector('.pmem-lv'),hp=el.querySelector('.pmem-hp>i'),mp=el.querySelector('.pmem-mana>i');
+      if(lv&&lv.textContent!==String(m.level))lv.textContent=m.level;
+      if(hp)hp.style.width=Math.round((m.hp||1)/(m.maxhp||1)*100)+'%';
+      if(mp)mp.style.width=Math.round((m.res||1)/(m.maxres||1)*100)+'%';
+    });
+  }
 }
 
 /* ---------- 8. SUSURROS (WHISPERS) ---------- */

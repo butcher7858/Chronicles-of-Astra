@@ -124,7 +124,8 @@ function bindPanels(){
   if($('btnMountNow'))$('btnMountNow').onclick=()=>{toggleMount();if($('pMounts'))closePanel('pMounts')};
   if($('bFull'))$('bFull').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{})};
   if($('bChat'))$('bChat').onclick=()=>{if($('chat'))$('chat').classList.toggle('open')};
-  if($('bChatMobile'))$('bChatMobile').onclick=()=>{if($('chat'))$('chat').classList.toggle('open');const m=$('menu');if(m)m.classList.remove('open')};
+  if($('btnChatSend'))$('btnChatSend').onclick=()=>{const ci=$('chatIn');if(ci&&ci.value.trim()){chatSend(ci.value);ci.value='';ci.blur()}};
+  if($('btnChatClose'))$('btnChatClose').onclick=()=>{if($('chat'))$('chat').classList.remove('open')};
   if($('chatTabs')){
     $('chatTabs').addEventListener('click',e=>{
       const b=e.target.closest('button[data-cf]');if(!b)return;
