@@ -292,7 +292,8 @@ function updateWorld(dt){
     if(!p.ring){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.fly){p.vy+=40*dt}else{p.vx*=fr;p.vy*=fr}}
     if(p.t>=p.life)G.parts.splice(i,1);
   }
-  if(G.parts.length>500)G.parts.splice(0,G.parts.length-500);
+  const maxParts=(typeof document!=='undefined'&&document.body&&document.body.classList.contains('touch'))?140:240;
+  if(G.parts.length>maxParts)G.parts.splice(0,G.parts.length-maxParts);
   for(let i=G.floats.length-1;i>=0;i--){const f=G.floats[i];f.t+=dt;f.y-=36*dt;if(f.t>1.15)G.floats.splice(i,1)}
 }
 function update(dt){

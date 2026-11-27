@@ -219,6 +219,31 @@ function drawMinimap(t){
     mctx.fillStyle=m.boss?'#ff2a2a':m.rare?'#ff9a2a':'#d84a3a';const r=m.boss?3.2:m.rare?2.4:1.4;mctx.fillRect(X(m.x)-r,Y(m.y)-r,r*2,r*2);
   }
   for(const b of G.bots){if(dist(b,P)<TILE*26){mctx.fillStyle='#6fa8ff';mctx.fillRect(X(b.x)-1,Y(b.y)-1,2,2)}}
+  // Brújula de misión activa en el borde del minimapa
+  let qTgt=null,qReadyCol='#ffd700';
+  for(const qid in P.quests){
+    const q=QUESTS[qid];if(!q||qState(qid)!=='active')continue;
+    if(questReady(qid)){
+      const npc=G.npcs.find(n=>n.id===q.giver);
+      if(npc){qTgt=npc;qReadyCol='#5cff8a';break}
+    }
+    if(q.obj&&q.obj.visit&&ZCENTER[q.obj.visit]){
+      qTgt={x:ZCENTER[q.obj.visit].x*TILE,y:ZCENTER[q.obj.visit].y*TILE};break;
+    }
+    const kinds=q.obj&&(q.obj.kill||q.obj.from);
+    if(kinds&&kinds.length){
+      let best=null,bd=1e9;
+      for(const m of G.mobs){if(!m.dead&&kinds.indexOf(m.type)>=0){const d=dist(P,m);if(d<bd){bd=d;best=m}}}
+      if(best){qTgt=best;break}
+    }
+  }
+  if(qTgt&&dist(P,qTgt)>TILE*8){
+    const ang=Math.atan2(qTgt.y-P.y,qTgt.x-P.x),rad=S/2-8;
+    mctx.save();mctx.translate(S/2+Math.cos(ang)*rad,S/2+Math.sin(ang)*rad);mctx.rotate(ang+Math.PI/2);
+    mctx.fillStyle=qReadyCol;mctx.strokeStyle='#000';mctx.lineWidth=1.2;
+    mctx.beginPath();mctx.moveTo(0,-6);mctx.lineTo(5,5);mctx.lineTo(0,2.5);mctx.lineTo(-5,5);mctx.closePath();mctx.fill();mctx.stroke();
+    mctx.restore();
+  }
   mctx.save();mctx.translate(S/2,S/2);mctx.rotate(P.moving?P.fa+Math.PI/2:(P.dir>0?Math.PI/2:-Math.PI/2));
   mctx.fillStyle='#fff';mctx.strokeStyle='#000';mctx.lineWidth=1;mctx.beginPath();mctx.moveTo(0,-5);mctx.lineTo(4,4);mctx.lineTo(0,2);mctx.lineTo(-4,4);mctx.closePath();mctx.fill();mctx.stroke();mctx.restore();
 }

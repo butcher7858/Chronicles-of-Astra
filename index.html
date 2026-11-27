@@ -3534,6 +3534,7 @@ function levelUp(){
   const un=CLS[P.cls].ab.filter(a=>a.ul===P.level).map(a=>a.name);
   banner('¡NIVEL '+P.level+'!',un.length?'Nueva habilidad: '+un[0]:P.level===4?'Has desbloqueado tu montura (H)':P.level===12?'Tu montura ahora es más veloz':'Tu poder crece');
   ring(P.x,P.y,90,'#ffe08a');burst(P.x,P.y-10,'#ffe08a',30,200);fxBeam(P.x,P.y,'#ffe08a',1.2);sfx('level');
+  toast('¡Nivel '+P.level+' alcanzado!'+(P.level>=3?' (+1 Punto de Talento)':''),'level');
   log('¡Has subido al nivel '+P.level+'!','sys');
   checkAchievements();
   buildActionBarSafe();
@@ -6108,7 +6109,8 @@ function updateWorld(dt){
     if(!p.ring){p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.fly){p.vy+=40*dt}else{p.vx*=fr;p.vy*=fr}}
     if(p.t>=p.life)G.parts.splice(i,1);
   }
-  if(G.parts.length>500)G.parts.splice(0,G.parts.length-500);
+  const maxParts=(typeof document!=='undefined'&&document.body&&document.body.classList.contains('touch'))?140:240;
+  if(G.parts.length>maxParts)G.parts.splice(0,G.parts.length-maxParts);
   for(let i=G.floats.length-1;i>=0;i--){const f=G.floats[i];f.t+=dt;f.y-=36*dt;if(f.t>1.15)G.floats.splice(i,1)}
 }
 function update(dt){
@@ -6370,6 +6372,31 @@ function drawMinimap(t){
     mctx.fillStyle=m.boss?'#ff2a2a':m.rare?'#ff9a2a':'#d84a3a';const r=m.boss?3.2:m.rare?2.4:1.4;mctx.fillRect(X(m.x)-r,Y(m.y)-r,r*2,r*2);
   }
   for(const b of G.bots){if(dist(b,P)<TILE*26){mctx.fillStyle='#6fa8ff';mctx.fillRect(X(b.x)-1,Y(b.y)-1,2,2)}}
+  // Brújula de misión activa en el borde del minimapa
+  let qTgt=null,qReadyCol='#ffd700';
+  for(const qid in P.quests){
+    const q=QUESTS[qid];if(!q||qState(qid)!=='active')continue;
+    if(questReady(qid)){
+      const npc=G.npcs.find(n=>n.id===q.giver);
+      if(npc){qTgt=npc;qReadyCol='#5cff8a';break}
+    }
+    if(q.obj&&q.obj.visit&&ZCENTER[q.obj.visit]){
+      qTgt={x:ZCENTER[q.obj.visit].x*TILE,y:ZCENTER[q.obj.visit].y*TILE};break;
+    }
+    const kinds=q.obj&&(q.obj.kill||q.obj.from);
+    if(kinds&&kinds.length){
+      let best=null,bd=1e9;
+      for(const m of G.mobs){if(!m.dead&&kinds.indexOf(m.type)>=0){const d=dist(P,m);if(d<bd){bd=d;best=m}}}
+      if(best){qTgt=best;break}
+    }
+  }
+  if(qTgt&&dist(P,qTgt)>TILE*8){
+    const ang=Math.atan2(qTgt.y-P.y,qTgt.x-P.x),rad=S/2-8;
+    mctx.save();mctx.translate(S/2+Math.cos(ang)*rad,S/2+Math.sin(ang)*rad);mctx.rotate(ang+Math.PI/2);
+    mctx.fillStyle=qReadyCol;mctx.strokeStyle='#000';mctx.lineWidth=1.2;
+    mctx.beginPath();mctx.moveTo(0,-6);mctx.lineTo(5,5);mctx.lineTo(0,2.5);mctx.lineTo(-5,5);mctx.closePath();mctx.fill();mctx.stroke();
+    mctx.restore();
+  }
   mctx.save();mctx.translate(S/2,S/2);mctx.rotate(P.moving?P.fa+Math.PI/2:(P.dir>0?Math.PI/2:-Math.PI/2));
   mctx.fillStyle='#fff';mctx.strokeStyle='#000';mctx.lineWidth=1;mctx.beginPath();mctx.moveTo(0,-5);mctx.lineTo(4,4);mctx.lineTo(0,2);mctx.lineTo(-4,4);mctx.closePath();mctx.fill();mctx.stroke();mctx.restore();
 }
@@ -8608,7 +8635,7 @@ const MP={
       onPos(d){
         if(!d||!d.id)return;
         const e=MP.remote[d.id];if(!e)return;
-        e.tx=d.x;e.ty=d.y;e.dir=d.d>=0?1:-1;e.mounted=!!d.mo;e.lastPos=Date.now();
+        e.tx=d.x;e.ty=d.y;e.dir=d.d>=0?1:-1;e.mounted=!!d.mo;e.mountType=d.mt||'horse';e.lastPos=Date.now();
         if(d.l)e.level=d.l;
       },
       onChat(d){if(!d||!d.n||!d.b)return;log('<b style="color:#7fd0ff">['+esc(d.n)+']</b> '+esc(d.b),'gen')},
@@ -8633,10 +8660,10 @@ const MP={
     MP.acc+=dt;MP.hbT+=dt;
     if(MP.acc>=0.2){
       MP.acc=0;
-      const s=Math.round(P.x)+','+Math.round(P.y)+','+P.dir+','+(P.mounted?1:0);
+      const s=Math.round(P.x)+','+Math.round(P.y)+','+P.dir+','+(P.mounted?1:0)+','+(P.mount||'horse');
       if(s!==MP.last||MP.hbT>2){
         MP.last=s;MP.hbT=0;
-        BE.rt.pos({id:P.charId,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mo:P.mounted?1:0,l:P.level});
+        BE.rt.pos({id:P.charId,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mo:P.mounted?1:0,mt:P.mount||'horse',l:P.level});
       }
     }
     if(MP.meta&&MP.meta.level!==P.level){MP.meta=MP.metaOf();BE.rt.track(MP.meta)}

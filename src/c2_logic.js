@@ -1270,6 +1270,7 @@ function levelUp(){
   const un=CLS[P.cls].ab.filter(a=>a.ul===P.level).map(a=>a.name);
   banner('¡NIVEL '+P.level+'!',un.length?'Nueva habilidad: '+un[0]:P.level===4?'Has desbloqueado tu montura (H)':P.level===12?'Tu montura ahora es más veloz':'Tu poder crece');
   ring(P.x,P.y,90,'#ffe08a');burst(P.x,P.y-10,'#ffe08a',30,200);fxBeam(P.x,P.y,'#ffe08a',1.2);sfx('level');
+  toast('¡Nivel '+P.level+' alcanzado!'+(P.level>=3?' (+1 Punto de Talento)':''),'level');
   log('¡Has subido al nivel '+P.level+'!','sys');
   checkAchievements();
   buildActionBarSafe();

@@ -61,7 +61,7 @@ const MP={
       onPos(d){
         if(!d||!d.id)return;
         const e=MP.remote[d.id];if(!e)return;
-        e.tx=d.x;e.ty=d.y;e.dir=d.d>=0?1:-1;e.mounted=!!d.mo;e.lastPos=Date.now();
+        e.tx=d.x;e.ty=d.y;e.dir=d.d>=0?1:-1;e.mounted=!!d.mo;e.mountType=d.mt||'horse';e.lastPos=Date.now();
         if(d.l)e.level=d.l;
       },
       onChat(d){if(!d||!d.n||!d.b)return;log('<b style="color:#7fd0ff">['+esc(d.n)+']</b> '+esc(d.b),'gen')},
@@ -86,10 +86,10 @@ const MP={
     MP.acc+=dt;MP.hbT+=dt;
     if(MP.acc>=0.2){
       MP.acc=0;
-      const s=Math.round(P.x)+','+Math.round(P.y)+','+P.dir+','+(P.mounted?1:0);
+      const s=Math.round(P.x)+','+Math.round(P.y)+','+P.dir+','+(P.mounted?1:0)+','+(P.mount||'horse');
       if(s!==MP.last||MP.hbT>2){
         MP.last=s;MP.hbT=0;
-        BE.rt.pos({id:P.charId,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mo:P.mounted?1:0,l:P.level});
+        BE.rt.pos({id:P.charId,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mo:P.mounted?1:0,mt:P.mount||'horse',l:P.level});
       }
     }
     if(MP.meta&&MP.meta.level!==P.level){MP.meta=MP.metaOf();BE.rt.track(MP.meta)}
