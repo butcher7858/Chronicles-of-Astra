@@ -170,14 +170,16 @@ function draw(dt){
       lctx.fillStyle=g;lctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);
     };
     light(P.x,P.y-16,zdark?190:140,0.85);
+    const pad=190,vx0=cx-pad,vx1=cx+vw/ZM+pad,vy0=cy-pad,vy1=cy+vh/ZM+pad;
     for(const p of PROPS){
+      if(p.x<vx0||p.x>vx1||p.y<vy0||p.y>vy1)continue;
       if(p.t==='lamp')light(p.x,p.y-28,120,0.9);
       else if(p.t==='campfire')light(p.x,p.y-8,150,0.95);
       else if(p.t==='obelisk'&&P.disc[p.wp])light(p.x,p.y-40,100,0.6);
     }
-    for(const m of G.mobs)if(!m.dead&&(m.boss||m.rare))light(m.x,m.y-20,90,0.5);
+    for(const m of G.mobs)if(!m.dead&&(m.boss||m.rare)&&m.x>=vx0&&m.x<=vx1&&m.y>=vy0&&m.y<=vy1)light(m.x,m.y-20,90,0.5);
     ctx.drawImage(lightCv,0,0,vw,vh);
-    for(const p of PROPS)propGlow(p,t,Math.max(night,zdark*0.8));
+    for(const p of PROPS){if(p.x>=vx0&&p.x<=vx1&&p.y>=vy0&&p.y<=vy1)propGlow(p,t,Math.max(night,zdark*0.8))}
   }
   // clima
   if(zid==='snow'||zid==='cumbre'||zid==='palace'||zid==='desert'){

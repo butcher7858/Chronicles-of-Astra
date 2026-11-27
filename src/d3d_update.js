@@ -181,11 +181,19 @@ function updatePlayer(dt){
     if(P.cast&&P.cast.gather&&!manual&&false)P.cast=null;
     if(P.cast&&P.cast.gather){P.cast=null;toast('Interrumpido')}
   }
-  // pisadas
-  if(P.moving&&((P.anim*(P.sprinting||P.mounted?13:9))%3.14<0.2)){
-    const t0=tiles[idx(clamp(Math.floor(P.x/TILE),0,W-1),clamp(Math.floor(P.y/TILE),0,H-1))];
-    const col=t0===T.SAND||t0===T.DUNE?'#d8c08a':t0===T.SNOW||t0===T.ICE?'#ffffff':t0===T.SWAMP||t0===T.BOG?'#5a6a3a':'#b8a888';
-    if(P.sprinting||P.mounted)G.parts.push({x:P.x,y:P.y,vx:rand(-20,20),vy:rand(-25,-5),t:0,life:0.4,col:col,size:2.2});
+  // pisadas y partículas de terreno dinámicas
+  if(P.moving&&((P.anim*(P.sprinting||P.mounted?13:9))%3.14<0.22)){
+    const tx0=Math.floor(P.x/TILE),ty0=Math.floor(P.y/TILE);
+    const t0=inb(tx0,ty0)?tiles[idx(tx0,ty0)]:frontierTile(tx0,ty0);
+    const isWet=t0===T.SWAMP||t0===T.BOG||t0===T.WATER;
+    const isAst=t0===T.ASTRAL||t0===T.CORRUPT;
+    const col=isWet?'#66c2ff':isAst?'#c084fc':t0===T.SAND||t0===T.DUNE?'#e6cb8e':t0===T.SNOW||t0===T.ICE?'#ffffff':t0===T.FOREST?'#6ea354':'#b8a888';
+    if(P.sprinting||P.mounted){
+      G.parts.push({x:P.x+rand(-4,4),y:P.y+2,vx:rand(-24,24),vy:rand(-28,-6),t:0,life:0.45,col:col,size:isAst?2.6:2.2});
+      if(isWet)G.parts.push({x:P.x,y:P.y+2,vx:0,vy:0,t:0,life:0.4,col:'#7fd0ff',ring:true,r:12});
+    }else if(Math.random()<0.45){
+      G.parts.push({x:P.x+rand(-3,3),y:P.y+2,vx:rand(-10,10),vy:rand(-12,-3),t:0,life:0.28,col:col,size:1.6});
+    }
   }
   updateCamAndRest(dt);
 }

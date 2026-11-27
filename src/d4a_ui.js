@@ -3,20 +3,25 @@
    Interfaz: HUD, barra de acción, paneles, tooltips
    ===================================================================== */
 let toastTm=0,banTm=0;
+const ASTRA_CREST_SVG='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.2 8.4 8.8.6-6.8 5.6 2.2 8.6L16 21.4 8.6 26.2l2.2-8.6L4 12l8.8-.6z" fill="#e0a93d" stroke="#fff2b2" stroke-width="1"/></svg>';
 function toast(t,type){
   if(!t)return;
   const container=$('toastContainer');
   if(container){
+    while(container.children.length>=4)container.removeChild(container.firstChild);
+    const kind=type||'info';
+    const titles={info:'Chronicles of Astra',success:'Completado',warn:'Aviso',loot:'Botín',quest:'Misión',level:'¡Nuevo Nivel!'};
     const el=document.createElement('div');
-    el.className='coa-toast'+(type?' '+type:'');
-    el.textContent=t;
-    el.style.cssText='background:rgba(18,12,6,0.92);border:1px solid var(--gold);color:#ffe9a8;padding:7px 18px;border-radius:18px;font-weight:700;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,0.6);text-shadow:0 1px 3px #000;opacity:0;transform:translateY(-8px);transition:all .22s ease-out;pointer-events:none;max-width:85vw;text-align:center';
+    el.className='coa-toast '+kind;
+    el.innerHTML='<div class="coa-toast-logo">'+ASTRA_CREST_SVG+'</div>'+
+      '<div class="coa-toast-body"><div class="coa-toast-title">'+esc(titles[kind]||'Chronicles of Astra')+'</div><div>'+esc(t)+'</div></div>';
     container.appendChild(el);
-    requestAnimationFrame(()=>{el.style.opacity='1';el.style.transform='translateY(0)'});
+    requestAnimationFrame(()=>el.classList.add('show'));
     setTimeout(()=>{
-      el.style.opacity='0';el.style.transform='translateY(-8px)';
-      setTimeout(()=>el.remove(),240);
-    },2600);
+      el.classList.remove('show');
+      el.classList.add('out');
+      setTimeout(()=>el.remove(),250);
+    },2700);
     return;
   }
   const e=$('toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>e.classList.remove('on'),2200);
@@ -49,6 +54,7 @@ function closePanel(id){
   if(id==='pMap')G.mapSel=null;
   if(id==='pTrade'){if(typeof TRADE_SESSION!=='undefined')TRADE_SESSION=null}
   if(id==='pInspect')P.inspectTarget=null;
+  if(id==='pMounts')G.stableNpc=null;
   hideTip();refreshUI();
 }
 function togglePanel(id){if($(id).hidden)showPanel(id);else closePanel(id)}
@@ -1074,6 +1080,7 @@ function renderDlg(){
     if(n.id==='barber')h+='<button class="qlink" data-barber="1"><span class="mark">'+svg('star','#ff70d6')+'</span><span>Salón de Belleza y Títulos</span></button>';
     if(n.id==='board_rank')h+='<button class="qlink" data-rank="1"><span class="mark">'+svg('star','#ffd700')+'</span><span>Ver Clasificaciones</span></button>';
     if(n.id==='valerius')h+='<button class="qlink" data-guild="1"><span class="mark">'+svg('shield','#50e3c2')+'</span><span>Gestionar Hermandad</span></button>';
+    if(n.def.stable)h+='<button class="qlink" data-stable="1"><span class="mark">'+svg('horse','#f4cf5b')+'</span><span>Mercader de Monturas y Establo</span></button>';
     if(n.def.shop)h+='<button class="qlink" data-shop="1"><span class="mark">'+svg('bag','#f4cf5b')+'</span><span>Comerciar</span></button>';
     h+='<div class="btns"><button class="btn sec" data-q="close">Despedirse</button></div>';
   }

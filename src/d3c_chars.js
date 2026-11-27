@@ -459,16 +459,19 @@ function drawHuman(g,x,y,L,o){
 
   if(mounted){drawMount(g,t,mv,o.fast,o.mountType||(P&&(P.mountType||P.mount))||'horse');g.translate(0,-12)}
   else{
-    g.fillStyle='rgba(0,0,0,0.28)';g.beginPath();g.ellipse(0,1,10,3.4,0,0,6.283);g.fill();
+    g.fillStyle='rgba(0,0,0,0.34)';g.beginPath();g.ellipse(0,1.5,11.5,3.8,0,0,6.283);g.fill();
+    g.fillStyle='rgba(0,0,0,0.16)';g.beginPath();g.ellipse(0,1.5,14.5,4.8,0,0,6.283);g.fill();
     if(isDK){
       g.save();g.globalCompositeOperation='lighter';
-      g.fillStyle='rgba(56,189,248,0.25)';g.beginPath();g.ellipse(0,1,15,5,0,0,6.283);g.fill();
+      g.fillStyle='rgba(56,189,248,0.28)';g.beginPath();g.ellipse(0,1,16,5.5,0,0,6.283);g.fill();
       g.restore();
     }
   }
-  const breathe=mv?0:Math.sin(t*3)*0.6;
-  const bob=mounted?(mv?Math.sin(ph*1.2)*-1.2:0):(mv?-Math.abs(Math.sin(ph))*1.6:Math.sin(t*2)*-0.5);
+  const breathe=mv?0:Math.sin(t*3.2)*0.75;
+  const bob=mounted?(mv?Math.sin(ph*1.2)*-1.4:Math.sin(t*2.4)*-0.4):(mv?-Math.abs(Math.sin(ph))*2.0:Math.sin(t*2.2)*-0.6);
+  const lean=mv?(o.fast?0.12:0.065):(o.cast?-0.04:0);
   g.translate(0,bob);
+  if(lean)g.rotate(lean);
 
   const body=L.body||'#6b7280',trim=L.trim||'#d9a73a',legc=L.legs||'#374151',skin=L.skin||'#e8c09a';
   const boot=L.bootColor||tint(legc,-0.35),sw=o.sw||0;
@@ -499,12 +502,22 @@ function drawHuman(g,x,y,L,o){
     g.restore();
   }
 
-  // 1. Capa trasera con balanceo dinámico
+  // 1. Capa trasera con física de viento y oleaje
   if(L.cape){
-    const fl=mv?Math.sin(ph*0.7)*5.5:Math.sin(t*2.2)*2.2;
-    poly(g,[-5,-27,5,-27,3-(mv?10:5)+fl,-4,-10-(mv?8:3)+fl,-3],L.cape);
-    g.fillStyle='rgba(0,0,0,0.2)';g.fillRect(-3,-26,2.5,18);
-    g.strokeStyle=trim;g.lineWidth=0.7;g.beginPath();g.moveTo(-10+fl,-3);g.lineTo(3+fl,-4);g.stroke();
+    const wind=o.fast?12:(mv?8:3);
+    const fl=mv?Math.sin(ph*0.8)*4.5:Math.sin(t*2.5)*2.4;
+    const fl2=mv?Math.cos(ph*0.8)*3.0:Math.cos(t*2.1)*1.8;
+    g.fillStyle=L.cape;
+    g.beginPath();
+    g.moveTo(-4,-27+breathe*0.4);
+    g.lineTo(4,-27+breathe*0.4);
+    g.quadraticCurveTo(2-wind*0.4,-14,3-wind+fl,-3);
+    g.quadraticCurveTo(-4-wind+fl2,-1.5,-10-wind*0.8+fl,-3);
+    g.quadraticCurveTo(-7-wind*0.3,-15,-4,-27+breathe*0.4);
+    g.closePath();g.fill();
+    g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    g.fillStyle='rgba(0,0,0,0.22)';g.beginPath();g.moveTo(-4,-26);g.lineTo(-1,-26);g.lineTo(-4-wind*0.5+fl*0.6,-4);g.lineTo(-8-wind*0.6+fl,-3.5);g.closePath();g.fill();
+    g.strokeStyle=trim;g.lineWidth=0.9;g.beginPath();g.moveTo(-9-wind*0.8+fl,-3.2);g.lineTo(2.5-wind+fl,-3.2);g.stroke();
   }
 
   // 2. Brazo trasero y escudo

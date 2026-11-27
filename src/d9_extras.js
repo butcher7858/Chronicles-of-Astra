@@ -427,6 +427,71 @@ const TALENTS_DATA={
   ]
 };
 
+(function expandTalents(){
+  const extras={
+    war:[
+      {t2:{id:'war_ar_t2b',name:'Empalamiento Brutal',desc:'+4% golpe crítico por rango.',max:3,stat:'crit',val:4},t4:{id:'war_ar_t4b',name:'Impacto Sísmico',desc:'+7% vida máxima por rango.',max:3,stat:'hpM',val:0.07},t6:{id:'war_ar_t6',name:'Señor de la Guerra',desc:'Ascensión: +15% ataque, +6% crítico y +10% vida.',max:1,stat:'atkM',val:0.15,bonus:[['crit',6],['hpM',0.10]]}},
+      {t2:{id:'war_fu_t2b',name:'Grito de Batalla',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'war_fu_t4b',name:'Torbellino Imparable',desc:'+5% crítico por rango.',max:3,stat:'crit',val:5},t6:{id:'war_fu_t6',name:'Avatar de la Furia',desc:'Ascensión: +20% ataque y +15% velocidad.',max:1,stat:'atkM',val:0.20,bonus:[['spdM',0.15]]}},
+      {t2:{id:'war_pr_t2b',name:'Maestro del Escudo',desc:'+4% ataque y +5% armadura por rango.',max:3,stat:'armM',val:0.05,bonus:[['atkM',0.04]]},t4:{id:'war_pr_t4b',name:'Último Bastión',desc:'+10% armadura por rango.',max:3,stat:'armM',val:0.10},t6:{id:'war_pr_t6',name:'Égida Inmortal',desc:'Ascensión: +25% vida máxima y +25% armadura.',max:1,stat:'hpM',val:0.25,bonus:[['armM',0.25]]}}
+    ],
+    mage:[
+      {t2:{id:'mag_fi_t2b',name:'Onda Explosiva',desc:'+4% velocidad y +4% crítico por rango.',max:3,stat:'crit',val:4,bonus:[['spdM',0.04]]},t4:{id:'mag_fi_t4b',name:'Cauterizar',desc:'+6% vida máxima por rango.',max:3,stat:'hpM',val:0.06},t6:{id:'mag_fi_t6',name:'Sol Naciente',desc:'Ascensión: +20% ataque y +8% crítico.',max:1,stat:'atkM',val:0.20,bonus:[['crit',8]]}},
+      {t2:{id:'mag_fr_t2b',name:'Lanza de Hielo',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'mag_fr_t4b',name:'Venas Heladas',desc:'+5% velocidad de movimiento por rango.',max:3,stat:'spdM',val:0.05},t6:{id:'mag_fr_t6',name:'Glaciar Eterno',desc:'Ascensión: +20% ataque, +20% armadura y +10% vida.',max:1,stat:'atkM',val:0.20,bonus:[['armM',0.20],['hpM',0.10]]}},
+      {t2:{id:'mag_ar_t2b',name:'Misiles Rápidos',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'mag_ar_t4b',name:'Escudo de Maná',desc:'+10% armadura por rango.',max:3,stat:'armM',val:0.10},t6:{id:'mag_ar_t6',name:'Archimago del Telar',desc:'Ascensión: +22% ataque y +12% velocidad.',max:1,stat:'atkM',val:0.22,bonus:[['spdM',0.12]]}}
+    ],
+    priest:[
+      {t2:{id:'pri_sa_t2b',name:'Fervor Divino',desc:'+4% crítico por rango.',max:3,stat:'crit',val:4},t4:{id:'pri_sa_t4b',name:'Círculo de Sanación',desc:'+6% ataque por rango.',max:3,stat:'atkM',val:0.06},t6:{id:'pri_sa_t6',name:'Ángel Guardián',desc:'Ascensión: +25% vida y +15% ataque.',max:1,stat:'hpM',val:0.25,bonus:[['atkM',0.15]]}},
+      {t2:{id:'pri_di_t2b',name:'Penitencia',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'pri_di_t4b',name:'Égida Divina',desc:'+4% crítico por rango.',max:3,stat:'crit',val:4},t6:{id:'pri_di_t6',name:'Sumo Sacerdote',desc:'Ascensión: +25% armadura y +20% vida.',max:1,stat:'armM',val:0.25,bonus:[['hpM',0.20]]}},
+      {t2:{id:'pri_sh_t2b',name:'Mente Tormentosa',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'pri_sh_t4b',name:'Dispersión Etérea',desc:'+5% velocidad por rango.',max:3,stat:'spdM',val:0.05},t6:{id:'pri_sh_t6',name:'Heraldo del Vacío',desc:'Ascensión: +22% ataque y +7% crítico.',max:1,stat:'atkM',val:0.22,bonus:[['crit',7]]}}
+    ],
+    paladin:[
+      {t2:{id:'pal_re_t2b',name:'Venganza Templaria',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'pal_re_t4b',name:'Cruzada Veloz',desc:'+5% velocidad por rango.',max:3,stat:'spdM',val:0.05},t6:{id:'pal_re_t6',name:'Campeón de la Luz',desc:'Ascensión: +20% ataque y +6% crítico.',max:1,stat:'atkM',val:0.20,bonus:[['crit',6]]}},
+      {t2:{id:'pal_pr_t2b',name:'Bastión Sagrado',desc:'+8% armadura por rango.',max:3,stat:'armM',val:0.08},t4:{id:'pal_pr_t4b',name:'Martillo del Justo',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t6:{id:'pal_pr_t6',name:'Templario Inmortal',desc:'Ascensión: +30% armadura y +20% vida.',max:1,stat:'armM',val:0.30,bonus:[['hpM',0.20]]}},
+      {t2:{id:'pal_lu_t2b',name:'Choque Sagrado',desc:'+4% crítico por rango.',max:3,stat:'crit',val:4},t4:{id:'pal_lu_t4b',name:'Faro de la Aurora',desc:'+7% vida máxima por rango.',max:3,stat:'hpM',val:0.07},t6:{id:'pal_lu_t6',name:'Avatar Radiante',desc:'Ascensión: +20% vida y +15% ataque.',max:1,stat:'hpM',val:0.20,bonus:[['atkM',0.15]]}}
+    ],
+    rogue:[
+      {t2:{id:'rog_as_t2b',name:'Hoja Envenenada',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'rog_as_t4b',name:'Evasión Letal',desc:'+6% vida máxima por rango.',max:3,stat:'hpM',val:0.06},t6:{id:'rog_as_t6',name:'Verdugo de Astra',desc:'Ascensión: +22% ataque y +8% crítico.',max:1,stat:'atkM',val:0.22,bonus:[['crit',8]]}},
+      {t2:{id:'rog_su_t2b',name:'Paso Fantasma',desc:'+6% velocidad por rango.',max:3,stat:'spdM',val:0.06},t4:{id:'rog_su_t4b',name:'Danza de las Sombras',desc:'+5% crítico por rango.',max:3,stat:'crit',val:5},t6:{id:'rog_su_t6',name:'Sombra Eterna',desc:'Ascensión: +20% ataque y +18% velocidad.',max:1,stat:'atkM',val:0.20,bonus:[['spdM',0.18]]}},
+      {t2:{id:'rog_co_t2b',name:'Parada Maestra',desc:'+8% armadura por rango.',max:3,stat:'armM',val:0.08},t4:{id:'rog_co_t4b',name:'Subidón de Adrenalina',desc:'+6% ataque por rango.',max:3,stat:'atkM',val:0.06},t6:{id:'rog_co_t6',name:'Duelista Supremo',desc:'Ascensión: +20% ataque y +15% vida.',max:1,stat:'atkM',val:0.20,bonus:[['hpM',0.15]]}}
+    ],
+    hunter:[
+      {t2:{id:'hun_pu_t2b',name:'Tiro Rápido',desc:'+5% velocidad por rango.',max:3,stat:'spdM',val:0.05},t4:{id:'hun_pu_t4b',name:'Letalidad del Francotirador',desc:'+7% ataque por rango.',max:3,stat:'atkM',val:0.07},t6:{id:'hun_pu_t6',name:'Flecha Estelar',desc:'Ascensión: +22% ataque y +8% crítico.',max:1,stat:'atkM',val:0.22,bonus:[['crit',8]]}},
+      {t2:{id:'hun_be_t2b',name:'Colmillo Salvaje',desc:'+4% crítico por rango.',max:3,stat:'crit',val:4},t4:{id:'hun_be_t4b',name:'Espíritu de la Manada',desc:'+6% ataque por rango.',max:3,stat:'atkM',val:0.06},t6:{id:'hun_be_t6',name:'Señor de las Bestias',desc:'Ascensión: +20% ataque y +20% vida.',max:1,stat:'atkM',val:0.20,bonus:[['hpM',0.20]]}},
+      {t2:{id:'hun_su_t2b',name:'Disparo Explosivo',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'hun_su_t4b',name:'Instinto de Caza',desc:'+5% crítico por rango.',max:3,stat:'crit',val:5},t6:{id:'hun_su_t6',name:'Guardián Salvaje',desc:'Ascensión: +20% armadura y +15% velocidad.',max:1,stat:'armM',val:0.20,bonus:[['spdM',0.15]]}}
+    ],
+    necro:[
+      {t2:{id:'nec_hu_t2b',name:'Muro de Cráneos',desc:'+6% vida máxima por rango.',max:3,stat:'hpM',val:0.06},t4:{id:'nec_hu_t4b',name:'Vórtice Óseo',desc:'+4% crítico por rango.',max:3,stat:'crit',val:4},t6:{id:'nec_hu_t6',name:'Monarca de Hueso',desc:'Ascensión: +30% armadura y +15% ataque.',max:1,stat:'armM',val:0.30,bonus:[['atkM',0.15]]}},
+      {t2:{id:'nec_sa_t2b',name:'Pacto Carmesí',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'nec_sa_t4b',name:'Éxtasis Sangriento',desc:'+5% velocidad por rango.',max:3,stat:'spdM',val:0.05},t6:{id:'nec_sa_t6',name:'Señor Vampiro',desc:'Ascensión: +25% vida y +15% ataque.',max:1,stat:'hpM',val:0.25,bonus:[['atkM',0.15]]}},
+      {t2:{id:'nec_pe_t2b',name:'Nube Tóxica',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'nec_pe_t4b',name:'Terror Epidémico',desc:'+6% ataque por rango.',max:3,stat:'atkM',val:0.06},t6:{id:'nec_pe_t6',name:'Archiliche de la Plaga',desc:'Ascensión: +22% ataque y +7% crítico.',max:1,stat:'atkM',val:0.22,bonus:[['crit',7]]}}
+    ],
+    druid:[
+      {t2:{id:'dru_eq_t2b',name:'Fuego Lunar',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'dru_eq_t4b',name:'Armadura de Lechúcico',desc:'+8% armadura por rango.',max:3,stat:'armM',val:0.08},t6:{id:'dru_eq_t6',name:'Archidruida Astral',desc:'Ascensión: +22% ataque y +7% crítico.',max:1,stat:'atkM',val:0.22,bonus:[['crit',7]]}},
+      {t2:{id:'dru_fe_t2b',name:'Furia del Tigre',desc:'+4% crítico por rango.',max:3,stat:'crit',val:4},t4:{id:'dru_fe_t4b',name:'Piel de Oso',desc:'+8% vida máxima por rango.',max:3,stat:'hpM',val:0.08},t6:{id:'dru_fe_t6',name:'Rey de la Jungla',desc:'Ascensión: +22% ataque y +15% velocidad.',max:1,stat:'atkM',val:0.22,bonus:[['spdM',0.15]]}},
+      {t2:{id:'dru_re_t2b',name:'Brisa Sanadora',desc:'+5% velocidad por rango.',max:3,stat:'spdM',val:0.05},t4:{id:'dru_re_t4b',name:'Floración Eterna',desc:'+6% vida máxima por rango.',max:3,stat:'hpM',val:0.06},t6:{id:'dru_re_t6',name:'Espíritu del Bosque',desc:'Ascensión: +25% vida y +20% armadura.',max:1,stat:'hpM',val:0.25,bonus:[['armM',0.20]]}}
+    ],
+    dk:[
+      {t2:{id:'dk_sa_t2b',name:'Escudo de Sangre',desc:'+7% vida máxima por rango.',max:3,stat:'hpM',val:0.07},t4:{id:'dk_sa_t4b',name:'Golpe Letal',desc:'+4% crítico por rango.',max:3,stat:'crit',val:4},t6:{id:'dk_sa_t6',name:'Soberano Carmesí',desc:'Ascensión: +25% vida y +25% armadura.',max:1,stat:'hpM',val:0.25,bonus:[['armM',0.25]]}},
+      {t2:{id:'dk_es_t2b',name:'Invierno Sin Piedad',desc:'+8% armadura por rango.',max:3,stat:'armM',val:0.08},t4:{id:'dk_es_t4b',name:'Asolar Rúnico',desc:'+7% ataque por rango.',max:3,stat:'atkM',val:0.07},t6:{id:'dk_es_t6',name:'Campeón Glacial',desc:'Ascensión: +22% ataque y +8% crítico.',max:1,stat:'atkM',val:0.22,bonus:[['crit',8]]}},
+      {t2:{id:'dk_pr_t2b',name:'Presencia Profana',desc:'+5% velocidad por rango.',max:3,stat:'spdM',val:0.05},t4:{id:'dk_pr_t4b',name:'Gárgola Oscura',desc:'+6% vida máxima por rango.',max:3,stat:'hpM',val:0.06},t6:{id:'dk_pr_t6',name:'Señor de la Plaga',desc:'Ascensión: +22% ataque y +15% velocidad.',max:1,stat:'atkM',val:0.22,bonus:[['spdM',0.15]]}}
+    ],
+    shaman:[
+      {t2:{id:'sha_el_t2b',name:'Maestro del Rayo',desc:'+5% ataque por rango.',max:3,stat:'atkM',val:0.05},t4:{id:'sha_el_t4b',name:'Escudo de Tierra',desc:'+8% armadura por rango.',max:3,stat:'armM',val:0.08},t6:{id:'sha_el_t6',name:'Señor Elemental',desc:'Ascensión: +22% ataque y +8% crítico.',max:1,stat:'atkM',val:0.22,bonus:[['crit',8]]}},
+      {t2:{id:'sha_me_t2b',name:'Lobos Espirituales',desc:'+5% vida máxima por rango.',max:3,stat:'hpM',val:0.05},t4:{id:'sha_me_t4b',name:'Arma Vorágine',desc:'+5% crítico por rango.',max:3,stat:'crit',val:5},t6:{id:'sha_me_t6',name:'Avatar de la Tormenta',desc:'Ascensión: +22% ataque y +15% velocidad.',max:1,stat:'atkM',val:0.22,bonus:[['spdM',0.15]]}},
+      {t2:{id:'sha_re_t2b',name:'Ola de Sanación',desc:'+4% crítico por rango.',max:3,stat:'crit',val:4},t4:{id:'sha_re_t4b',name:'Marea Viva',desc:'+7% vida máxima por rango.',max:3,stat:'hpM',val:0.07},t6:{id:'sha_re_t6',name:'Oráculo Ancestral',desc:'Ascensión: +25% vida y +20% armadura.',max:1,stat:'hpM',val:0.25,bonus:[['armM',0.20]]}}
+    ]
+  };
+  for(const cls in extras){
+    const trees=TALENTS_DATA[cls];
+    if(!trees)continue;
+    extras[cls].forEach((ex,bi)=>{
+      const br=trees[bi];if(!br)return;
+      if(br.tiers[1]&&ex.t2)br.tiers[1].push(ex.t2);
+      if(br.tiers[3]&&ex.t4)br.tiers[3].push(ex.t4);
+      if(br.tiers.length<6&&ex.t6)br.tiers.push([ex.t6]);
+    });
+  }
+})();
+
 function totalTalentPoints(){
   if(!P)return 0;
   return Math.max(0, P.level - 2);
@@ -443,16 +508,25 @@ function applyTalentEffects(){
   if(!P||!P.talents)return;
   const trees=TALENTS_DATA[P.cls]||[];
   let atkBonus=0,hpBonus=0,critBonus=0,armBonus=0,spdBonus=0;
+  const addStat=(st,val)=>{
+    if(st==='atkM')atkBonus+=val;
+    else if(st==='hpM')hpBonus+=val;
+    else if(st==='crit')critBonus+=val;
+    else if(st==='armM')armBonus+=val;
+    else if(st==='spdM')spdBonus+=val;
+  };
   for(let b=0;b<trees.length;b++){
     for(let tr=0;tr<trees[b].tiers.length;tr++){
-      const node=trees[b].tiers[tr][0];
-      const rk=P.talents[node.id]||0;
-      if(rk>0){
-        if(node.stat==='atkM')atkBonus+=node.val*rk;
-        if(node.stat==='hpM')hpBonus+=node.val*rk;
-        if(node.stat==='crit')critBonus+=node.val*rk;
-        if(node.stat==='armM')armBonus+=node.val*rk;
-        if(node.stat==='spdM')spdBonus+=node.val*rk;
+      const tier=trees[b].tiers[tr];
+      for(let ni=0;ni<tier.length;ni++){
+        const node=tier[ni];
+        const rk=P.talents[node.id]||0;
+        if(rk>0){
+          addStat(node.stat,node.val*rk);
+          if(Array.isArray(node.bonus)){
+            for(const bn of node.bonus)addStat(bn[0],bn[1]*rk);
+          }
+        }
       }
     }
   }
@@ -460,34 +534,51 @@ function applyTalentEffects(){
   P.maxhp=Math.round(P.maxhp*(1+hpBonus));
   P.crit+=critBonus;
   P.armor=Math.round(P.armor*(1+armBonus));
+  if(spdBonus>0)P.spdBonus=(P.spdBonus||0)+Math.round(150*spdBonus);
 }
 
+let _selTalent=null;
+function learnTalentNode(node,br,tIdx){
+  const rk=P.talents[node.id]||0;
+  const prevOk=tIdx===0||br.tiers[tIdx-1].some(pn=>(P.talents[pn.id]||0)>=1);
+  if(freeTalentPoints()<=0){toast('No te quedan puntos de talentos','warn');return}
+  if(!prevOk){toast('Desbloquea al menos un talento del rango anterior','warn');return}
+  if(rk>=node.max){toast('Talento al máximo','info');return}
+  P.talents[node.id]=(P.talents[node.id]||0)+1;
+  sfx('buff');recalc();refreshUI();renderTalentUI();
+  toast('+1 a '+node.name,'success');
+}
 function renderTalentUI(){
   const pnl=$('pTalents');if(!pnl||pnl.hidden)return;
   $('talPointsTxt').textContent='Puntos disponibles: '+freeTalentPoints()+' ('+spentTalentPoints()+'/'+totalTalentPoints()+' gastados)';
   const trees=TALENTS_DATA[P.cls]||TALENTS_DATA.war;
   const cEl=$('talTrees');cEl.innerHTML='';
   P.talents=P.talents||{};
-  
-  trees.forEach((br,bIdx)=>{
+
+  trees.forEach((br)=>{
     const bDiv=document.createElement('div');bDiv.className='tal-branch';
-    bDiv.innerHTML='<div class="tal-bname">'+esc(br.name)+'</div><div style="font-size:11px;color:var(--muted);text-align:center">'+esc(br.desc)+'</div>';
+    bDiv.innerHTML='<div class="tal-bname">'+esc(br.name)+'</div><div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:4px">'+esc(br.desc)+'</div>';
     br.tiers.forEach((tier,tIdx)=>{
       const tDiv=document.createElement('div');tDiv.className='tal-tier';
+      const prevOk=tIdx===0||br.tiers[tIdx-1].some(pn=>(P.talents[pn.id]||0)>=1);
       tier.forEach(node=>{
         const rk=P.talents[node.id]||0;
         const nBtn=document.createElement('button');
-        nBtn.className='tal-node'+(rk>0?' learned':'')+(rk===node.max?' max':'')+(tIdx>0&&(P.talents[br.tiers[tIdx-1][0].id]||0)<1?' locked':'');
-        nBtn.innerHTML=svg(tIdx===2?'crown':tIdx===1?'shield':'strike',rk===node.max?'#5cff8a':rk>0?'#f4cf5b':'#8a7050')+
+        const isSel=_selTalent&&_selTalent.node.id===node.id;
+        nBtn.className='tal-node'+(rk>0?' learned':'')+(rk===node.max?' max':'')+(prevOk?'':' locked');
+        if(isSel)nBtn.style.outline='2px solid #fff';
+        const icName=tIdx>=5?'crown':tIdx>=3?'star':tIdx===2?'crown':tIdx===1?'shield':'strike';
+        nBtn.innerHTML=svg(icName,rk===node.max?'#5cff8a':rk>0?'#f4cf5b':'#8a7050')+
           '<span class="rk">'+rk+'/'+node.max+'</span>';
         nBtn.title=node.name+' ('+rk+'/'+node.max+'): '+node.desc;
         nBtn.onclick=()=>{
-          if(freeTalentPoints()<=0){toast('No te quedan puntos de talentos');return}
-          if(tIdx>0&&(P.talents[br.tiers[tIdx-1][0].id]||0)<1){toast('Desbloquea el rango anterior');return}
-          if(rk>=node.max){toast('Talento al máximo');return}
-          P.talents[node.id]=(P.talents[node.id]||0)+1;
-          sfx('buff');recalc();refreshUI();renderTalentUI();
-          toast('+1 a '+node.name);
+          if(_selTalent&&_selTalent.node.id===node.id&&!document.body.classList.contains('touch')){
+            learnTalentNode(node,br,tIdx);
+            return;
+          }
+          _selTalent={node,br,tIdx};
+          if(!document.body.classList.contains('touch'))learnTalentNode(node,br,tIdx);
+          else renderTalentDetail();
         };
         tDiv.appendChild(nBtn);
       });
@@ -495,6 +586,19 @@ function renderTalentUI(){
     });
     cEl.appendChild(bDiv);
   });
+  renderTalentDetail();
+}
+function renderTalentDetail(){
+  const det=$('talDetail');if(!det)return;
+  if(!_selTalent){det.hidden=true;return}
+  const {node,br,tIdx}=_selTalent;
+  const rk=P.talents[node.id]||0;
+  const prevOk=tIdx===0||br.tiers[tIdx-1].some(pn=>(P.talents[pn.id]||0)>=1);
+  det.hidden=false;
+  det.innerHTML='<div class="tal-detail-info"><b>'+esc(node.name)+' ('+rk+'/'+node.max+') · '+esc(br.name)+' (Rango '+(tIdx+1)+')</b><p>'+esc(node.desc)+(prevOk?'':' <span style="color:#ff8a7a">(Requiere rango anterior)</span>')+'</p></div>'+
+    '<button class="btn sm" id="btnLearnTal"'+(freeTalentPoints()<=0||!prevOk||rk>=node.max?' disabled':'')+'>Aprender (+1)</button>';
+  const btn=det.querySelector('#btnLearnTal');
+  if(btn)btn.onclick=()=>learnTalentNode(node,br,tIdx);
 }
 function respecTalents(){
   P.talents={};
@@ -527,6 +631,13 @@ function renderMountsUI(){
   g.innerHTML='';
   P.mounts=P.mounts||['horse'];
   P.mount=P.mount||'horse';
+  const atMerchant=!!G.stableNpc;
+  const info=$('mountInfoTxt');
+  if(info){
+    info.textContent=atMerchant
+      ? 'Mercader: '+G.stableNpc.name+' · Compra nuevas monturas o selecciona tu corcel activo.'
+      : 'Establo Personal: Selecciona tu montura activa. Visita a un Maestro de Establo en ciudad para comprar más.';
+  }
 
   for(const k in MOUNTS){
     const m=MOUNTS[k],owned=P.mounts.indexOf(k)>=0,active=P.mount===k,cost=m.price||40;
@@ -537,18 +648,20 @@ function renderMountsUI(){
       '<div style="color:#5cff8a;font-weight:700;font-size:11px;margin:2px 0">Beneficio: '+esc(m.perk||'Velocidad')+'</div>'+
       '<span>Velocidad: +'+Math.round((m.speed/150-1)*100)+'% ('+m.speed+')</span>'+
       '<div style="font-size:11px;color:var(--muted)">'+esc(m.desc)+'</div>'+
-      (owned?(active?'<span style="color:#5cff8a;font-weight:700">✓ ACTIVA</span>':'<button class="btn sm" style="margin-top:4px">Seleccionar</button>'):
-             '<button class="btn sm sec" style="margin-top:4px">Desbloquear ('+cost+' oro)</button>');
+      (owned?(active?'<span style="color:#5cff8a;font-weight:700;margin-top:4px">✓ MONTURA ACTIVA</span>':'<button class="btn sm" style="margin-top:4px">Seleccionar</button>'):
+             (atMerchant?'<button class="btn sm" style="margin-top:4px">Comprar ('+cost+' oro)</button>':'<span style="color:#d8b87a;font-size:11px;margin-top:4px">🔒 Mercader ('+cost+' oro)</span>'));
     card.onclick=()=>{
       if(owned){
-        P.mount=k;toast('Montura activa: '+m.name);
+        P.mount=k;toast('Montura activa: '+m.name,'success');
         sfx('equip');recalc();refreshUI();renderMountsUI();
+      }else if(!atMerchant){
+        toast('Habla con un Maestro de Establo en Villa Alba, Astra o Solarius para comprar esta montura.','info');
       }else if(P.gold>=cost){
         P.gold-=cost;P.mounts.push(k);P.mount=k;
-        toast('¡Has desbloqueado '+m.name+'!');
+        toast('¡Has comprado '+m.name+'!','loot');
         sfx('coin');recalc();refreshUI();renderMountsUI();
       }else{
-        toast('Necesitas '+cost+' de oro para desbloquear');
+        toast('Necesitas '+cost+' de oro para comprar '+m.name,'warn');
       }
     };
     g.appendChild(card);
