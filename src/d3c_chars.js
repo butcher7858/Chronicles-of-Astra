@@ -198,6 +198,46 @@ function drawMount(g,t,mv,fast,mId){
     g.strokeStyle='#c084fc';g.lineWidth=2;g.beginPath();g.moveTo(18,-28);g.lineTo(13,-36);g.stroke();
     disc(g,22,-24,1.4,'#f43f5e',false);
     lim(g,-8,-12,-8,-2,3.2,'#1a0c20');lim(g,8,-12,8,-2,3.2,'#1a0c20');
+  } else if(mId==='mech'){
+    // ZANCUDO DE VAPOR ENANO
+    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,16,5,0,0,6.283);g.fill();
+    const leg=(x,s)=>{
+      const a=Math.sin(ph+s)*(mv?7:0);
+      lim(g,x,-14,x+a,-6,3.5,'#6d5a42');lim(g,x+a,-6,x+a*1.1,-1,3,'#c89838');
+    };
+    leg(-7,0);leg(7,Math.PI);
+    rr(g,-13,-24,26,12,5,'#a87a2a');
+    rr(g,-10,-22,20,8,3,'#4a5568');
+    disc(g,12,-24,5,'#c89838');disc(g,14,-25,1.6,'#38bdf8',false);
+    g.fillStyle='#555';g.fillRect(-10,-32,4,8);
+    if(Math.sin(t*10)>0){disc(g,-8,-35+Math.sin(t*12)*2,2.5,'rgba(220,235,245,0.6)',false)}
+  } else if(mId==='unicorn'){
+    // UNICORNIO ASTRAL
+    g.fillStyle='rgba(0,0,0,0.28)';g.beginPath();g.ellipse(0,1,19,5,0,0,6.283);g.fill();
+    const uc1='#e8f6ff',uc2='#b8dff8';
+    const leg=(x,s,col)=>{
+      const a=Math.sin(ph+s)*(mv?6.5:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
+      lim(g,x,-13,x+a,-6-l,3.5,col);lim(g,x+a,-6-l,x+a*1.2,-0.5-l*0.4,2.8,col);
+    };
+    leg(-11,0,uc2);leg(10,Math.PI,uc2);
+    g.strokeStyle='#7dd3fc';g.lineWidth=4;g.beginPath();g.moveTo(-15,-20);g.quadraticCurveTo(-24,-14+Math.sin(ph)*2,-22,-3);g.stroke();
+    g.fillStyle=uc1;g.beginPath();g.ellipse(0,-17,16,8,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    poly(g,[10,-22,17,-34,23,-33,17,-18],uc1);
+    poly(g,[16,-34,26,-34,31,-26,29,-23,22,-26],uc1);
+    g.strokeStyle='#ffd700';g.lineWidth=2.4;g.beginPath();g.moveTo(23,-33);g.lineTo(31,-43);g.stroke();
+    disc(g,27,-28,1.3,'#38bdf8',false);
+    leg(-8,Math.PI,uc1);leg(13,0,uc1);
+  } else if(mId==='wyvern_mount'){
+    // DRACO DE OBSIDIANA
+    g.fillStyle='rgba(0,0,0,0.34)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
+    const wc1='#2e1a47',wc2='#1b0f2e';
+    g.fillStyle=wc1;g.beginPath();g.ellipse(0,-16,15,7,0,0,6.283);g.fill();g.strokeStyle='#9333ea';g.lineWidth=1;g.stroke();
+    g.strokeStyle=wc2;g.lineWidth=4;g.beginPath();g.moveTo(-14,-15);g.quadraticCurveTo(-24,-12+Math.sin(ph)*3,-26,-18);g.stroke();
+    const wFlap=Math.sin(t*8)*12;
+    poly(g,[-4,-20,8,-37+wFlap,18,-20],'#7e22ce');
+    poly(g,[10,-18,20,-28,26,-22,18,-15],wc1);
+    disc(g,22,-24,1.5,'#f97316',false);
+    lim(g,-8,-12,-8,-2,3,wc2);lim(g,8,-12,8,-2,3,wc2);
   } else {
     // CORCEL DE ALBA (BÁSICO)
     const c1='#8a5a32',c2='#5a3a1e';
@@ -222,7 +262,7 @@ function drawMount(g,t,mv,fast,mId){
     rr(g,-7,-26,14,5,2,'#7a2a22');rr(g,-8,-22,16,2.4,1,'#d9b44a',false);
   }
 }
-const drawHorse=(g,t,mv,fast)=>drawMount(g,t,mv,fast,(P&&(P.mountType||P.mount))||'horse');
+const drawHorse=(g,t,mv,fast)=>drawMount(g,t,mv,fast,(P&&(P.mount||P.mountType))||'horse');
 
 /* ---------- Dibujado de Armas Detalladas ---------- */
 function weaponDraw(g,hx,hy,wa,L,bowFix){

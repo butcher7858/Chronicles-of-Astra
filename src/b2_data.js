@@ -718,11 +718,13 @@ const inRect=(r,x,y)=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;
 
 function biomeBase(x,y){
   const wx=x+(fbm(x*0.02,y*0.02)-0.5)*32,wy=y+(fbm(x*0.02+40,y*0.02+40)-0.5)*32;
-  if(wx>=350&&wy<160)return ZI.snow;
-  if(wy>=240&&wx>=260)return ZI.volcano||ZI.desert;
-  if(wy>=240&&wx<260)return ZI.swamp;
+  if(wx>=380&&wy<140)return ZI.snow;
+  if(wx>=340&&wy>=140&&wy<225)return ZI.peaks;
+  if(wy>=240&&wx>=290)return ZI.volcano;
+  if(wy>=250&&wx>=100&&wx<220)return ZI.desert;
+  if(wy>=240&&wx<290)return ZI.swamp;
   if(wy<120)return ZI.hills;
-  if(wx>=180&&wy>=120&&wy<240)return ZI.forest;
+  if(wx>=165&&wy>=120&&wy<240)return ZI.forest;
   return ZI.meadow;
 }
 function lake(cx,cy,rx,ry,inner,rim){
@@ -874,9 +876,9 @@ function genWorld(){
   carve([[243,300],[280,305],[320,310],[337,314],[390,320],[448,325]],1.8);
   carve([[83,178],[70,200],[55,225],[59,256]],1.8);
 
-  /* --- CIUDAD 1: VILLA ALBA --- */
+  /* --- CIUDAD 1: VILLA ALBA (Abierta en los 4 lados) --- */
   fillTiles(62,162,104,194,T.COBBLE);
-  addWallRect(60,160,106,196,[[83,160],[84,160],[106,178],[106,179]]);
+  carve([[83,162],[83,145]],1.6);carve([[83,194],[83,210]],1.6);carve([[62,178],[45,178]],1.6);
   const hsAlba=[
     {x:66,y:165,w:7,h:5,roof:'#8a3a30',wall:'#b7a98c',name:'Cuartel de Alba'},
     {x:88,y:165,w:8,h:5,roof:'#3f5068',wall:'#a79d88',name:'Herrería de Doran'},
@@ -894,9 +896,8 @@ function genWorld(){
   addProp('stall',89,175,true,{col:'#a0452a'});
   for(const l of [[76,170],[90,170],[76,180],[90,180],[83,168],[83,186]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
 
-  /* --- CIUDAD 2: GRAN CIUDAD DE ASTRA --- */
+  /* --- CIUDAD 2: GRAN CIUDAD DE ASTRA (Abierta en los 4 lados) --- */
   fillTiles(222,152,290,208,T.COBBLE);
-  addWallRect(220,150,292,210,[[256,150],[257,150],[256,210],[257,210],[220,180],[220,181],[292,180],[292,181]]);
   const capBuildings = [
     {x:248,y:152,w:16,h:8,roof:'#1c3460',wall:'#ded6c4',name:'Palacio Imperial'},
     {x:226,y:153,w:11,h:7,roof:'#644e82',wall:'#e0d8cb',name:'Catedral Celestial'},
@@ -915,9 +916,8 @@ function genWorld(){
   addProp('stall',266,174,true,{col:'#2ea050'});addProp('stall',266,182,true,{col:'#d4af37'});
   for(const l of [[246,166],[266,166],[246,188],[266,188],[236,180],[276,180]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
 
-  /* --- CIUDAD 3: PUERTO ASTRAL --- */
+  /* --- CIUDAD 3: PUERTO ASTRAL (Abierto en los 4 lados) --- */
   fillTiles(392,222,444,266,T.COBBLE);
-  addWallRect(390,220,446,268,[[418,220],[419,220],[390,244],[390,245]]);
   const hsPuerto=[
     {x:396,y:224,w:10,h:6,roof:'#1b4a70',wall:'#ded6c4',name:'Capitanía de Puerto'},
     {x:424,y:224,w:11,h:6,roof:'#2a6fa0',wall:'#c8beaa',name:'Gran Lonja Mercante'},
@@ -931,9 +931,8 @@ function genWorld(){
   addProp('stall',408,242,true,{col:'#2e6fa0'});addProp('stall',428,242,true,{col:'#d4af37'});
   for(const l of [[408,235],[428,235],[408,250],[428,250]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
 
-  /* --- CIUDAD 4: CIUDADELA FORJAFÉRREA --- */
+  /* --- CIUDAD 4: CIUDADELA FORJAFÉRREA (Abierta en los 4 lados) --- */
   fillTiles(332,52,382,92,T.COBBLE);
-  addWallRect(330,50,384,94,[[357,94],[358,94],[330,72],[330,73]]);
   const hsForja=[
     {x:336,y:54,w:12,h:7,roof:'#3d281e',wall:'#6a5e54',name:'Bastión de los Clanes'},
     {x:364,y:54,w:12,h:7,roof:'#8a3a20',wall:'#5a4e44',name:'Alto Horno Central'},
@@ -948,10 +947,9 @@ function genWorld(){
   addProp('campfire',357,65,true);
   for(const l of [[346,65],[368,65],[346,78],[368,78]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
 
-  /* --- CIUDAD 5: CIUDAD OASIS DE SOLARIUS --- */
+  /* --- CIUDAD 5: CIUDAD OASIS DE SOLARIUS (Abierta en los 4 lados) --- */
   fillTiles(132,292,180,330,T.DUNE);
   ellipseTiles(156,311,18,12,T.PATH);
-  addWallRect(130,290,182,332,[[156,290],[157,290],[182,311],[182,312]]);
   const hsSolarius=[
     {x:134,y:294,w:10,h:6,roof:'#a86520',wall:'#dfcbb0',name:'Palacio del Emir'},
     {x:166,y:294,w:11,h:6,roof:'#2e6fa0',wall:'#dfcbb0',name:'Bazar de Especias'},
@@ -1127,9 +1125,11 @@ function lineClear(ax,ay,bx,by,r){
   return true;
 }
 function spotIn(zid,avoid,tries){
-  const zi=ZI[zid];
-  for(let k=0;k<(tries||500);k++){
-    const tx=ri(3,W-4),ty=ri(3,H-4),i=idx(tx,ty);
+  const zi=ZI[zid],ar=AREAS[zid];
+  const minX=ar?Math.max(3,ar.x):3,maxX=ar?Math.min(W-4,ar.x+ar.w-1):W-4;
+  const minY=ar?Math.max(3,ar.y):3,maxY=ar?Math.min(H-4,ar.y+ar.h-1):H-4;
+  for(let k=0;k<(tries||600);k++){
+    const tx=ri(minX,maxX),ty=ri(minY,maxY),i=idx(tx,ty);
     if(zmap[i]!==zi||block[i])continue;
     const t=tiles[i];
     if(t===T.PATH||t===T.COBBLE||t===T.BRIDGE||t===T.SAND)continue;

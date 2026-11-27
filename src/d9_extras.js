@@ -652,12 +652,15 @@ function renderMountsUI(){
              (atMerchant?'<button class="btn sm" style="margin-top:4px">Comprar ('+cost+' oro)</button>':'<span style="color:#d8b87a;font-size:11px;margin-top:4px">🔒 Mercader ('+cost+' oro)</span>'));
     card.onclick=()=>{
       if(owned){
-        P.mount=k;toast('Montura activa: '+m.name,'success');
+        P.mount=k;P.mountType=k;
+        if(P.level>=4&&P.combatT<=0)P.mounted=true;
+        toast('Montura activa: '+m.name,'success');
         sfx('equip');recalc();refreshUI();renderMountsUI();
       }else if(!atMerchant){
         toast('Habla con un Maestro de Establo en Villa Alba, Astra o Solarius para comprar esta montura.','info');
       }else if(P.gold>=cost){
-        P.gold-=cost;P.mounts.push(k);P.mount=k;
+        P.gold-=cost;P.mounts.push(k);P.mount=k;P.mountType=k;
+        if(P.level>=4&&P.combatT<=0)P.mounted=true;
         toast('¡Has comprado '+m.name+'!','loot');
         sfx('coin');recalc();refreshUI();renderMountsUI();
       }else{

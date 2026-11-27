@@ -844,9 +844,9 @@ function mountSpeed(){
 }
 function toggleMount(){
   if(!G.started||P.dead)return;
-  if(P.level<4){toast('La montura se desbloquea en el nivel 4');return}
-  const mType = P.mountType || P.mount || 'horse';
-  if(P.combatT>0&&!P.mounted&&mType!=='stag'){toast('No puedes montar en combate');return}
+  if(P.level<4){toast('La montura se desbloquea en el nivel 4','warn');return}
+  const mType = P.mount || P.mountType || 'horse';
+  if(P.combatT>0&&!P.mounted&&mType!=='stag'){toast('No puedes montar en combate','warn');return}
   P.cast=null;P.mounted=!P.mounted;
   if(P.mounted){
     P.mountType = mType;
@@ -886,16 +886,16 @@ function respawnMob(m){
   m.x=m.home.x;m.y=m.home.y;m.dead=false;m.deadT=0;m.loot=null;m.lootable=false;m.state='idle';m.dots=[];m.stun=0;m.slowT=0;m.phase=0;m.quakeT=rand(6,9);
 }
 const SPAWN_PLAN=[
-  ['wolf','meadow',12,3,70],['boar','meadow',15,2,50],
-  ['spider','forest',10,3,60],['bandit','forest',8,2,60],['archer','forest',7,2,50],['bear','forest',9,1,0],
-  ['goblin','hills',11,3,60],['ogre','hills',10,1,0],
+  ['wolf','meadow',18,3,70],['boar','meadow',20,2,50],
+  ['spider','forest',14,3,60],['bandit','forest',12,2,60],['archer','forest',10,2,50],['bear','forest',11,1,0],
+  ['goblin','hills',13,3,60],['ogre','hills',12,1,0],
   ['skel','cave',10,2,45],['bat','cave',10,2,45],
-  ['toad','swamp',12,2,60],['croc','swamp',10,1,0],['witch','swamp',8,1,0],
-  ['scorpion','desert',12,2,60],['raider','desert',10,2,60],['mummy','desert',8,1,0],
-  ['icewolf','snow',11,3,70],['yeti','snow',9,1,0],['golem','snow',8,1,0],
+  ['toad','swamp',14,2,60],['croc','swamp',11,1,0],['witch','swamp',10,1,0],
+  ['scorpion','desert',14,2,60],['raider','desert',12,2,60],['mummy','desert',10,1,0],
+  ['icewolf','snow',13,3,70],['yeti','snow',10,1,0],['golem','snow',9,1,0],
   ['fskel','palace',10,2,50],
   ['skel','deepcave',8,2,45],['crystal_spider','deepcave',10,2,50],
-  ['ogre','peaks',8,2,50],['golem','peaks',8,1,0],['wyvern','peaks',10,1,0],
+  ['ogre','peaks',10,2,50],['golem','peaks',10,1,0],['wyvern','peaks',12,1,0],
   ['magma_golem','volcano',10,1,0],['fire_elemental','volcano',12,2,50],
   ['shadow_stalker','abyss',10,2,45],
   ['ghoul','necropolis',10,2,50],['crypt_fiend','necropolis',8,2,50],
@@ -910,7 +910,7 @@ const SPAWN_PLAN=[
   ['fskel','dungeon_frost',7,2,50],['golem','dungeon_frost',5,1,0],
   ['coastal_crab','puerto',7,2,50],['corsair','puerto',6,2,50],
   ['mountain_dwarf','forja',7,2,50],['granite_golem','forja',6,1,0],
-  ['dune_viper','desert',8,2,50]
+  ['dune_viper','desert',10,2,50]
 ];
 const RARE_PLAN=[['alpha','meadow'],['chief','forest'],['grukk','hills'],['bogking','swamp'],['scorpk','desert'],['yetik','snow'],['bandit_warlord','forest']];
 function nearArea(id,tx,ty,m){
@@ -948,6 +948,17 @@ function initWorldEntities(){
     }
   }
   for(const rp of RARE_PLAN){const c=spotIn(rp[1],avoidFor(rp[1]));if(c)G.mobs.push(makeMob(rp[0],c.x,c.y))}
+  // Anillo garantizado de enemigos iniciales alrededor de Villa Alba y caminos principales
+  const starterSpots=[
+    ['wolf',83,146],['wolf',86,144],['boar',72,148],['boar',96,148],
+    ['wolf',118,174],['wolf',122,182],['boar',116,188],['boar',50,174],
+    ['wolf',48,182],['wolf',80,208],['boar',88,208],
+    ['spider',132,174],['spider',138,182],['bandit',148,176],['archer',152,182]
+  ];
+  for(const sp of starterSpots){
+    const sx=sp[1]*TILE+16,sy=sp[2]*TILE+16;
+    if(!hitsWall(sx,sy,12)&&!inSafe({x:sx,y:sy}))G.mobs.push(makeMob(sp[0],sx,sy));
+  }
   G.mobs.push(makeMob('boss',BOSS1.x,BOSS1.y));
   G.mobs.push(makeMob('queen',BOSS2.x,BOSS2.y));
   G.mobs.push(makeMob('dragon_ignis',BOSS_DRAGON.x,BOSS_DRAGON.y));
