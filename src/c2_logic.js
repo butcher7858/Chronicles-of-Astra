@@ -7,7 +7,7 @@ const G={time:0,worldT:0,mobs:[],npcs:[],bots:[],nodes:[],projs:[],parts:[],floa
   dlgNpc:null,dlgQuest:null,lootM:null,botChat:8,sfxOn:true,autoLoot:true,sprintToggle:false,shake:0,zoom:1,explored:new Uint8Array(GW*GH),keys:{},joy:null};
 let P=null;
 const xpNeed=l=>Math.round(45*l*(1+0.18*l));
-const ZLV={meadow:3,forest:6,hills:10,cave:13,swamp:16,desert:20,snow:25,peaks:18,palace:30,volcano:35,necropolis:38,shadowlands:46,titanpeaks:53,astralvoid:60,town:1,capital:10,bastion:8,cieno:15,oasis:19,cumbre:24,deepcave:18,abyss:28,jungle:25,desert_ruins:36,crystal_woods:45,vortex:55,dungeon_crypt:30,dungeon_frost:50};
+const ZLV={meadow:3,forest:6,hills:10,cave:13,swamp:16,desert:20,snow:25,peaks:18,palace:30,volcano:35,necropolis:38,shadowlands:46,titanpeaks:53,astralvoid:60,town:1,capital:10,bastion:8,cieno:15,oasis:19,cumbre:24,deepcave:18,abyss:28,jungle:25,desert_ruins:36,crystal_woods:45,vortex:55,dungeon_crypt:30,dungeon_frost:50,puerto:12,forja:22,frontier:60};
 
 /* ---------- Clases y habilidades ---------- */
 const CLS={
@@ -77,8 +77,19 @@ function recalc(){
   const c=CLS[P.cls],L=P.level;
   let atk=c.atk0+L*c.atkl,armor=0,hpb=0,crit=5;
   for(const s of SLOTS){const it=P.eq[s];if(it){atk+=it.atk||0;armor+=it.armor||0;hpb+=it.hp||0;crit+=it.crit||0}}
-  if(P.mounted&&P.mount==='wolf')crit+=8;
-  if(P.mounted&&P.mount==='bear')hpb+=Math.round((c.hp0+L*c.hpl)*0.2);
+  const mType = P.mountType || P.mount || 'horse';
+  if(P.mounted){
+    if(mType==='wolf') crit+=8;
+    else if(mType==='tiger') atk=Math.round(atk*1.15);
+    else if(mType==='drake') atk=Math.round(atk*1.20);
+    else if(mType==='ram') armor=Math.round(armor*1.25);
+    else if(mType==='panther') crit+=10;
+    else if(mType==='griffon'){ atk=Math.round(atk*1.15); armor=Math.round(armor*1.15); }
+    else if(mType==='phoenix'){ hpb+=Math.round((c.hp0+L*c.hpl)*0.15); crit+=5; }
+    else if(mType==='bear') hpb+=Math.round((c.hp0+L*c.hpl)*0.20);
+    else if(mType==='steed'){ armor=Math.round(armor*1.25); hpb+=Math.round((c.hp0+L*c.hpl)*0.10); }
+    else if(mType==='voidstalker'){ crit+=12; atk=Math.round(atk*1.10); }
+  }
   P.atk=atk;P.armor=armor;P.crit=crit;
   P.maxhp=Math.round(c.hp0+L*c.hpl+hpb);
   P.maxres=c.res==='mana'?Math.round(c.res0+L*c.resl):100;
@@ -253,6 +264,31 @@ function sortInv(){
 }
 const MAX_BANK_SLOTS=80,MAX_GUILD_BANK_SLOTS=80;
 let GUILD_BANK={items:[],gold:0,logs:[]};
+function saveGuildBank(){
+  try{
+    const gid=P&&P.guild?(P.guild.id||P.guild.name):'default';
+    localStorage.setItem('coa_guild_bank_'+gid,JSON.stringify(GUILD_BANK));
+    if(typeof Net!=='undefined'&&Net.sb&&P&&P.guild&&P.guild.id){
+      Net.sb.from('guilds').update({data:Object.assign({},P.guild.data||{},{guild_bank:GUILD_BANK})}).eq('id',P.guild.id).then(()=>{});
+      if(Net.ch)Net.ch.send({type:'broadcast',event:'guild_bank_sync',payload:{gid:P.guild.id,bank:GUILD_BANK}});
+    }
+  }catch(e){}
+}
+function loadGuildBank(){
+  try{
+    const gid=P&&P.guild?(P.guild.id||P.guild.name):'default';
+    const s=localStorage.getItem('coa_guild_bank_'+gid);
+    if(s)GUILD_BANK=Object.assign({items:[],gold:0,logs:[]},JSON.parse(s));
+    if(typeof Net!=='undefined'&&Net.sb&&P&&P.guild&&P.guild.id){
+      Net.sb.from('guilds').select('data').eq('id',P.guild.id).single().then(res=>{
+        if(res.data&&res.data.data&&res.data.data.guild_bank){
+          GUILD_BANK=res.data.data.guild_bank;
+          if(typeof refreshUI==='function')refreshUI();
+        }
+      });
+    }
+  }catch(e){}
+}
 function bankDepositItem(invIdx){
   if(!P||!P.bank)return;
   const it=P.inv[invIdx];if(!it)return;
@@ -290,6 +326,7 @@ function guildBankDepositItem(invIdx){
   const nm=it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key);
   GUILD_BANK.logs.unshift({time:Date.now(),who:P.name,text:'Depositó '+nm});
   if(GUILD_BANK.logs.length>30)GUILD_BANK.logs.pop();
+  saveGuildBank();
   sfx('coin');toast('Depositado en hermandad: '+nm);refreshUI();
 }
 function guildBankWithdrawItem(gbIdx){
@@ -300,6 +337,7 @@ function guildBankWithdrawItem(gbIdx){
   const nm=it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key);
   GUILD_BANK.logs.unshift({time:Date.now(),who:P.name,text:'Retiró '+nm});
   if(GUILD_BANK.logs.length>30)GUILD_BANK.logs.pop();
+  saveGuildBank();
   sfx('loot');toast('Retirado de hermandad: '+nm);refreshUI();
 }
 function guildBankDepositGold(amt){
@@ -308,6 +346,7 @@ function guildBankDepositGold(amt){
   P.gold-=amt;GUILD_BANK.gold=(GUILD_BANK.gold||0)+amt;
   GUILD_BANK.logs.unshift({time:Date.now(),who:P.name,text:'Depositó '+amt+' de oro'});
   if(GUILD_BANK.logs.length>30)GUILD_BANK.logs.pop();
+  saveGuildBank();
   sfx('coin');toast('Depositaste '+amt+' de oro en la hermandad');refreshUI();
 }
 function guildBankWithdrawGold(amt){
@@ -316,6 +355,7 @@ function guildBankWithdrawGold(amt){
   GUILD_BANK.gold-=amt;P.gold+=amt;
   GUILD_BANK.logs.unshift({time:Date.now(),who:P.name,text:'Retiró '+amt+' de oro'});
   if(GUILD_BANK.logs.length>30)GUILD_BANK.logs.pop();
+  saveGuildBank();
   sfx('coin');toast('Retiraste '+amt+' de oro de la hermandad');refreshUI();
 }
 function usePotion(prefix){
@@ -539,7 +579,11 @@ function startGather(n){
   if(P.cast&&P.cast.gather)return;
   const nm=n.type==='chest'?'Abriendo cofre':n.type==='herb'?'Recolectando hierba':'Extrayendo mineral';
   P.cast={ab:{name:nm},t:null,time:0,dur:n.type==='chest'?1.4:1.8,fn:()=>openNode(n),gather:true};
-  if(!(P.mounted&&P.mountType==='stag'))P.mounted=false;
+  const mType = P.mountType || P.mount || 'horse';
+  if(!(P.mounted && mType==='stag')){
+    P.mounted=false;
+    recalc();
+  }
   P.autoAtk=false;P.intent=null;
 }
 function openNode(n){
@@ -801,9 +845,14 @@ function mountSpeed(){
 function toggleMount(){
   if(!G.started||P.dead)return;
   if(P.level<4){toast('La montura se desbloquea en el nivel 4');return}
-  if(P.combatT>0&&!P.mounted){toast('No puedes montar en combate');return}
+  const mType = P.mountType || P.mount || 'horse';
+  if(P.combatT>0&&!P.mounted&&mType!=='stag'){toast('No puedes montar en combate');return}
   P.cast=null;P.mounted=!P.mounted;
-  if(P.mounted){burst(P.x,P.y-8,'#d9b27a',10,90);sfx('buff')}
+  if(P.mounted){
+    P.mountType = mType;
+    burst(P.x,P.y-8,'#d9b27a',10,90);sfx('buff');
+  }
+  recalc();
 }
 function dodge(){
   if(!G.started||P.dead||P.stun>0||P.dash)return;
@@ -853,12 +902,15 @@ const SPAWN_PLAN=[
   ['death_knight_foe','shadowlands',6,1,0],['shadow_wraith','shadowlands',6,2,50],
   ['obsidian_destroyer','titanpeaks',6,1,0],['storm_elemental','titanpeaks',6,1,0],
   ['void_reaver','astralvoid',6,1,0],
-  ['jungle_tiger','jungle',6,2,60],['jungle_serpent','jungle',6,1,0],['zul_witchdoctor','jungle',4,1,0],
-  ['cinder_golem','desert_ruins',6,1,0],['ash_stalker','desert_ruins',6,2,50],
+  ['jungle_tiger','jungle',6,2,60],['jungle_serpent','jungle',6,1,0],['zul_witchdoctor','jungle',4,1,0],['jungle_raptor','jungle',6,2,50],
+  ['cinder_golem','desert_ruins',6,1,0],['ash_stalker','desert_ruins',6,2,50],['sand_nomad','desert_ruins',5,2,50],
   ['crystal_ancient','crystal_woods',6,1,0],
   ['vortex_horror','vortex',6,1,0],['astral_chimera','vortex',5,1,0],
   ['crypt_fiend','dungeon_crypt',6,2,50],['ghoul','dungeon_crypt',6,1,0],
-  ['fskel','dungeon_frost',6,2,50],['golem','dungeon_frost',4,1,0]
+  ['fskel','dungeon_frost',6,2,50],['golem','dungeon_frost',4,1,0],
+  ['coastal_crab','puerto',6,2,50],['corsair','puerto',5,2,50],
+  ['mountain_dwarf','forja',6,2,50],['granite_golem','forja',5,1,0],
+  ['dune_viper','desert',6,2,50]
 ];
 const RARE_PLAN=[['alpha','meadow'],['chief','forest'],['grukk','hills'],['bogking','swamp'],['scorpk','desert'],['yetik','snow'],['bandit_warlord','forest']];
 function nearArea(id,tx,ty,m){
@@ -868,17 +920,15 @@ function nearArea(id,tx,ty,m){
 }
 function avoidFor(zone){
   return (tx,ty)=>{
-    for(const id of ['town','capital','cieno','oasis','cumbre','bastion'])if(nearArea(id,tx,ty))return true;
-    if(zone==='cave'&&Math.hypot(tx-122,ty-15)<7)return true;
-    if(zone==='cave'&&Math.abs(ty-15)<=2&&tx<111)return true;
-    if(zone==='palace'&&Math.hypot(tx-190,ty-15)<8)return true;
-    if(zone==='palace'&&Math.abs(ty-15)<=2&&tx<180)return true;
-    if(zone==='volcano'&&Math.hypot(tx-179,ty-94)<8)return true;
-    if(zone==='necropolis'&&Math.hypot(tx-73,ty-13)<7)return true;
-    if(zone==='titanpeaks'&&Math.hypot(tx-181,ty-41)<7)return true;
-    if(zone==='astralvoid'&&Math.hypot(tx-26,ty-37)<7)return true;
-    if(zone==='dungeon_crypt'&&Math.hypot(tx-65,ty-10)<6)return true;
-    if(zone==='dungeon_frost'&&Math.hypot(tx-183,ty-10)<6)return true;
+    for(const id of ['town','capital','cieno','oasis','cumbre','bastion','puerto','forja'])if(nearArea(id,tx,ty))return true;
+    if(zone==='cave'&&Math.hypot(tx-174,ty-41)<8)return true;
+    if(zone==='palace'&&Math.hypot(tx-476,ty-123)<8)return true;
+    if(zone==='volcano'&&Math.hypot(tx-448,ty-325)<8)return true;
+    if(zone==='necropolis'&&Math.hypot(tx-277,ty-83)<8)return true;
+    if(zone==='titanpeaks'&&Math.hypot(tx-467,ty-53)<8)return true;
+    if(zone==='astralvoid'&&Math.hypot(tx-56,ty-103)<8)return true;
+    if(zone==='dungeon_crypt'&&Math.hypot(tx-226,ty-113)<8)return true;
+    if(zone==='dungeon_frost'&&Math.hypot(tx-476,ty-43)<8)return true;
     return false;
   };
 }
@@ -911,46 +961,54 @@ function initWorldEntities(){
   makeBots();
 }
 const NPC_DEF=[
-  {id:'elara',name:'Capitana Elara',title:'Capitana de la Guardia',tx:38,ty:70,dir:1,greet:'La Guardia de Alba vela por los caminos. ¿Necesitas algo, viajero?',
+  {id:'elara',name:'Capitana Elara',title:'Capitana de la Guardia',tx:86,ty:88,dir:1,greet:'La Guardia de Alba vela por los caminos. ¿Necesitas algo, viajero?',
     look:{skin:'#e0b890',hair:'#d9b44a',hairStyle:2,body:'#3a5f9a',trim:'#d4dcec',legs:'#2a3a5a',hat:'#aab4c4',hatType:'helm',weapon:'sword',blade:'#d8dce4',shield:1,cape:'#8a2a2a',pads:'#aab4c4'}},
-  {id:'doran',name:'Doran el Herrero',title:'Herrero',tx:48,ty:70,dir:-1,shop:{kinds:['gear'],lv:[2,5,8],bags:['bag_linen','bag_leather']},greet:'Acero bueno, precio justo. Mira lo que tengo.',
+  {id:'doran',name:'Doran el Herrero',title:'Herrero de Alba',tx:96,ty:88,dir:-1,shop:{kinds:['gear'],lv:[2,5,8],bags:['bag_linen','bag_leather']},greet:'Acero bueno, precio justo. Mira lo que tengo.',
     look:{skin:'#d6a67a',hair:'#3a2a1a',hairStyle:3,beard:'#3a2a1a',body:'#6b4a2a',trim:'#8a8a8a',legs:'#3a2a1c',weapon:'hammer',apron:1}},
-  {id:'mira',name:'Mira la Alquimista',title:'Alquimista',tx:38,ty:79,dir:1,shop:{kinds:['potions'],pots:['hp1','hp2','hp3','mp1','mp2','mp3'],recipes:['rec_hp3']},greet:'Pociones frescas de esta mañana. Una gota y vuelves a la pelea.',
+  {id:'mira',name:'Mira la Alquimista',title:'Alquimista de Alba',tx:86,ty:98,dir:1,shop:{kinds:['potions'],pots:['hp1','hp2','hp3','mp1','mp2','mp3'],recipes:['rec_hp3']},greet:'Pociones frescas de esta mañana. Una gota y vuelves a la pelea.',
     look:{skin:'#e6bd98',hair:'#b04a3a',hairStyle:5,body:'#3f7a5c',trim:'#e8d9a0',legs:'#2a4a3a',hat:'#2f5a44',hatType:'hood',weapon:null}},
-  {id:'teo',name:'Teo el Guardabosques',title:'Guardabosques',tx:48,ty:78,dir:-1,greet:'El bosque cambia cuando cae la noche. Ve con ojo.',
+  {id:'teo',name:'Teo el Guardabosques',title:'Guardabosques de Alba',tx:96,ty:98,dir:-1,greet:'El bosque cambia cuando cae la noche. Ve con ojo.',
     look:{skin:'#d9b08c',hair:'#6b4a2a',hairStyle:1,body:'#58682f',trim:'#8a8a3a',legs:'#3a3a22',hat:'#3a4420',hatType:'hood',weapon:'bow',cape:'#3a4420'}},
-  {id:'valen',name:'Anciano Valen',title:'Sabio de Alba',tx:43,ty:68,dir:1,greet:'He visto cuatro generaciones de Alba. Esta quizá sea la que lo cambie todo.',
+  {id:'valen',name:'Anciano Valen',title:'Sabio de Alba',tx:91,ty:85,dir:1,greet:'He visto cuatro generaciones de Alba. Esta quizá sea la que lo cambie todo.',
     look:{skin:'#e0b890',hair:'#eaeaea',hairStyle:2,beard:'#eaeaea',body:'#5a3f8a',trim:'#d9b44a',legs:'#3a2a5a',hat:'#3a2a5a',hatType:'pointy',weapon:'staff',orb:'#c9a6ff'}},
-  {id:'aurelius',name:'Comandante Aurelius',title:'Comandante de Astra',tx:107,ty:59,dir:1,greet:'Bienvenido a la Gran Ciudad de Astra. Aquí se forjan las leyendas del imperio.',
+  {id:'aurelius',name:'Comandante Aurelius',title:'Comandante de Astra',tx:258,ty:195,dir:1,greet:'Bienvenido a la Gran Ciudad de Astra. Aquí se forjan las leyendas del imperio.',
     look:{skin:'#e0b890',hair:'#eaeaea',hairStyle:3,beard:'#eaeaea',body:'#243f70',trim:'#ffd700',legs:'#1c2b4d',hat:'#e0d0a0',hatType:'crown',weapon:'sword',blade:'#ffd700',shield:1,cape:'#7a1a1a',pads:'#ffd700'}},
-  {id:'vane',name:'Lord Mariscal Vane',title:'Mariscal de Campaña',tx:108,ty:62,dir:1,greet:'El Imperio de Astra enfrenta amenazas en todos sus frentes. ¿Estás listo para las misiones de élite?',
+  {id:'vane',name:'Lord Mariscal Vane',title:'Mariscal de Campaña',tx:260,ty:198,dir:1,greet:'El Imperio de Astra enfrenta amenazas en todos sus frentes. ¿Estás listo para las misiones de élite?',
     look:{skin:'#d9b08c',hair:'#333',hairStyle:2,beard:'#333',body:'#5a1a1a',trim:'#ffd700',legs:'#242424',hat:'#ffd700',hatType:'crown',weapon:'sword',blade:'#ffd700',shield:1,cape:'#8a1818',pads:'#ffd700'}},
-  {id:'lyra',name:'Erudita Suprema Lyra',title:'Guardiana del Telar Astral',tx:114,ty:72,dir:-1,greet:'Los hilos de la realidad vibran con caos. Los secretos del Vacío Astral solo son para los más valientes.',
+  {id:'lyra',name:'Erudita Suprema Lyra',title:'Guardiana del Telar Astral',tx:268,ty:206,dir:-1,greet:'Los hilos de la realidad vibran con caos. Los secretos del Vacío Astral solo son para los más valientes.',
     look:{skin:'#ebd0b5',hair:'#70d6ff',hairStyle:5,body:'#32184e',trim:'#70d6ff',legs:'#201032',hat:'#70d6ff',hatType:'horns',weapon:'staff',orb:'#70d6ff',cape:'#4a287a'}},
-  {id:'arnold',name:'Banquero Arnold',title:'Custodio de la Bóveda Imperial',tx:97,ty:76,dir:1,greet:'Tus posesiones y oro estarán más seguros aquí que en cualquier castillo. ¿Deseas acceder a tu bóveda o al banco de hermandad?',
+  {id:'arnold',name:'Banquero Arnold',title:'Custodio de la Bóveda Imperial',tx:248,ty:208,dir:1,greet:'Tus posesiones y oro estarán más seguros aquí que en cualquier castillo. ¿Deseas acceder a tu bóveda o al banco de hermandad?',
     look:{skin:'#d6a67a',hair:'#6b4a2a',hairStyle:3,beard:'#6b4a2a',body:'#2e4a38',trim:'#ffd700',legs:'#1c2e22',hat:'#ffd700',hatType:'beret',weapon:null}},
-  {id:'barber',name:'Fígaro el Estilista',title:'Maestro de Apariencia y Títulos',tx:93,ty:60,dir:1,greet:'¡Un campeón legendario debe lucir impecable! Siéntate y cambiaremos tu peinado, tinte o título honorífico.',
+  {id:'barber',name:'Fígaro el Estilista',title:'Maestro de Apariencia y Títulos',tx:245,ty:194,dir:1,greet:'¡Un campeón legendario debe lucir impecable! Siéntate y cambiaremos tu peinado, tinte o título honorífico.',
     look:{skin:'#f0c8a0',hair:'#e04080',hairStyle:4,body:'#7a2850',trim:'#ffd700',legs:'#4a1830',hat:null,weapon:null}},
-  {id:'board_rank',name:'Monumento de la Fama',title:'Tablón de Clasificaciones',tx:106,ty:64,dir:1,greet:'Aquí están esculpidos en oro los nombres de los mayores héroes y las hermandades más ilustres de Astra.',
+  {id:'board_rank',name:'Monumento de la Fama',title:'Tablón de Clasificaciones',tx:256,ty:200,dir:1,greet:'Aquí están esculpidos en oro los nombres de los mayores héroes y las hermandades más ilustres de Astra.',
     look:{skin:'#d8dce4',hair:'#8a94a6',hairStyle:1,body:'#4a5568',trim:'#ffd700',legs:'#2d3748',hat:null,weapon:'sword',blade:'#ffd700'}},
-  {id:'seraphina',name:'Archimaga Seraphina',title:'Gran Maestra Arcana',tx:116,ty:75,dir:-1,shop:{kinds:['potions'],pots:['hp3','hp4','hp5','mp3','mp4','mp5'],recipes:['rec_hp4','rec_hp5','rec_elixir_atk','rec_elixir_armor']},greet:'El Telar resuena con un poder antiguo. ¿Deseas elixires de la más alta pureza?',
+  {id:'seraphina',name:'Archimaga Seraphina',title:'Gran Maestra Arcana',tx:270,ty:210,dir:-1,shop:{kinds:['potions'],pots:['hp3','hp4','hp5','mp3','mp4','mp5'],recipes:['rec_hp4','rec_hp5','rec_elixir_atk','rec_elixir_armor']},greet:'El Telar resuena con un poder antiguo. ¿Deseas elixires de la más alta pureza?',
     look:{skin:'#ebd0b5',hair:'#c7a0ff',hairStyle:2,body:'#5c2850',trim:'#ffd700',legs:'#381830',hat:'#5c2850',hatType:'horns',weapon:'staff',orb:'#c7a0ff',cape:'#24183a'}},
-  {id:'valerius',name:'Maestro Valerius',title:'Maestro de Hermandades',tx:90,ty:75,dir:1,greet:'Aquí se fundan y gestionan las hermandades de Astra. ¡Únete a otros campeones!',
+  {id:'valerius',name:'Maestro Valerius',title:'Maestro de Hermandades',tx:244,ty:210,dir:1,greet:'Aquí se fundan y gestionan las hermandades de Astra. ¡Únete a otros campeones!',
     look:{skin:'#d6a67a',hair:'#6a4a2a',hairStyle:1,beard:'#6a4a2a',body:'#1e4a30',trim:'#d9b44a',legs:'#183824',hat:'#b8905a',hatType:'beret',weapon:'sword',blade:'#d8dce4',shield:1}},
-  {id:'kaelen',name:'Maestro Kaelen',title:'Armero Imperial',tx:119,ty:56,dir:-1,shop:{kinds:['gear'],lv:[12,16,20,30,40],recipes:['rec_sword_rare','rec_chest_epic'],bags:['bag_rune','bag_astral']},greet:'Las mejores aleaciones de mithril y obsidiana para los héroes del reino.',
+  {id:'kaelen',name:'Maestro Kaelen',title:'Armero Imperial',tx:272,ty:192,dir:-1,shop:{kinds:['gear'],lv:[12,16,20,30,40],recipes:['rec_sword_rare','rec_chest_epic'],bags:['bag_rune','bag_astral']},greet:'Las mejores aleaciones de mithril y obsidiana para los héroes del reino.',
     look:{skin:'#cfa075',hair:'#333',hairStyle:3,beard:'#333',body:'#482e22',trim:'#ffd700',legs:'#2c1d16',weapon:'hammer',apron:1}},
-  {id:'nyx',name:'Hechicera Nyx',title:'Guardiana del Cieno',tx:33,ty:130,dir:1,greet:'El pantano susurra por las noches. No todo lo que se mueve entre la niebla es amigo.',
+  {id:'nyx',name:'Hechicera Nyx',title:'Guardiana del Cieno',tx:248,ty:310,dir:1,greet:'El pantano susurra por las noches. No todo lo que se mueve entre la niebla es amigo.',
     look:{skin:'#c8d8c0',hair:'#7a3a8a',hairStyle:2,body:'#3b5a4a',trim:'#9bff5a',legs:'#243a30',hat:'#2a4a3a',hatType:'pointy',weapon:'staff',orb:'#9bff5a'}},
-  {id:'bram',name:'Bram el Mercader',title:'Mercader del Cieno',tx:39,ty:133,dir:-1,shop:{kinds:['potions','gear'],pots:['hp2','hp3','hp4','mp2','mp3','mp4'],lv:[10,12,14],bags:['bag_leather','bag_silk']},greet:'Llevo mercancía de todas partes. Tú pones el oro, yo el resto.',
+  {id:'bram',name:'Bram el Mercader',title:'Mercader del Cieno',tx:256,ty:312,dir:-1,shop:{kinds:['potions','gear'],pots:['hp2','hp3','hp4','mp2','mp3','mp4'],lv:[10,12,14],bags:['bag_leather','bag_silk']},greet:'Llevo mercancía de todas partes. Tú pones el oro, yo el resto.',
     look:{skin:'#d6a67a',hair:'#4a3a2a',hairStyle:1,beard:'#4a3a2a',body:'#7a5a2a',trim:'#d9b44a',legs:'#3a2a1a',hat:'#6a4a1a',hatType:'bandana',weapon:null}},
-  {id:'zahir',name:'Capitán Zahir',title:'Capitán de caravanas',tx:157,ty:124,dir:1,greet:'El sol en estas dunas no perdona. Bebe, y mantén la espada a mano.',
+  {id:'zahir',name:'Capitán Zahir',title:'Capitán de Caravanas',tx:152,ty:292,dir:1,greet:'El sol en estas dunas no perdona. Bebe, y mantén la espada a mano.',
     look:{skin:'#b98a5a',hair:'#111',hairStyle:3,beard:'#111',body:'#2e6fa0',trim:'#f0d070',legs:'#1c3a58',hat:'#e8dcc0',hatType:'turban',weapon:'sword',blade:'#d8dce4',shield:1,cape:'#c0502e'}},
-  {id:'safiya',name:'Safiya la Mercadora',title:'Mercadora del Oasis',tx:163,ty:124,dir:-1,shop:{kinds:['potions','gear'],pots:['hp3','hp4','mp3','mp4'],lv:[14,16,18],recipes:['rec_neck_astral','rec_trinket_phoenix'],bags:['bag_silk','bag_rune']},greet:'Seda, especias y acero. ¿Qué te hace falta, viajero?',
+  {id:'safiya',name:'Safiya la Mercadora',title:'Mercadora del Oasis',tx:160,ty:294,dir:-1,shop:{kinds:['potions','gear'],pots:['hp3','hp4','mp3','mp4'],lv:[14,16,18],recipes:['rec_neck_astral','rec_trinket_phoenix'],bags:['bag_silk','bag_rune']},greet:'Seda, especias y acero. ¿Qué te hace falta, viajero?',
     look:{skin:'#c9966a',hair:'#2a1c12',hairStyle:5,body:'#7a3a8a',trim:'#f0d070',legs:'#4a2458',hat:'#e8dcc0',hatType:'hood',weapon:null}},
-  {id:'bruna',name:'Mariscal Bruna',title:'Mariscal de las Cumbres',tx:153,ty:41,dir:1,greet:'Aquí el invierno no es una estación: es un enemigo. Pelea o vete.',
+  {id:'bruna',name:'Mariscal Bruna',title:'Mariscal de las Cumbres',tx:432,ty:50,dir:1,greet:'Aquí el invierno no es una estación: es un enemigo. Pelea o vete.',
     look:{skin:'#e0b8a0',hair:'#c8d4e0',hairStyle:5,body:'#4a6a8a',trim:'#e8f2fc',legs:'#2a3f58',hat:'#bfc8d4',hatType:'helm',weapon:'axe',blade:'#cfd8e4',shield:1,cape:'#2f5a9a',pads:'#bfc8d4'}},
-  {id:'ulf',name:'Ulf el Peletero',title:'Mercader de las Cumbres',tx:159,ty:41,dir:-1,shop:{kinds:['potions','gear'],pots:['hp3','hp4','mp3','mp4'],lv:[17,19,21],bags:['bag_leather','bag_silk']},greet:'Abrígate. Y compra algo, que el frío da hambre.',
-    look:{skin:'#d9b08c',hair:'#8a5a2a',hairStyle:1,beard:'#8a5a2a',body:'#8a5a3a',trim:'#f0f4f8',legs:'#4a3020',hat:'#e8eef4',hatType:'hood',weapon:null,fur:1}}
+  {id:'ulf',name:'Ulf el Peletero',title:'Mercader de las Cumbres',tx:440,ty:52,dir:-1,shop:{kinds:['potions','gear'],pots:['hp3','hp4','mp3','mp4'],lv:[17,19,21],bags:['bag_leather','bag_silk']},greet:'Abrígate. Y compra algo, que el frío da hambre.',
+    look:{skin:'#d9b08c',hair:'#8a5a2a',hairStyle:1,beard:'#8a5a2a',body:'#8a5a3a',trim:'#f0f4f8',legs:'#4a3020',hat:'#e8eef4',hatType:'hood',weapon:null,fur:1}},
+  {id:'marinero_garrick',name:'Capitán Garrick',title:'Viejo Lobo de Mar',tx:92,ty:212,dir:1,greet:'¡Por las olas de Astra! El mar austral guarda riquezas incalculables para quien no tema a los corsarios.',
+    look:{skin:'#d6a67a',hair:'#4a4a4a',hairStyle:3,beard:'#4a4a4a',body:'#243a58',trim:'#d9b44a',legs:'#182438',hat:'#182438',hatType:'beret',weapon:'sword',blade:'#d8dce4',cape:'#3a5a7a'}},
+  {id:'lonja_elena',name:'Elena de la Lonja',title:'Maestra Pescadora y Provisiones',tx:102,ty:214,dir:-1,shop:{kinds:['potions','gear'],pots:['hp2','hp3','hp4','mp2','mp3','mp4'],lv:[12,15,18],bags:['bag_leather','bag_silk']},greet:'Pescado fresco de alta mar y provisiones saladas para travesías largas.',
+    look:{skin:'#f0c8a0',hair:'#8a4a2a',hairStyle:4,body:'#3a6a58',trim:'#ffd700',legs:'#203a30',hat:'#2a4a3a',hatType:'hood',weapon:null}},
+  {id:'maestro_thorin',name:'Maestro Thorin',title:'Gran Forjador de Runas',tx:432,ty:172,dir:1,shop:{kinds:['gear'],lv:[20,25,32,40],recipes:['rec_chest_epic','rec_sword_rare'],bags:['bag_rune','bag_astral']},greet:'El fuego de Forjaférrea nunca se apaga. Solo templamos el acero más recio del continente.',
+    look:{skin:'#d6a67a',hair:'#9a3a1a',hairStyle:3,beard:'#9a3a1a',body:'#582a1a',trim:'#ffd700',legs:'#381810',hat:'#707884',hatType:'helm',weapon:'hammer',apron:1,pads:'#707884'}},
+  {id:'fundidora_hilda',name:'Fundidora Hilda',title:'Maestra de Fundición y Aleaciones',tx:442,ty:174,dir:-1,shop:{kinds:['potions','gear'],pots:['hp3','hp4','hp5','mp3','mp4','mp5'],lv:[22,28,35],recipes:['rec_elixir_armor']},greet:'Mithril puro, obsidiana fundida y esencias ígneas. ¿Qué lingotes buscas?',
+    look:{skin:'#ebd0b5',hair:'#2a2a2a',hairStyle:5,body:'#4a2820',trim:'#ff9f43',legs:'#2a1810',hat:'#2a1810',hatType:'hood',weapon:null,pads:'#ff9f43'}}
 ];
 function inSafe(e){const z=zoneAt(Math.floor(e.x/TILE),Math.floor(e.y/TILE));return !!z.safe}
 function moveEnt(e,dx,dy,r){

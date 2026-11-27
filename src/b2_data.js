@@ -3,7 +3,7 @@
 /* =====================================================================
    CHRONICLES OF ASTRA · Parte 1: utilidades, datos y generación del mundo
    ===================================================================== */
-const TILE=32,W=200,H=150,CHK=16;
+const TILE=32,W=512,H=384,CHK=16;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -294,7 +294,8 @@ const TITLES={
   high_marshal:'Gran Mariscal',
   frost_walker:'el Rompehielos',
   mountaineer:'el Alpinista',
-  patriarch:'el Patriarca'
+  patriarch:'el Patriarca',
+  legend_astra:'Leyenda de Astra'
 };
 function getTitleName(t){
   if(!t)return '';
@@ -353,26 +354,34 @@ function bossLoot(kind,cls){
 
 /* ---------- Enemigos ---------- */
 const MOBS={
-  wolf:{name:'Lobo Gris',lv:[1,3],speed:88,aggro:150,size:12,hpM:1,dmgM:1,atkCd:1.8,kind:'quad',look:{body:'#8e939b',dark:'#5f646c',eye:'#ff3a2a',snout:1,ears:1},junk:'pelt'},
-  boar:{name:'Jabalí Salvaje',lv:[2,4],speed:80,aggro:0,passive:true,size:13,hpM:1.15,dmgM:1,atkCd:2,kind:'quad',look:{body:'#7a5a3a',dark:'#4a3520',tusk:1,boar:1},drops:{tusk:0.6}},
-  alpha:{name:'Colmillo, el Alfa',lv:[4,4],speed:98,aggro:210,size:17,hpM:3.2,dmgM:1.5,atkCd:1.6,kind:'quad',look:{body:'#dfe3ec',dark:'#8d93a6',eye:'#ffcf3a',snout:1,ears:1},elite:true,rare:true,junk:'pelt'},
+  wolf:{name:'Lobo Gris',lv:[1,3],speed:88,aggro:150,size:12,hpM:1,dmgM:1,atkCd:1.8,kind:'quad',look:{body:'#8e939b',dark:'#5f646c',eye:'#ff3a2a',snout:1,ears:1},junk:'pelt',drops:{pelt:0.6,leather_light:0.5}},
+  boar:{name:'Jabalí Salvaje',lv:[2,4],speed:80,aggro:0,passive:true,size:13,hpM:1.15,dmgM:1,atkCd:2,kind:'quad',look:{body:'#7a5a3a',dark:'#4a3520',tusk:1,boar:1},drops:{tusk:0.6,leather_light:0.4}},
+  alpha:{name:'Colmillo, el Alfa',lv:[4,4],speed:98,aggro:210,size:17,hpM:3.2,dmgM:1.5,atkCd:1.6,kind:'quad',look:{body:'#dfe3ec',dark:'#8d93a6',eye:'#ffcf3a',snout:1,ears:1},elite:true,rare:true,junk:'pelt',drops:{pelt:1.0,leather_light:1.0}},
   spider:{name:'Araña Tejebosque',lv:[4,6],speed:84,aggro:140,size:12,hpM:1,dmgM:1,atkCd:1.8,kind:'arach',look:{body:'#3d2f4a',dark:'#2a2034',eye:'#ff3a3a'},junk:'silk'},
   bandit:{name:'Bandido del Camino',lv:[5,7],speed:90,aggro:170,size:14,hpM:1.1,dmgM:1.05,atkCd:2,kind:'human',look:{body:'#8a3b2f',trim:'#c9a03a',legs:'#3a2f26',hat:'#3b2b22',hatType:'bandana',weapon:'sword',skin:'#d9b08c',hair:'#2a1c12',hairStyle:1}},
   archer:{name:'Arquero Bandido',lv:[5,7],speed:84,aggro:215,size:14,hpM:0.8,dmgM:0.85,atkCd:2.4,kind:'human',ranged:true,range:210,look:{body:'#5d6b2f',trim:'#8a8a3a',legs:'#3a3a22',hat:'#2f3a1a',hatType:'hood',weapon:'bow',skin:'#d9b08c',hair:'#4a3020',hairStyle:2}},
-  bear:{name:'Oso Pardo',lv:[5,7],speed:76,aggro:130,size:18,hpM:1.5,dmgM:1.3,atkCd:2.2,kind:'quad',look:{body:'#6b4a2e',dark:'#43301e',eye:'#ffcc66',bear:1,ears:1},junk:'pelt'},
+  coastal_crab:{name:'Cangrejo Pinzaférrea',lv:[9,11],speed:74,aggro:130,size:14,hpM:1.4,dmgM:1.1,atkCd:2.0,kind:'croc',look:{body:'#2b6fa0',dark:'#1b4a70',eye:'#ffe040'},junk:'hide',drops:{leather_light:0.6}},
+  corsair:{name:'Corsario de la Costa',lv:[10,12],speed:92,aggro:180,size:14,hpM:1.3,dmgM:1.3,atkCd:1.8,kind:'human',look:{body:'#1c3460',trim:'#d4af37',legs:'#182238',hat:'#1c2838',hatType:'bandana',weapon:'sword',skin:'#c9a07a',hair:'#222',hairStyle:1,shield:1}},
+  bear:{name:'Oso Pardo',lv:[5,7],speed:76,aggro:130,size:18,hpM:1.5,dmgM:1.3,atkCd:2.2,kind:'quad',look:{body:'#6b4a2e',dark:'#43301e',eye:'#ffcc66',bear:1,ears:1},junk:'pelt',drops:{pelt:0.8,leather_light:0.6}},
   chief:{name:'Capitán Cuervo',lv:[7,7],speed:92,aggro:200,size:15,hpM:3,dmgM:1.5,atkCd:1.9,kind:'human',scale:1.15,look:{body:'#3a2030',trim:'#d9a21a',legs:'#241820',hat:'#1c1018',hatType:'horns',weapon:'sword',blade:'#c8d0e0',skin:'#c9a07a',hair:'#111',hairStyle:1,pads:'#6a3a50',cape:'#5a1a2a'},elite:true,rare:true},
   goblin:{name:'Goblin Saqueador',lv:[7,9],speed:100,aggro:170,size:11,hpM:0.9,dmgM:1,atkCd:1.6,kind:'human',scale:0.8,look:{body:'#6b5a2a',trim:'#a08a3a',legs:'#44381e',hat:'#5a4a1a',hatType:'bandana',weapon:'dagger',skin:'#79a04e',hair:null,hairStyle:3,eye:'#a00',ears:1}},
   ogre:{name:'Ogro de las Colinas',lv:[7,9],speed:70,aggro:140,size:22,hpM:1.7,dmgM:1.4,atkCd:2.4,kind:'human',scale:1.75,look:{body:'#6a4a2a',trim:'#8a6a3a',legs:'#4a3520',weapon:'club',skin:'#79a04e',hair:null,hairStyle:3,eye:'#a00',belly:1}},
+  mountain_dwarf:{name:'Minero Corrupto',lv:[14,16],speed:78,aggro:160,size:14,hpM:1.6,dmgM:1.4,atkCd:2.0,kind:'human',scale:1.05,look:{body:'#482e22',trim:'#8a8076',legs:'#2c1d16',hat:'#3d281e',hatType:'helm',weapon:'hammer',skin:'#d6a67a',hair:'#333',beard:'#333',hairStyle:3}},
+  granite_golem:{name:'Gólem de Granito',lv:[17,19],speed:60,aggro:150,size:24,hpM:2.5,dmgM:1.7,atkCd:2.5,kind:'golem',look:{body:'#6b665f',dark:'#4a4640',eye:'#ff9a2a'},drops:{ore_iron:0.8,ore_mithril:0.4}},
   grukk:{name:'Grukk el Triturador',lv:[9,9],speed:78,aggro:190,size:26,hpM:3.4,dmgM:1.7,atkCd:2.2,kind:'human',scale:2.1,look:{body:'#5a2f2a',trim:'#c9a03a',legs:'#3a2420',weapon:'club',skin:'#8aa058',hair:null,hairStyle:3,eye:'#ffcc00',belly:1,hat:'#4a4a4a',hatType:'horns'},elite:true,rare:true},
   skel:{name:'Esqueleto Guardián',lv:[8,10],speed:86,aggro:170,size:14,hpM:1.1,dmgM:1.1,atkCd:2,kind:'human',look:{body:'#cfc8b0',trim:'#9a8f78',legs:'#b9b29a',weapon:'sword',blade:'#9a8f78',skin:'#ece7d4',hair:null,hairStyle:3,eye:'#d33',skel:1},junk:'shard'},
   bat:{name:'Murciélago de Cueva',lv:[8,10],speed:120,aggro:190,size:9,hpM:0.7,dmgM:0.8,atkCd:1.4,kind:'bat',look:{body:'#4a3a58',dark:'#2c2236',eye:'#ff4a4a'},junk:'wingb'},
   boss:{name:'Gorrak, Guardián de la Cueva',lv:[11,11],speed:78,aggro:230,size:30,hpM:12,dmgM:2.2,atkCd:2.2,kind:'human',scale:2.4,look:{body:'#2c2430',trim:'#6a4a8a',legs:'#1c1720',weapon:'sword',blade:'#8a98a8',skin:'#8a6a5a',hat:'#3a3040',hatType:'horns',eye:'#f33',pads:'#4a3a58',cape:'#3a1a3a'},elite:true,boss:true},
   toad:{name:'Sapo del Cieno',lv:[10,12],speed:84,aggro:130,size:13,hpM:1.1,dmgM:1,atkCd:1.9,kind:'toad',look:{body:'#5f8f3a',dark:'#3a5f22',belly:'#b8c870',eye:'#ffd23a'},junk:'toadleg'},
-  croc:{name:'Cocodrilo del Pantano',lv:[11,13],speed:78,aggro:150,size:18,hpM:1.5,dmgM:1.35,atkCd:2.2,kind:'croc',look:{body:'#46703a',dark:'#2b4a26',eye:'#ffe040'},junk:'hide'},
+  croc:{name:'Cocodrilo del Pantano',lv:[11,13],speed:78,aggro:150,size:18,hpM:1.5,dmgM:1.35,atkCd:2.2,kind:'croc',look:{body:'#46703a',dark:'#2b4a26',eye:'#ffe040'},junk:'hide',drops:{hide:0.6,leather_light:0.5}},
   witch:{name:'Bruja del Pantano',lv:[12,14],speed:80,aggro:220,size:13,hpM:0.85,dmgM:1.0,atkCd:2.6,kind:'human',ranged:true,range:230,bolt:'#9bff5a',look:{body:'#3b2a5a',trim:'#9bff5a',legs:'#241a3a',hat:'#2a1c48',hatType:'pointy',weapon:'staff',orb:'#9bff5a',skin:'#9bb88a',hair:'#d8d8c8',hairStyle:2}},
   bogking:{name:'Rey Cieno',lv:[13,13],speed:86,aggro:200,size:24,hpM:3.6,dmgM:1.7,atkCd:2.1,kind:'toad',scale:1.7,look:{body:'#7a6a2a',dark:'#4a3f18',belly:'#d8c870',eye:'#ff4a2a',crown:1},elite:true,rare:true,junk:'toadleg'},
+  dune_viper:{name:'Víbora de las Dunas',lv:[13,15],speed:96,aggro:160,size:14,hpM:1.1,dmgM:1.3,atkCd:1.7,kind:'quad',look:{body:'#c98a3a',dark:'#7a4e1a',eye:'#ff2200',snout:1},drops:{sting:0.5}},
   scorpion:{name:'Escorpión Gigante',lv:[13,15],speed:90,aggro:150,size:15,hpM:1.2,dmgM:1.15,atkCd:1.9,kind:'arach',look:{body:'#b0602a',dark:'#7a3d18',eye:'#222',scorp:1},drops:{sting:0.6}},
+  sand_nomad:{name:'Nómada Renegado',lv:[14,16],speed:92,aggro:180,size:14,hpM:1.3,dmgM:1.3,atkCd:1.9,kind:'human',look:{body:'#7a3a1a',trim:'#f0d070',legs:'#4a2410',hat:'#e8dcc0',hatType:'turban',weapon:'sword',skin:'#c9966a',hair:'#111',hairStyle:3}},
   raider:{name:'Saqueador de Dunas',lv:[14,16],speed:96,aggro:180,size:14,hpM:1.2,dmgM:1.25,atkCd:1.9,kind:'human',look:{body:'#c96a2a',trim:'#f0d070',legs:'#6a3a1a',hat:'#e8dcc0',hatType:'turban',weapon:'sword',blade:'#d8dce4',skin:'#c9966a',hair:'#111',hairStyle:3,shield:1}},
+  jungle_raptor:{name:'Raptor de la Jungla',lv:[20,23],speed:108,aggro:200,size:16,hpM:1.4,dmgM:1.5,atkCd:1.6,kind:'quad',look:{body:'#2d7a46',dark:'#164826',eye:'#ffcc00',snout:1},drops:{hide:0.8,tusk:0.5}},
+  primal_aberration:{name:'Aberración Primigenia',lv:[60,65],speed:105,aggro:240,size:28,hpM:6.5,dmgM:2.5,atkCd:1.8,kind:'arach',scale:2.2,look:{body:'#0f172a',dark:'#020617',eye:'#38bdf8'},elite:true,drops:{titan_ore:0.8,crystal_gem:0.8}},
   mummy:{name:'Momia Ardiente',lv:[15,17],speed:66,aggro:150,size:15,hpM:1.8,dmgM:1.4,atkCd:2.4,kind:'human',look:{body:'#d8c9a0',trim:'#b8a070',legs:'#cbbd92',weapon:null,skin:'#cbbd92',hair:null,hairStyle:3,eye:'#ff7a1a',wrapped:1},junk:'wrap'},
   scorpk:{name:'Reina Aguijón',lv:[16,16],speed:98,aggro:210,size:24,hpM:3.6,dmgM:1.8,atkCd:1.9,kind:'arach',scale:1.6,look:{body:'#7a1f1a',dark:'#4a100e',eye:'#ffcc00',scorp:1},elite:true,rare:true,drops:{sting:0.5}},
   icewolf:{name:'Lobo Níveo',lv:[16,18],speed:104,aggro:190,size:13,hpM:1.2,dmgM:1.3,atkCd:1.7,kind:'quad',look:{body:'#dfeaf5',dark:'#9db6cc',eye:'#4ad0ff',snout:1,ears:1},junk:'fur'},
@@ -521,8 +530,65 @@ const QUESTS={
   q26:{title:'El Juicio de Malakor',giver:'vane',lvl:60,pre:'q25',
     text:'Malakor, Rey Exánime de la Plaga Helada, aguarda en el corazón de la Necrópolis para someter a toda Astra. Reúne tu máximo poder y pon fin a su reinado para siempre.',
     done:'¡¡VICTORIA ABSOLUTA!! ¡El Rey Exánime ha sido derrotado y eres coronado Campeón Supremo de Chronicles of Astra!',
-    obj:{kill:['lich_malakor'],n:1,label:'Rey Exánime Malakor destruido'},xp:150000,gold:8000,item:{slot:'weapon',rar:4,lvl:60}}
+    obj:{kill:['lich_malakor'],n:1,label:'Rey Exánime Malakor destruido'},xp:150000,gold:8000,item:{slot:'weapon',rar:4,lvl:60}},
+  q27:{title:'El Misterio de Puerto Astral',giver:'vane',lvl:10,pre:'q14',
+    text:'Al este de la capital, el puerto comercial de Astra reporta asaltos de corsarios y extrañas criaturas costeras. Viaja a Puerto Astral y ponte al servicio del Capitán Garrick.',
+    done:'¡Bienvenido a los muelles, camarada! El mar de Astra no perdona la debilidad.',
+    obj:{visit:'puerto',label:'Llega a Puerto Astral',n:1},xp:2200,gold:220,item:{slot:'boots',rar:2,lvl:10}},
+  q28:{title:'Corsarios de la Costa',giver:'marinero_garrick',lvl:11,pre:'q27',
+    text:'Los corsarios han bloqueado los almacenes del espigón y robado suministros imperiales. Abate a ocho corsarios y recupera la dársena.',
+    done:'Las gaviotas vuelven a cantar en paz. Toma este sable pulido con salitre.',
+    obj:{kill:['corsair'],n:8,label:'Corsarios abatidos'},xp:2800,gold:260,item:{slot:'weapon',rar:2,lvl:12}},
+  q29:{title:'Pinzas en la Bahía',giver:'marinero_garrick',lvl:11,pre:'q28',
+    text:'Cangrejos pinzaférrea gigantes han infestado las redes de pesca y despedazan los cascos de madera. Acaba con seis de ellos.',
+    done:'Los pescadores ya pueden faenar de nuevo. Acepta este cinturón reforzado.',
+    obj:{kill:['coastal_crab'],n:6,label:'Cangrejos gigantes abatidos'},xp:2600,gold:240,item:{slot:'ring',rar:2,lvl:11}},
+  q30:{title:'Fuego en las Forjas',giver:'vane',lvl:14,pre:'q15',
+    text:'La Ciudadela Forjaférrea en el norte requiere valientes. Los enanos de la roca se ven asediados por gólems y mineros rebeldes. Viaja a Forjaférrea y preséntate ante el Maestro Thorin.',
+    done:'¡Por la barba de los ancestros! Un guerrero digno de pisar nuestro sillar. Toma este trago de bienvenida.',
+    obj:{visit:'forja',label:'Llega a la Ciudadela Forjaférrea',n:1},xp:3200,gold:320,item:{slot:'shoulders',rar:2,lvl:14}},
+  q31:{title:'Gólems de la Roca',giver:'maestro_thorin',lvl:16,pre:'q30',
+    text:'Los riscos que rodean los altos hornos tiemblan bajo el peso de los gólems de granito. Destruye a seis de estos colosos de piedra.',
+    done:'El granito no pudo con tu temple. Esta coraza enana resistirá cualquier golpe.',
+    obj:{kill:['granite_golem'],n:6,label:'Gólems de granito destruidos'},xp:4200,gold:380,item:{slot:'chest',rar:3,lvl:17}},
+  q32:{title:'Mineros en la Oscuridad',giver:'maestro_thorin',lvl:15,pre:'q30',
+    text:'Varios mineros cayeron presas de una locura en las profundidades y ahora sabotean la extracción de mithril. Reduce a ocho mineros corruptos.',
+    done:'El orden vuelve a las galerías. Te has ganado un martillo forjado en nuestras brasas.',
+    obj:{kill:['mountain_dwarf'],n:8,label:'Mineros corruptos neutralizados'},xp:3800,gold:340,item:{slot:'weapon',rar:2,lvl:16}},
+  q33:{title:'Venenos de las Dunas',giver:'zahir',lvl:14,pre:'q9',
+    text:'Las víboras de las dunas emergen bajo la arena caliente y muerden a los camellos de las caravanas. Abate a ocho víboras.',
+    done:'El veneno ha cesado. Toma este elixir purificado del oasis.',
+    obj:{kill:['dune_viper'],n:8,label:'Víboras de las dunas abatidas'},xp:3100,gold:250,item:{slot:'amulet',rar:2,lvl:15}},
+  q34:{title:'Nómadas de la Arena',giver:'zahir',lvl:15,pre:'q33',
+    text:'Una partida de nómadas renegados pretende cortar la Ruta de Solarius. Pon fin a sus emboscadas eliminando a seis de ellos.',
+    done:'Las caravanas transitarán libres. Estas botas ligeras de seda te sentarán de maravilla.',
+    obj:{kill:['sand_nomad'],n:6,label:'Nómadas renegados abatidos'},xp:3600,gold:300,item:{slot:'boots',rar:3,lvl:16}},
+  q35:{title:'Fieras de la Jungla de Zul',giver:'teo',lvl:22,pre:null,
+    text:'En el suroeste, la Jungla Prohibida de Zul alberga rapaces salvajes de velocidad asombrosa. Caza a seis raptores de la jungla.',
+    done:'Pocos regresan de Zul con vida. Tu destreza es admirable.',
+    obj:{kill:['jungle_raptor'],n:6,label:'Raptores de la jungla abatidos'},xp:5800,gold:520,item:{slot:'head',rar:3,lvl:23}},
+  q36:{title:'El Señor de las Criptas',giver:'elara',lvl:30,pre:'q20',
+    text:'En la Cripta Profanada de Astra, el gran señor Anub’Rek ha despertado tejiendo muerte. Reúne aliados y destrúyelo.',
+    done:'¡La cripta ha sido purificada! Viste este manto tejido con magia rúnica antigua.',
+    obj:{kill:['crypt_lord_boss'],n:1,label:'Anub’Rek, Señor de las Criptas destruido'},xp:22000,gold:1800,item:{slot:'cape',rar:3,lvl:31}},
+  q37:{title:'El Trono de la Escarcha',giver:'vane',lvl:50,pre:'q23',
+    text:'En el Palacio Glacial Instanciado mora el Emperador Arcturus, cuyo frío amenaza con congelar el continente entero. Pon fin a su imperio.',
+    done:'¡El trono glacial ha caído! Acepta este báculo de escarcha eterna.',
+    obj:{kill:['frost_emperor_boss'],n:1,label:'Emperador Glacial Arcturus abatido'},xp:75000,gold:4500,item:{slot:'weapon',rar:4,lvl:51}},
+  q38:{title:'Más Allá de las Fronteras',giver:'vane',lvl:60,pre:'q26',
+    text:'Más allá de las tierras cartografiadas del continente se extiende la Frontera Salvaje, un mundo infinito habitado por aberraciones primigenias. Aventúrate y abate a diez aberraciones.',
+    done:'¡ERES EL CONQUISTADOR DEL INFINITO! No hay frontera que detenga tu leyenda.',
+    obj:{kill:['primal_aberration'],n:10,label:'Aberraciones primigenias abatidas'},xp:200000,gold:10000,item:{slot:'trinket1',rar:4,lvl:60}}
 };
+
+const BOUNTIES=[
+  {id:'b_alpha',name:'Caza: Colmillo Alfa',zone:'meadow',lvl:4,boss:'alpha',gold:120,xp:800,desc:'Abate a Colmillo el Alfa en los Prados de Alba.'},
+  {id:'b_grukk',name:'Caza: Grukk el Triturador',zone:'hills',lvl:9,boss:'grukk',gold:350,xp:2400,desc:'Derrota al ogro Grukk en las Colinas Rotas.'},
+  {id:'b_bogking',name:'Caza: Rey Cieno',zone:'swamp',lvl:13,boss:'bogking',gold:600,xp:4500,desc:'Acaba con el Rey Cieno en las aguas del Pantano.'},
+  {id:'b_scorpk',name:'Caza: Reina Aguijón',zone:'desert',lvl:16,boss:'scorpk',gold:900,xp:6800,desc:'Destruye a la Reina Aguijón en las Dunas Ardientes.'},
+  {id:'b_bandit_wl',name:'Caza: Caudillo Bandido',zone:'forest',lvl:18,boss:'bandit_warlord',gold:1400,xp:11000,desc:'Elimina al líder de los forajidos en el Bosque.'},
+  {id:'b_yetik',name:'Caza: Señor de las Cumbres',zone:'snow',lvl:22,boss:'yetik',gold:2000,xp:16000,desc:'Caza al Yeti Gigante en las Cumbres Heladas.'}
+];
 
 /* ---------- Mundo ---------- */
 const T={GRASS:0,FOREST:1,PATH:2,COBBLE:3,WATER:4,SAND:5,CAVE:6,HILL:7,WALL:8,SWAMP:9,DUNE:10,SNOW:11,ICE:12,BRIDGE:13,BOG:14,CORRUPT:15,LAVA:16,ASTRAL:17,RUINS:18};
@@ -537,12 +603,14 @@ const Z=[
   {id:'snow',name:'Cumbres Heladas',lv:'Niveles 16 – 20',tile:T.SNOW},
   {id:'town',name:'Villa Alba',lv:'Zona segura',safe:true},
   {id:'capital',name:'Gran Ciudad de Astra',lv:'Capital Imperial · Zona segura',safe:true},
+  {id:'puerto',name:'Puerto Astral',lv:'Ciudad Portuaria · Zona segura',safe:true,tile:T.COBBLE},
+  {id:'forja',name:'Ciudadela Forjaférrea',lv:'Baluarte de Montaña · Zona segura',safe:true,tile:T.COBBLE},
   {id:'peaks',name:'Cordillera de los Titanes',lv:'Niveles 15 – 22',tile:T.HILL},
   {id:'deepcave',name:'Gruta de Cristal Profundo',lv:'Niveles 12 – 16'},
   {id:'volcano',name:'Caldera de Ignis',lv:'Niveles 25 – 35',tile:T.DUNE},
   {id:'bastion',name:'Bastión de Piedra',lv:'Zona segura',safe:true},
   {id:'cieno',name:'Aldea Cieno',lv:'Zona segura',safe:true},
-  {id:'oasis',name:'Oasis Sol',lv:'Zona segura',safe:true},
+  {id:'oasis',name:'Ciudad Oasis de Solarius',lv:'Zona segura',safe:true},
   {id:'cumbre',name:'Campamento Cumbre',lv:'Zona segura',safe:true},
   {id:'abyss',name:'Cavernas del Abismo',lv:'Niveles 12 – 15'},
   {id:'palace',name:'Palacio de Escarcha',lv:'Niveles 22 – 30'},
@@ -555,55 +623,60 @@ const Z=[
   {id:'crystal_woods',name:'Bosque de Cristal',lv:'Niveles 40 – 50',tile:T.FOREST},
   {id:'vortex',name:'Vórtice Astral del Caos',lv:'Niveles 50 – 60',tile:T.ASTRAL},
   {id:'dungeon_crypt',name:'Cripta Profanada de Astra',lv:'Mazmorra Grupal · Nivel 30'},
-  {id:'dungeon_frost',name:'Palacio de Escarcha Instanciado',lv:'Mazmorra Grupal · Nivel 50'}
+  {id:'dungeon_frost',name:'Palacio de Escarcha Instanciado',lv:'Mazmorra Grupal · Nivel 50'},
+  {id:'frontier',name:'Frontera Salvaje',lv:'Tierras Infinitas · Niveles 60+',tile:T.RUINS}
 ];
 const ZI={};Z.forEach((z,i)=>{ZI[z.id]=i});
 const AREAS={
-  town:{x:28,y:62,w:30,h:26},
-  capital:{x:86,y:50,w:42,h:34},
-  bastion:{x:78,y:18,w:22,h:18},
-  cieno:{x:27,y:125,w:18,h:14},
-  oasis:{x:151,y:119,w:18,h:14},
-  cumbre:{x:147,y:34,w:18,h:14},
-  cave:{x:106,y:4,w:24,h:22},
-  deepcave:{x:18,y:8,w:24,h:22},
-  abyss:{x:54,y:8,w:22,h:20},
-  palace:{x:172,y:4,w:24,h:22},
-  volcano:{x:166,y:82,w:26,h:24},
-  necropolis:{x:60,y:2,w:26,h:20},
-  shadowlands:{x:120,y:122,w:28,h:22},
-  titanpeaks:{x:168,y:30,w:26,h:20},
-  astralvoid:{x:14,y:26,w:24,h:20},
-  jungle:{x:2,y:96,w:26,h:22},
-  desert_ruins:{x:120,y:94,w:26,h:24},
-  crystal_woods:{x:6,y:52,w:24,h:20},
-  vortex:{x:2,y:2,w:26,h:24},
-  dungeon_crypt:{x:52,y:2,w:26,h:22},
-  dungeon_frost:{x:170,y:2,w:26,h:22}
+  town:{x:60,y:160,w:46,h:36},
+  capital:{x:220,y:150,w:72,h:60},
+  puerto:{x:390,y:220,w:56,h:48},
+  forja:{x:330,y:50,w:54,h:44},
+  oasis:{x:130,y:290,w:52,h:42},
+  bastion:{x:190,y:60,w:30,h:24},
+  cieno:{x:230,y:290,w:26,h:20},
+  cumbre:{x:420,y:100,w:26,h:20},
+  cave:{x:160,y:30,w:28,h:22},
+  deepcave:{x:100,y:30,w:28,h:22},
+  abyss:{x:50,y:60,w:28,h:22},
+  palace:{x:460,y:110,w:32,h:26},
+  volcano:{x:430,y:310,w:36,h:30},
+  necropolis:{x:260,y:70,w:34,h:26},
+  shadowlands:{x:320,y:140,w:34,h:28},
+  titanpeaks:{x:450,y:40,w:34,h:26},
+  astralvoid:{x:40,y:90,w:32,h:26},
+  jungle:{x:40,y:240,w:38,h:32},
+  desert_ruins:{x:320,y:300,w:34,h:28},
+  crystal_woods:{x:30,y:130,w:32,h:26},
+  vortex:{x:30,y:20,w:34,h:28},
+  dungeon_crypt:{x:210,y:100,w:32,h:26},
+  dungeon_frost:{x:460,y:30,w:32,h:26}
 };
 const WAYPOINTS=[
-  {id:'town',name:'Villa Alba',tx:40,ty:76,gx:40,gy:78},
-  {id:'capital',name:'Gran Ciudad de Astra',tx:107,ty:67,gx:107,gy:69},
-  {id:'bastion',name:'Bastión de Piedra',tx:88,ty:26,gx:88,gy:28},
-  {id:'cieno',name:'Aldea Cieno',tx:36,ty:131,gx:36,gy:133},
-  {id:'oasis',name:'Oasis Sol',tx:160,ty:123,gx:160,gy:125},
-  {id:'cumbre',name:'Campamento Cumbre',tx:156,ty:40,gx:156,gy:42},
-  {id:'volcano',name:'Caldera de Ignis',tx:179,ty:94,gx:179,gy:96},
-  {id:'necropolis',name:'Necrópolis Maldita',tx:72,ty:12,gx:72,gy:14},
-  {id:'palace',name:'Palacio de Escarcha',tx:184,ty:14,gx:184,gy:16},
-  {id:'titanpeaks',name:'Picos de los Titanes',tx:180,ty:40,gx:180,gy:42},
-  {id:'astralvoid',name:'Falla Astral del Vacío',tx:26,ty:36,gx:26,gy:38},
-  {id:'jungle',name:'Jungla de Zul',tx:14,ty:106,gx:14,gy:108},
-  {id:'desert_ruins',name:'Ruinas de Ceniza',tx:132,ty:104,gx:132,gy:106},
-  {id:'crystal_woods',name:'Bosque de Cristal',tx:18,ty:60,gx:18,gy:62},
-  {id:'vortex',name:'Vórtice Astral',tx:14,ty:12,gx:14,gy:14},
-  {id:'dungeon_crypt',name:'Cripta de Astra (Mazmorra)',tx:65,ty:13,gx:65,gy:15},
-  {id:'dungeon_frost',name:'Palacio Escarcha (Mazmorra)',tx:183,ty:13,gx:183,gy:15}
+  {id:'town',name:'Villa Alba',tx:83,ty:178,gx:83,gy:180},
+  {id:'capital',name:'Gran Ciudad de Astra',tx:256,ty:180,gx:256,gy:182},
+  {id:'puerto',name:'Puerto Astral',tx:418,ty:244,gx:418,gy:246},
+  {id:'forja',name:'Ciudadela Forjaférrea',tx:357,ty:72,gx:357,gy:74},
+  {id:'oasis',name:'Ciudad Oasis de Solarius',tx:156,ty:311,gx:156,gy:313},
+  {id:'bastion',name:'Bastión de Piedra',tx:205,ty:72,gx:205,gy:74},
+  {id:'cieno',name:'Aldea Cieno',tx:243,ty:300,gx:243,gy:302},
+  {id:'cumbre',name:'Campamento Cumbre',tx:433,ty:110,gx:433,gy:112},
+  {id:'volcano',name:'Caldera de Ignis',tx:448,ty:325,gx:448,gy:327},
+  {id:'necropolis',name:'Necrópolis Maldita',tx:277,ty:83,gx:277,gy:85},
+  {id:'palace',name:'Palacio de Escarcha',tx:476,ty:123,gx:476,gy:125},
+  {id:'titanpeaks',name:'Picos de los Titanes',tx:467,ty:53,gx:467,gy:55},
+  {id:'astralvoid',name:'Falla Astral del Vacío',tx:56,ty:103,gx:56,gy:105},
+  {id:'jungle',name:'Jungla de Zul',tx:59,ty:256,gx:59,gy:258},
+  {id:'desert_ruins',name:'Ruinas de Ceniza',tx:337,ty:314,gx:337,gy:316},
+  {id:'crystal_woods',name:'Bosque de Cristal',tx:46,ty:143,gx:46,gy:145},
+  {id:'vortex',name:'Vórtice Astral',tx:47,ty:34,gx:47,gy:36},
+  {id:'dungeon_crypt',name:'Cripta de Astra (Mazmorra)',tx:226,ty:113,gx:226,gy:115},
+  {id:'dungeon_frost',name:'Palacio Escarcha (Mazmorra)',tx:476,ty:43,gx:476,gy:45}
 ];
-const BOSS1={x:122*TILE+16,y:15*TILE+16},BOSS2={x:190*TILE+16,y:15*TILE+16},BOSS3={x:65*TILE+16,y:18*TILE+16},BOSS_DRAGON={x:179*TILE+16,y:94*TILE+16};
-const BOSS_MALAKOR={x:73*TILE+16,y:13*TILE+16},BOSS_TITAN={x:181*TILE+16,y:41*TILE+16},BOSS_VOID={x:26*TILE+16,y:37*TILE+16};
-const BOSS_CRYPT={x:65*TILE+16,y:10*TILE+16},BOSS_FROST_EMP={x:183*TILE+16,y:10*TILE+16};
-const SPAWN_P={x:43*TILE+16,y:77*TILE+16};
+const BOSS1={x:174*TILE+16,y:41*TILE+16},BOSS2={x:476*TILE+16,y:123*TILE+16},BOSS3={x:226*TILE+16,y:113*TILE+16},BOSS_DRAGON={x:448*TILE+16,y:325*TILE+16};
+const BOSS_MALAKOR={x:277*TILE+16,y:83*TILE+16},BOSS_TITAN={x:467*TILE+16,y:53*TILE+16},BOSS_VOID={x:56*TILE+16,y:103*TILE+16};
+const BOSS_CRYPT={x:226*TILE+16,y:113*TILE+16},BOSS_FROST_EMP={x:476*TILE+16,y:43*TILE+16};
+const SPAWN_P={x:83*TILE+16,y:180*TILE+16};
 const tiles=new Uint8Array(W*H),block=new Uint8Array(W*H),deco=new Uint8Array(W*H),shade=new Uint8Array(W*H),zmap=new Uint8Array(W*H);
 const shore=new Uint8Array(W*H),wdepth=new Uint8Array(W*H),pathNear=new Uint8Array(W*H),keep=new Uint8Array(W*H);
 const BUILD=[],PROPS=[],LAMPS=[],NODES=[],ZCENTER={};
@@ -612,12 +685,12 @@ const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
 const inRect=(r,x,y)=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;
 
 function biomeBase(x,y){
-  const wx=x+(fbm(x*0.045,y*0.045)-0.5)*16,wy=y+(fbm(x*0.045+40,y*0.045+40)-0.5)*16;
-  if(wx>=138&&wy<84)return ZI.snow;
-  if(wy>=98&&wx>=92)return ZI.desert;
-  if(wy>=114&&wx<92)return ZI.swamp;
-  if(wy<46)return ZI.hills;
-  if(wx>=88)return ZI.forest;
+  const wx=x+(fbm(x*0.02,y*0.02)-0.5)*32,wy=y+(fbm(x*0.02+40,y*0.02+40)-0.5)*32;
+  if(wx>=350&&wy<160)return ZI.snow;
+  if(wy>=240&&wx>=260)return ZI.volcano||ZI.desert;
+  if(wy>=240&&wx<260)return ZI.swamp;
+  if(wy<120)return ZI.hills;
+  if(wx>=180&&wy>=120&&wy<240)return ZI.forest;
   return ZI.meadow;
 }
 function lake(cx,cy,rx,ry,inner,rim){
@@ -665,6 +738,7 @@ function carve(pts,r){
   },3);
 }
 function dungeon(r,floor,z,cy){
+  if(!r)return;
   for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){
     const e=Math.min(x-r.x,r.x+r.w-1-x,y-r.y,r.y+r.h-1-y);
     const thick=2+(hash2(x,y)>0.62?1:0);
@@ -695,6 +769,16 @@ function ellipseTiles(cx,cy,rx,ry,t){
     if(Math.pow((x-cx)/rx,2)+Math.pow((y-cy)/ry,2)<=1)tiles[idx(x,y)]=t;
   }
 }
+function addWallRect(x0,y0,x1,y1,doors){
+  for(let x=x0;x<=x1;x++){
+    if(!doors.some(d=>d[0]===x&&d[1]===y0)){const i=idx(x,y0);tiles[i]=T.WALL;block[i]=1}
+    if(!doors.some(d=>d[0]===x&&d[1]===y1)){const i=idx(x,y1);tiles[i]=T.WALL;block[i]=1}
+  }
+  for(let y=y0;y<=y1;y++){
+    if(!doors.some(d=>d[0]===x0&&d[1]===y)){const i=idx(x0,y);tiles[i]=T.WALL;block[i]=1}
+    if(!doors.some(d=>d[0]===x1&&d[1]===y)){const i=idx(x1,y);tiles[i]=T.WALL;block[i]=1}
+  }
+}
 const blocksDeco={1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1};
 function setDeco(i,c){deco[i]=c;if(blocksDeco[c])block[i]=1}
 
@@ -703,128 +787,170 @@ function genWorld(){
     const i=idx(x,y),z=biomeBase(x,y);
     zmap[i]=z;tiles[i]=Z[z].tile;shade[i]=Math.floor(hash2(x,y)*4);
   }
-  for(const id of ['town','capital','cieno','oasis','cumbre','bastion','necropolis','shadowlands','titanpeaks','astralvoid','jungle','desert_ruins','crystal_woods','vortex']){
+  for(const id of ['town','capital','puerto','forja','oasis','cieno','cumbre','bastion','necropolis','shadowlands','titanpeaks','astralvoid','jungle','desert_ruins','crystal_woods','vortex']){
     const r=AREAS[id];
     if(!r)continue;
     for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){
       const i=idx(x,y);zmap[i]=ZI[id];
-      tiles[i]=(id==='town'||id==='capital'||id==='bastion')?T.GRASS:id==='cieno'?T.SWAMP:id==='oasis'||id==='desert_ruins'?T.DUNE:id==='cumbre'?T.SNOW:id==='necropolis'||id==='shadowlands'?T.CORRUPT:id==='astralvoid'||id==='vortex'?T.ASTRAL:id==='jungle'||id==='crystal_woods'?T.FOREST:T.HILL;
+      tiles[i]=(id==='town'||id==='capital'||id==='puerto'||id==='forja'||id==='bastion')?T.GRASS:id==='cieno'?T.SWAMP:id==='oasis'||id==='desert_ruins'?T.DUNE:id==='cumbre'?T.SNOW:id==='necropolis'||id==='shadowlands'?T.CORRUPT:id==='astralvoid'||id==='vortex'?T.ASTRAL:id==='jungle'||id==='crystal_woods'?T.FOREST:T.HILL;
     }
   }
-  lake(62,104,12,6.5,T.WATER,T.SAND);lake(116,78,6,4.5,T.WATER,T.SAND);lake(20,24,5,3.5,T.WATER,T.SAND);
-  lake(160,130,3.5,2.4,T.WATER,T.SAND);lake(170,54,10,6,T.ICE,null);
-  river([[76,38],[82,50],[76,62],[80,76],[72,90],[64,100]],1.5);
-  const cieno=AREAS.cieno;
-  for(let y=114;y<H-2;y++)for(let x=2;x<92;x++){
-    if(inRect({x:cieno.x-4,y:cieno.y-4,w:cieno.w+8,h:cieno.h+8},x,y))continue;
-    if(tiles[idx(x,y)]!==T.SWAMP)continue;
-    if(fbm(x*0.11+7,y*0.11+3)>0.655)tiles[idx(x,y)]=T.BOG;
-  }
-  dungeon(AREAS.cave,T.CAVE,ZI.cave,15);
-  dungeon(AREAS.palace,T.ICE,ZI.palace,15);
-  dungeon(AREAS.abyss,T.CAVE,ZI.abyss,18);
-  dungeon(AREAS.deepcave,T.CAVE,ZI.deepcave,18);
-  dungeon(AREAS.volcano,T.DUNE,ZI.volcano,94);
-  dungeon(AREAS.necropolis,T.CORRUPT,ZI.necropolis,12);
-  dungeon(AREAS.shadowlands,T.CORRUPT,ZI.shadowlands,132);
-  dungeon(AREAS.titanpeaks,T.HILL,ZI.titanpeaks,40);
-  dungeon(AREAS.astralvoid,T.ASTRAL,ZI.astralvoid,36);
-  if(AREAS.dungeon_crypt)dungeon(AREAS.dungeon_crypt,T.CORRUPT,ZI.dungeon_crypt,13);
-  if(AREAS.dungeon_frost)dungeon(AREAS.dungeon_frost,T.ICE,ZI.dungeon_frost,13);
-  addProp('obelisk',72,12,true,{wp:'necropolis'});
-  addProp('obelisk',184,14,true,{wp:'palace'});
-  addProp('obelisk',180,40,true,{wp:'titanpeaks'});
-  addProp('obelisk',26,36,true,{wp:'astralvoid'});
-  addProp('obelisk',179,94,true,{wp:'volcano'});
-  addProp('obelisk',14,106,true,{wp:'jungle'});
-  addProp('obelisk',132,104,true,{wp:'desert_ruins'});
-  addProp('obelisk',18,60,true,{wp:'crystal_woods'});
-  addProp('obelisk',14,12,true,{wp:'vortex'});
-  addProp('obelisk',65,13,true,{wp:'dungeon_crypt'});
-  addProp('obelisk',183,13,true,{wp:'dungeon_frost'});
-  carve([[43,74],[60,74],[76,73],[90,71],[100,70],[112,70],[126,67],[138,62]],1.7);
-  carve([[100,70],[102,86],[112,98],[128,106],[144,116],[152,124],[160,126]],1.4);
-  carve([[112,70],[112,52],[110,36],[106,24],[103,15],[107,15]],1.4);
-  carve([[43,62],[44,50],[56,40],[72,34],[90,26],[103,15]],1.4);
-  carve([[56,40],[70,30],[80,26],[88,26]],1.5);
-  carve([[80,26],[68,20],[58,18],[54,18]],1.5);
-  carve([[43,88],[44,100],[40,112],[38,122],[36,126]],1.4);
-  carve([[28,74],[14,74],[6,70]],1.4);
-  carve([[138,62],[146,54],[152,46],[156,41]],1.4);
-  carve([[156,41],[160,30],[166,20],[170,15],[173,15]],1.4);
-  carve([[44,50],[32,36],[22,24],[18,18]],1.5);
-  carve([[128,106],[148,96],[166,94]],1.5);
-  fillTiles(37,68,49,80,T.COBBLE);fillTiles(42,62,44,87,T.COBBLE);fillTiles(28,73,57,75,T.COBBLE);
-  const hs=[
-    {x:30,y:63,w:6,h:4,roof:'#8a3a30',wall:'#b7a98c',name:'Cuartel'},
-    {x:50,y:63,w:7,h:4,roof:'#3f5068',wall:'#a79d88',name:'Herrería'},
-    {x:30,y:82,w:6,h:4,roof:'#3f6e4c',wall:'#b0a78e',name:'Alquimia'},
-    {x:50,y:82,w:7,h:4,roof:'#7a5430',wall:'#b9a88a',name:'Posada'},
-    {x:38,y:63,w:4,h:3,roof:'#6b3a5a',wall:'#c1b496'},{x:45,y:63,w:4,h:3,roof:'#8a5a2a',wall:'#b3a687'},
-    {x:38,y:83,w:4,h:3,roof:'#4a6a8a',wall:'#c4b799'},{x:45,y:83,w:4,h:3,roof:'#7a3a30',wall:'#b7a98c'},
-    {x:29,y:68,w:4,h:3,roof:'#5a7a3a',wall:'#bcae90'},{x:29,y:77,w:4,h:3,roof:'#8a4a3a',wall:'#b0a38a'},
-    {x:53,y:68,w:4,h:3,roof:'#3f5a7a',wall:'#c1b496'},{x:53,y:77,w:4,h:3,roof:'#6a4a2a',wall:'#b7a98c'}
+  // Lagos y Ríos
+  lake(320,180,24,14,T.WATER,T.SAND);
+  lake(430,245,18,12,T.WATER,T.SAND);
+  lake(90,210,12,7,T.WATER,T.SAND);
+  lake(156,314,9,5.5,T.WATER,T.SAND);
+  lake(440,130,18,9,T.ICE,null);
+  river([[170,70],[210,110],[240,140],[290,170],[320,180],[360,210],[390,230],[420,245]],2.0);
+
+  // Mazmorras y Cuevas
+  dungeon(AREAS.cave,T.CAVE,ZI.cave,41);
+  dungeon(AREAS.palace,T.ICE,ZI.palace,123);
+  dungeon(AREAS.abyss,T.CAVE,ZI.abyss,71);
+  dungeon(AREAS.deepcave,T.CAVE,ZI.deepcave,41);
+  dungeon(AREAS.volcano,T.DUNE,ZI.volcano,325);
+  dungeon(AREAS.necropolis,T.CORRUPT,ZI.necropolis,83);
+  dungeon(AREAS.shadowlands,T.CORRUPT,ZI.shadowlands,154);
+  dungeon(AREAS.titanpeaks,T.HILL,ZI.titanpeaks,53);
+  dungeon(AREAS.astralvoid,T.ASTRAL,ZI.astralvoid,103);
+  dungeon(AREAS.dungeon_crypt,T.CORRUPT,ZI.dungeon_crypt,113);
+  dungeon(AREAS.dungeon_frost,T.ICE,ZI.dungeon_frost,43);
+
+  // Obeliscos
+  addProp('obelisk',277,83,true,{wp:'necropolis'});
+  addProp('obelisk',476,123,true,{wp:'palace'});
+  addProp('obelisk',467,53,true,{wp:'titanpeaks'});
+  addProp('obelisk',56,103,true,{wp:'astralvoid'});
+  addProp('obelisk',448,325,true,{wp:'volcano'});
+  addProp('obelisk',59,256,true,{wp:'jungle'});
+  addProp('obelisk',337,314,true,{wp:'desert_ruins'});
+  addProp('obelisk',46,143,true,{wp:'crystal_woods'});
+  addProp('obelisk',47,34,true,{wp:'vortex'});
+  addProp('obelisk',226,113,true,{wp:'dungeon_crypt'});
+  addProp('obelisk',476,43,true,{wp:'dungeon_frost'});
+
+  // Gran Red de Caminos Reales
+  carve([[83,178],[120,178],[160,180],[200,180],[256,180]],2.2);
+  carve([[256,180],[300,195],[350,215],[390,235],[418,244]],2.0);
+  carve([[256,180],[280,140],[310,105],[340,80],[357,72]],2.0);
+  carve([[256,180],[230,220],[195,260],[170,290],[156,311]],2.0);
+  carve([[83,178],[85,130],[110,90],[150,70],[190,65],[205,72]],1.8);
+  carve([[205,72],[220,70],[240,75],[260,75],[277,83]],1.8);
+  carve([[357,72],[390,85],[420,100],[433,110]],1.8);
+  carve([[433,110],[450,118],[476,123]],1.8);
+  carve([[156,311],[190,305],[220,302],[243,300]],1.8);
+  carve([[243,300],[280,305],[320,310],[337,314],[390,320],[448,325]],1.8);
+  carve([[83,178],[70,200],[55,225],[59,256]],1.8);
+
+  /* --- CIUDAD 1: VILLA ALBA --- */
+  fillTiles(62,162,104,194,T.COBBLE);
+  addWallRect(60,160,106,196,[[83,160],[84,160],[106,178],[106,179]]);
+  const hsAlba=[
+    {x:66,y:165,w:7,h:5,roof:'#8a3a30',wall:'#b7a98c',name:'Cuartel de Alba'},
+    {x:88,y:165,w:8,h:5,roof:'#3f5068',wall:'#a79d88',name:'Herrería de Doran'},
+    {x:66,y:184,w:7,h:5,roof:'#3f6e4c',wall:'#b0a78e',name:'Alquimia de Mira'},
+    {x:88,y:184,w:9,h:5,roof:'#7a5430',wall:'#b9a88a',name:'Posada El Descanso'},
+    {x:75,y:165,w:5,h:4,roof:'#6b3a5a',wall:'#c1b496'},{x:75,y:185,w:5,h:4,roof:'#4a6a8a',wall:'#c4b799'},
+    {x:99,y:170,w:5,h:4,roof:'#5a7a3a',wall:'#bcae90'},{x:99,y:182,w:5,h:4,roof:'#8a4a3a',wall:'#b0a38a'}
   ];
-  for(const h of hs){h.type='house';addBuilding(h)}
-  addProp('fountain',43,74,true);
-  addProp('obelisk',40,76,true,{wp:'town'});
-  addProp('noticeboard',45,76,true);
-  addProp('anvil',49,70,true);addProp('stall',37,78,true,{col:'#3f8a5c'});
-  addProp('stall',39,72,true,{col:'#a0452a'});addProp('stall',47,72,true,{col:'#2a5fa0'});
-  for(const l of [[37,69],[49,69],[37,79],[49,79],[43,66],[43,83]])LAMPS.push({x:l[0],y:l[1]});
-  for(const l of LAMPS)addProp('lamp',l.x,l.y,true);
-  for(const t of [[28,70],[28,79],[57,70],[57,79],[35,87],[51,87]]){const i=idx(t[0],t[1]);if(!block[i]){deco[i]=D.OAK;block[i]=1}}
-  /* Gran Capital de Astra */
-  fillTiles(88,52,126,82,T.GRASS);
-  fillTiles(96,58,118,76,T.COBBLE);
-  fillTiles(105,50,109,84,T.COBBLE);
-  fillTiles(86,65,128,69,T.COBBLE);
+  for(const h of hsAlba){h.type='house';addBuilding(h)}
+  addProp('fountain',83,175,true);
+  addProp('obelisk',83,178,true,{wp:'town'});
+  addProp('noticeboard',85,178,true);
+  addProp('anvil',87,171,true);
+  addProp('stall',77,175,true,{col:'#3f8a5c'});
+  addProp('stall',89,175,true,{col:'#a0452a'});
+  for(const l of [[76,170],[90,170],[76,180],[90,180],[83,168],[83,186]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
+
+  /* --- CIUDAD 2: GRAN CIUDAD DE ASTRA --- */
+  fillTiles(222,152,290,208,T.COBBLE);
+  addWallRect(220,150,292,210,[[256,150],[257,150],[256,210],[257,210],[220,180],[220,181],[292,180],[292,181]]);
   const capBuildings = [
-    {x:100,y:51,w:14,h:7,roof:'#1c3460',wall:'#ded6c4',name:'Palacio Imperial'},
-    {x:88,y:52,w:9,h:6,roof:'#644e82',wall:'#e0d8cb',name:'Catedral Celestial'},
-    {x:117,y:52,w:9,h:6,roof:'#482e22',wall:'#8a8076',name:'Gran Forja'},
-    {x:88,y:72,w:10,h:6,roof:'#1e4a30',wall:'#c8beaa',name:'Sede de Hermandades'},
-    {x:116,y:72,w:10,h:6,roof:'#5c2850',wall:'#c2b6a0',name:'Academia Arcana'},
-    {x:96,y:77,w:8,h:5,roof:'#6b4c1e',wall:'#cbbfae',name:'Cámara Comercial'},
-    {x:110,y:77,w:8,h:5,roof:'#2e3846',wall:'#9c948c',name:'Guardia Real'},
-    {x:88,y:60,w:5,h:4,roof:'#7a3028',wall:'#b7a98c'},{x:94,y:60,w:5,h:4,roof:'#4a6a30',wall:'#bcae90'},
-    {x:115,y:60,w:5,h:4,roof:'#2f4a6a',wall:'#c1b496'},{x:121,y:60,w:5,h:4,roof:'#6a4820',wall:'#b9a88a'}
+    {x:248,y:152,w:16,h:8,roof:'#1c3460',wall:'#ded6c4',name:'Palacio Imperial'},
+    {x:226,y:153,w:11,h:7,roof:'#644e82',wall:'#e0d8cb',name:'Catedral Celestial'},
+    {x:274,y:153,w:11,h:7,roof:'#482e22',wall:'#8a8076',name:'Gran Forja Imperial'},
+    {x:226,y:193,w:12,h:7,roof:'#1e4a30',wall:'#c8beaa',name:'Sede de Hermandades'},
+    {x:273,y:193,w:12,h:7,roof:'#5c2850',wall:'#c2b6a0',name:'Academia Arcana'},
+    {x:242,y:195,w:10,h:6,roof:'#6b4c1e',wall:'#cbbfae',name:'Cámara Comercial'},
+    {x:260,y:195,w:10,h:6,roof:'#2e3846',wall:'#9c948c',name:'Guardia Real'}
   ];
   for(const h of capBuildings){h.type='house';addBuilding(h)}
-  addProp('fountain',107,67,true);
-  addProp('obelisk',104,67,true,{wp:'capital'});
-  addProp('noticeboard',110,67,true);
-  addProp('anvil',119,59,true);
-  addProp('stall',101,65,true,{col:'#a02a2a'});
-  addProp('stall',101,69,true,{col:'#2a60a0'});
-  addProp('stall',113,65,true,{col:'#2ea050'});
-  addProp('stall',113,69,true,{col:'#d4af37'});
-  for(const l of [[105,54],[109,54],[105,62],[109,62],[105,72],[109,72],[105,80],[109,80],[92,65],[92,69],[122,65],[122,69]]){
-    LAMPS.push({x:l[0],y:l[1]});
-    addProp('lamp',l[0],l[1],true);
-  }
+  addProp('fountain',256,176,true);
+  addProp('obelisk',256,180,true,{wp:'capital'});
+  addProp('noticeboard',259,180,true);
+  addProp('anvil',272,162,true);
+  addProp('stall',246,174,true,{col:'#a02a2a'});addProp('stall',246,182,true,{col:'#2a60a0'});
+  addProp('stall',266,174,true,{col:'#2ea050'});addProp('stall',266,182,true,{col:'#d4af37'});
+  for(const l of [[246,166],[266,166],[246,188],[266,188],[236,180],[276,180]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
+
+  /* --- CIUDAD 3: PUERTO ASTRAL --- */
+  fillTiles(392,222,444,266,T.COBBLE);
+  addWallRect(390,220,446,268,[[418,220],[419,220],[390,244],[390,245]]);
+  const hsPuerto=[
+    {x:396,y:224,w:10,h:6,roof:'#1b4a70',wall:'#ded6c4',name:'Capitanía de Puerto'},
+    {x:424,y:224,w:11,h:6,roof:'#2a6fa0',wall:'#c8beaa',name:'Gran Lonja Mercante'},
+    {x:396,y:254,w:10,h:6,roof:'#4a3020',wall:'#9c8a78',name:'Almacenes de Ultramar'},
+    {x:424,y:254,w:11,h:6,roof:'#7a2a1a',wall:'#bfa890',name:'Taberna La Marea'},
+    {x:411,y:256,w:8,h:5,roof:'#1c2838',wall:'#8a7860',name:'Astillero Imperial'}
+  ];
+  for(const h of hsPuerto){h.type='house';addBuilding(h)}
+  addProp('obelisk',418,244,true,{wp:'puerto'});
+  addProp('noticeboard',421,244,true);
+  addProp('stall',408,242,true,{col:'#2e6fa0'});addProp('stall',428,242,true,{col:'#d4af37'});
+  for(const l of [[408,235],[428,235],[408,250],[428,250]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
+
+  /* --- CIUDAD 4: CIUDADELA FORJAFÉRREA --- */
+  fillTiles(332,52,382,92,T.COBBLE);
+  addWallRect(330,50,384,94,[[357,94],[358,94],[330,72],[330,73]]);
+  const hsForja=[
+    {x:336,y:54,w:12,h:7,roof:'#3d281e',wall:'#6a5e54',name:'Bastión de los Clanes'},
+    {x:364,y:54,w:12,h:7,roof:'#8a3a20',wall:'#5a4e44',name:'Alto Horno Central'},
+    {x:336,y:78,w:11,h:6,roof:'#482e22',wall:'#7a6e64',name:'Fundición de Mithril'},
+    {x:364,y:78,w:11,h:6,roof:'#2e3846',wall:'#8a8076',name:'Gran Armería Imperial'}
+  ];
+  for(const h of hsForja){h.type='house';addBuilding(h)}
+  addProp('anvil',354,68,true);
+  addProp('anvil',360,68,true);
+  addProp('obelisk',357,72,true,{wp:'forja'});
+  addProp('noticeboard',360,72,true);
+  addProp('campfire',357,65,true);
+  for(const l of [[346,65],[368,65],[346,78],[368,78]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
+
+  /* --- CIUDAD 5: CIUDAD OASIS DE SOLARIUS --- */
+  fillTiles(132,292,180,330,T.DUNE);
+  ellipseTiles(156,311,18,12,T.PATH);
+  addWallRect(130,290,182,332,[[156,290],[157,290],[182,311],[182,312]]);
+  const hsSolarius=[
+    {x:134,y:294,w:10,h:6,roof:'#a86520',wall:'#dfcbb0',name:'Palacio del Emir'},
+    {x:166,y:294,w:11,h:6,roof:'#2e6fa0',wall:'#dfcbb0',name:'Bazar de Especias'},
+    {x:134,y:320,w:9,h:5,roof:'#7a3a8a',wall:'#dfcbb0',name:'Casa de Caravanas'},
+    {x:167,y:320,w:10,h:5,roof:'#c0502e',wall:'#dfcbb0',name:'Baños del Oasis'}
+  ];
+  for(const h of hsSolarius){h.type='tent';addBuilding(h)}
+  addProp('obelisk',156,311,true,{wp:'oasis'});
+  addProp('noticeboard',159,311,true);
+  addProp('campfire',156,316,true);
+  for(const p of [[150,306],[162,306],[150,318],[162,318],[146,312],[166,312]]){const i=idx(p[0],p[1]);if(tiles[i]!==T.WATER){deco[i]=D.PALM;block[i]=1}}
+
   /* Bastión de Piedra */
-  fillTiles(82,20,95,31,T.COBBLE);
-  addBuilding({x:84,y:21,w:8,h:5,roof:'#444e5a',wall:'#7a746e',type:'house',name:'Fortaleza'});
-  addBuilding({x:93,y:22,w:5,h:4,roof:'#8a3a30',wall:'#8a847e',type:'house',name:'Herrería'});
-  addProp('obelisk',88,26,true,{wp:'bastion'});
-  addProp('noticeboard',90,26,true);
-  addProp('anvil',94,27,true);
-  addProp('campfire',86,28,true);
-  addProp('lamp',84,27,true);LAMPS.push({x:84,y:27});
-  ellipseTiles(36,132,7.5,5.5,T.PATH);
-  for(const h of [{x:29,y:127,w:4,h:3},{x:39,y:127,w:4,h:3},{x:29,y:134,w:4,h:3},{x:40,y:134,w:4,h:3}])addBuilding(Object.assign(h,{type:'hut',roof:'#a8873a',wall:'#6a4a2a'}));
-  addProp('obelisk',36,131,true,{wp:'cieno'});addProp('noticeboard',38,131,true);addProp('campfire',36,134,true);
-  addProp('lamp',33,129,true);LAMPS.push({x:33,y:129});addProp('lamp',40,129,true);LAMPS.push({x:40,y:129});
-  ellipseTiles(160,123,7.5,4.2,T.PATH);
-  for(const h of [{x:153,y:120,w:4,h:3,roof:'#c0502e'},{x:164,y:120,w:4,h:3,roof:'#2e6fa0'},{x:152,y:125,w:3,h:3,roof:'#d8a82a'},{x:166,y:125,w:3,h:3,roof:'#7a3a8a'}])addBuilding(Object.assign(h,{type:'tent',wall:'#e8dcc0'}));
-  addProp('obelisk',160,123,true,{wp:'oasis'});addProp('campfire',160,126,true);
-  for(const p of [[156,128],[164,128],[157,133],[163,133],[154,122],[166,122]]){const i=idx(p[0],p[1]);if(tiles[i]!==T.WATER){deco[i]=D.PALM;block[i]=1}}
-  ellipseTiles(156,41,7.5,5.2,T.PATH);
-  for(const h of [{x:149,y:36,w:5,h:3},{x:159,y:36,w:5,h:3}])addBuilding(Object.assign(h,{type:'cabin',roof:'#6a4a3a',wall:'#8a6a4a'}));
-  for(const h of [{x:150,y:43,w:4,h:3,roof:'#3a6a9a'},{x:160,y:43,w:4,h:3,roof:'#9a3a3a'}])addBuilding(Object.assign(h,{type:'tent',wall:'#d8e4ee'}));
-  addProp('obelisk',156,40,true,{wp:'cumbre'});addProp('campfire',156,43,true);
-  addProp('lamp',152,39,true);LAMPS.push({x:152,y:39});addProp('lamp',160,39,true);LAMPS.push({x:160,y:39});
+  fillTiles(194,62,216,82,T.COBBLE);
+  addBuilding({x:196,y:64,w:9,h:6,roof:'#444e5a',wall:'#7a746e',type:'house',name:'Fortaleza del Bastión'});
+  addBuilding({x:207,y:65,w:7,h:5,roof:'#8a3a30',wall:'#8a847e',type:'house',name:'Herrería'});
+  addProp('obelisk',205,72,true,{wp:'bastion'});
+  addProp('noticeboard',207,72,true);
+  addProp('campfire',205,76,true);
+
+  /* Aldea Cieno */
+  ellipseTiles(243,300,10,7,T.PATH);
+  for(const h of [{x:234,y:293,w:5,h:4},{x:248,y:293,w:5,h:4},{x:234,y:303,w:5,h:4},{x:248,y:303,w:5,h:4}])addBuilding(Object.assign(h,{type:'hut',roof:'#a8873a',wall:'#6a4a2a'}));
+  addProp('obelisk',243,300,true,{wp:'cieno'});addProp('noticeboard',246,300,true);addProp('campfire',243,304,true);
+
+  /* Campamento Cumbre */
+  ellipseTiles(433,110,10,7,T.PATH);
+  for(const h of [{x:424,y:103,w:6,h:4},{x:436,y:103,w:6,h:4}])addBuilding(Object.assign(h,{type:'cabin',roof:'#6a4a3a',wall:'#8a6a4a'}));
+  for(const h of [{x:425,y:113,w:5,h:4,roof:'#3a6a9a'},{x:437,y:113,w:5,h:4,roof:'#9a3a3a'}])addBuilding(Object.assign(h,{type:'tent',wall:'#d8e4ee'}));
+  addProp('obelisk',433,110,true,{wp:'cumbre'});addProp('campfire',433,114,true);
+
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const i=idx(x,y),t=tiles[i];
     if(t===T.WATER||t===T.BOG||t===T.WALL)block[i]=1;
@@ -848,14 +974,14 @@ function genWorld(){
     if(land(x,y-1))m|=1;if(land(x+1,y))m|=2;if(land(x,y+1))m|=4;if(land(x-1,y))m|=8;
     shore[i]=m;
   }
-  const lair1={x:122,y:15},lair2={x:190,y:15};
+  const lair1={x:174,y:41},lair2={x:476,y:123};
   for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
     const i=idx(x,y),t=tiles[i],z=zmap[i],zid=Z[z].id;
     if(block[i]||keep[i])continue;
     const r=hash2(x+500,y+900),r2=hash2(x+77,y+11),c=fbm(x*0.07+11,y*0.07+5),np=pathNear[i];
     const nearWater=()=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const q=tiles[idx(x+dx,y+dy)];if(q===T.WATER||q===T.BOG)return true}return false};
     if(t===T.GRASS){
-      if(zid==='town'||zid==='capital'){if(r2<0.08)deco[i]=D.FLOWER;else if(r2<0.2)deco[i]=D.TUFT;continue}
+      if(zid==='town'||zid==='capital'||zid==='puerto'||zid==='forja'){if(r2<0.08)deco[i]=D.FLOWER;else if(r2<0.2)deco[i]=D.TUFT;continue}
       if(!np){if(c>0.56&&r<0.09)setDeco(i,D.OAK);else if(r<0.007)setDeco(i,D.OAK);else if(r>0.993)setDeco(i,D.ROCK)}
       if(!block[i]){if(r2<0.05)deco[i]=D.FLOWER;else if(r2<0.2)deco[i]=D.TUFT;else if(r2<0.22)deco[i]=D.STONES}
     }else if(t===T.FOREST){
@@ -878,28 +1004,10 @@ function genWorld(){
       if(!block[i]){if(r2<0.06)deco[i]=D.SNOWMOUND;else if(r2<0.09)deco[i]=D.STONES}
     }else if(t===T.SAND){
       if(nearWater()&&r2<0.3)deco[i]=D.REEDS;else if(r2<0.03)deco[i]=D.STONES;
-    }else if(t===T.CAVE||zid==='deepcave'){
-      if(zid!=='cave'&&zid!=='deepcave')continue;
-      const corridor=Math.abs(y-15)<=2&&x<113,lair=Math.hypot(x-lair1.x,y-lair1.y)<6;
-      if(!corridor&&!lair){if(r<0.055)setDeco(i,D.ROCK);else if(r>0.985)deco[i]=D.BONES;else if(r>0.97)deco[i]=D.CRYSTAL}
-    }else if(t===T.ICE&&zid==='palace'){
-      const corridor=Math.abs(y-15)<=2&&x<180,lair=Math.hypot(x-lair2.x,y-lair2.y)<7;
-      if(!corridor&&!lair&&r<0.025)setDeco(i,D.CRYSTAL);
     }
   }
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=idx(x,y);if(tiles[i]===T.WATER&&wdepth[i]>=2&&hash2(x+3,y+8)<0.05&&zmap[i]!==ZI.snow)deco[i]=D.LILY}
-  // El mapa no tiene muros artificiales en el borde, permitiendo un mundo expansivo y continuo
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const e=Math.min(x,y,W-1-x,H-1-y);
-    if(e>1)continue;
-    const i=idx(x,y);
-    if(tiles[i]===T.WATER||tiles[i]===T.BOG||tiles[i]===T.BRIDGE)continue;
-    if(hash2(x+9,y+4)<0.2){
-      const zid=Z[zmap[i]].id;
-      const code=zid==='snow'?D.SNOWPINE:zid==='swamp'?D.DEAD:(zid==='desert'||zid==='hills'||zid==='volcano'||zid==='peaks')?D.ROCK:hash2(x,y)<0.6?D.PINE:D.OAK;
-      deco[i]=code;
-    }
-  }
+
   const acc={};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const z=Z[zmap[idx(x,y)]].id;
@@ -917,36 +1025,62 @@ function genWorld(){
       if(!ok)continue;
       if(zid==='cave'&&Math.hypot(x-lair1.x,y-lair1.y)<7)continue;
       if(zid==='palace'&&Math.hypot(x-lair2.x,y-lair2.y)<8)continue;
-      if(zid==='volcano'&&Math.hypot(x-179,y-94)<7)continue;
       return {x:x*TILE+16,y:y*TILE+16};
     }
     return null;
   }
   const plan=[
-    ['meadow','chest',3],['meadow','herb',6],['forest','chest',3],['forest','herb',5],['hills','chest',3],['hills','ore',6],
-    ['cave','chest',2],['cave','ore',4],['deepcave','chest',3],['deepcave','ore',6],
-    ['swamp','chest',3],['swamp','herb',5],['desert','chest',3],['desert','ore',5],['snow','chest',3],['snow','ore',5],
-    ['palace','chest',2],['capital','chest',4],['peaks','chest',3],['peaks','ore',6],['volcano','chest',3],['volcano','ore',6],
-    ['necropolis','chest',3],['necropolis','herb',5],['necropolis','ore',4],
-    ['shadowlands','chest',3],['shadowlands','herb',5],['shadowlands','ore',4],
-    ['titanpeaks','chest',3],['titanpeaks','ore',6],
-    ['astralvoid','chest',3],['astralvoid','herb',5],['astralvoid','ore',5]
+    ['meadow','chest',8],['meadow','herb',14],['forest','chest',8],['forest','herb',12],['hills','chest',8],['hills','ore',14],
+    ['cave','chest',4],['cave','ore',8],['deepcave','chest',6],['deepcave','ore',12],
+    ['swamp','chest',8],['swamp','herb',12],['desert','chest',8],['desert','ore',12],['snow','chest',8],['snow','ore',12],
+    ['palace','chest',4],['capital','chest',8],['peaks','chest',8],['peaks','ore',14],['volcano','chest',8],['volcano','ore',14],
+    ['necropolis','chest',6],['necropolis','herb',10],['necropolis','ore',8],
+    ['shadowlands','chest',6],['shadowlands','herb',10],['shadowlands','ore',8],
+    ['titanpeaks','chest',6],['titanpeaks','ore',12],
+    ['astralvoid','chest',6],['astralvoid','herb',10],['astralvoid','ore',10]
   ];
   for(const p of plan)for(let k=0;k<p[2];k++){const s=nodeSpot(p[0]);if(s)NODES.push({id:uid(),type:p[1],z:p[0],x:s.x,y:s.y})}
 }
 genWorld();
 
+function frontierTile(tx,ty){
+  const n=fbm(tx*0.035,ty*0.035);
+  const n2=hash2(tx,ty);
+  if(n>0.68)return T.WATER;
+  if(n>0.58)return T.BOG;
+  if(Math.abs(tx)>750||Math.abs(ty)>600)return n2>0.5?T.ASTRAL:T.CORRUPT;
+  if(ty>=H)return n>0.4?T.DUNE:T.SWAMP;
+  if(ty<0)return n>0.4?T.SNOW:T.HILL;
+  if(tx>=W)return n>0.45?T.SAND:T.FOREST;
+  return n>0.4?T.FOREST:T.GRASS;
+}
+
+function frontierSolid(tx,ty){
+  const t=frontierTile(tx,ty);
+  if(t===T.WATER||t===T.BOG)return true;
+  return hash2(tx*31,ty*17)<0.04;
+}
+
 function zoneAt(tx,ty){
-  const wx=((tx%W)+W)%W,wy=((ty%H)+H)%H;
-  return Z[zmap[wy*W+wx]]||Z[0];
+  if(inb(tx,ty)){
+    return Z[zmap[ty*W+tx]]||Z[0];
+  }
+  const d=Math.hypot(tx-W/2,ty-H/2);
+  const lv=Math.min(100,Math.floor(60+(d-320)/20));
+  return {id:'frontier',name:'Frontera Salvaje',lv:'Nivel '+lv+' · Tierras Infinitas',tile:frontierTile(tx,ty)};
 }
 function zoneIdAt(tx,ty){
-  const wx=((tx%W)+W)%W,wy=((ty%H)+H)%H;
-  return Z[zmap[wy*W+wx]]?Z[zmap[wy*W+wx]].id:'meadow';
+  if(inb(tx,ty)){
+    return Z[zmap[ty*W+tx]]?Z[zmap[ty*W+tx]].id:'meadow';
+  }
+  return 'frontier';
 }
 function solidAt(px,py){
-  const tx=((Math.floor(px/TILE)%W)+W)%W,ty=((Math.floor(py/TILE)%H)+H)%H;
-  return block[ty*W+tx]===1;
+  const tx=Math.floor(px/TILE),ty=Math.floor(py/TILE);
+  if(inb(tx,ty)){
+    return block[ty*W+tx]===1;
+  }
+  return frontierSolid(tx,ty);
 }
 function hitsWall(x,y,r){return solidAt(x-r,y-r*0.5)||solidAt(x+r,y-r*0.5)||solidAt(x-r,y+r*0.6)||solidAt(x+r,y+r*0.6)}
 function onRoad(px,py){

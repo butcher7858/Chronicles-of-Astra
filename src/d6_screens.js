@@ -268,13 +268,22 @@ function snapshot(){
     craftedCount:P.craftedCount||0,duelsWon:P.duelsWon||0,dungeonsCleared:P.dungeonsCleared||0,visitedZones:P.visitedZones||{},
     talents:P.talents||{},mount:P.mount||'horse',mounts:P.mounts||['horse'],guild:P.guild||null
   };
-  const st={xp:P.xp|0,gold:P.gold|0,inv:P.inv,eq:P.eq,quests:P.quests,disc:P.disc,explored:bitsPack(G.explored),world_time:Math.round(G.worldT),
+  const st={
+    xp:P.xp|0,gold:P.gold|0,inv:P.inv,eq:P.eq,quests:P.quests,disc:P.disc,explored:bitsPack(G.explored),world_time:Math.round(G.worldT),
+    bank_gold:P.bankGold||0,action_bar:P.actionBar||[],action_bar2:P.actionBar2||[],
+    stats_extra:{
+      talents:extra.talents,mount:extra.mount,mounts:extra.mounts,guild:extra.guild,
+      bags:extra.bags,bank:extra.bank,achievements:extra.achievements,titles:extra.titles,title:extra.title,
+      recipes:extra.recipes,craftedCount:extra.craftedCount,duelsWon:extra.duelsWon,
+      dungeonsCleared:extra.dungeonsCleared,visitedZones:extra.visitedZones
+    },
     talents:extra.talents,mount:extra.mount,mounts:extra.mounts,guild:extra.guild,
     bags:extra.bags,bank:extra.bank,bankGold:extra.bankGold,
     achievements:extra.achievements,titles:extra.titles,title:extra.title,
     actionBar:extra.actionBar,actionBar2:extra.actionBar2,recipes:extra.recipes,
     craftedCount:extra.craftedCount,duelsWon:extra.duelsWon,dungeonsCleared:extra.dungeonsCleared,visitedZones:extra.visitedZones,
-    options:{autoLoot:G.autoLoot,sfx:G.sfxOn,run:G.sprintToggle,shake:!G.shakeOff,_extra:extra}};
+    options:{autoLoot:G.autoLoot,sfx:G.sfxOn,run:G.sprintToggle,shake:!G.shakeOff,_extra:extra}
+  };
   return {ch:ch,st:st};
 }
 async function save(manual){
@@ -301,7 +310,7 @@ async function enterWorld(row){
   newGame(CLS[row.class]?row.class:'war',row.name,row.appearance);
   P.charId=row.id;P.level=Math.max(1,Math.min(MAXLV,row.level||1));P.kills=row.kills||0;
   if(st){
-    const ext=(st.options&&st.options._extra)||{};
+    const ext=(st.options&&st.options._extra)||(st.stats_extra)||{};
     P.xp=st.xp|0;P.gold=st.gold|0;P.inv=st.inv||[];
     P.eq=Object.assign({weapon:null,head:null,chest:null,boots:null},st.eq||{});
     P.quests=st.quests||{};P.disc=st.disc||{town:1};
@@ -310,16 +319,17 @@ async function enterWorld(row){
     P.talents=st.talents||ext.talents||{};
     P.mount=st.mount||ext.mount||'horse';
     P.mounts=st.mounts||ext.mounts||['horse'];
+    P.mountType=P.mount;
     P.guild=st.guild||ext.guild||null;
     if(P.guild&&!Array.isArray(P.guild.members))P.guild.members=[{name:P.name,cls:P.cls,lvl:P.level||1,rank:'Líder'}];
     P.bags=st.bags||ext.bags||[null,null,null,null];
     P.bank=st.bank||ext.bank||[];
-    P.bankGold=st.bankGold||st.bank_gold||ext.bankGold||0;
+    P.bankGold=st.bank_gold!==undefined?st.bank_gold:(st.bankGold!==undefined?st.bankGold:(ext.bankGold||0));
     P.achievements=st.achievements||ext.achievements||{};
     P.titles=st.titles||ext.titles||['novice'];
     P.title=st.title||ext.title||'';
-    P.actionBar=st.actionBar||st.action_bar||ext.actionBar||[0,1,2,3,4,5,6,7,8,9,10,11];
-    P.actionBar2=st.actionBar2||st.action_bar2||ext.actionBar2||[12,13,14,null,null,null,null,null,null,null,null,null];
+    P.actionBar=st.action_bar||st.actionBar||ext.actionBar||[0,1,2,3,4,5,6,7,8,9,10,11];
+    P.actionBar2=st.action_bar2||st.actionBar2||ext.actionBar2||[12,13,14,null,null,null,null,null,null,null,null,null];
     P.recipes=st.recipes||ext.recipes||{hp1:true,mp1:true};
     P.craftedCount=st.craftedCount||ext.craftedCount||0;
     P.duelsWon=st.duelsWon||ext.duelsWon||0;
@@ -327,6 +337,7 @@ async function enterWorld(row){
     P.visitedZones=st.visitedZones||ext.visitedZones||{town:1};
     const o=st.options||{};
     G.autoLoot=o.autoLoot!==false;G.sfxOn=o.sfx!==false;G.sprintToggle=!!o.run;G.shakeOff=o.shake===false;
+    if(typeof loadGuildBank==='function')loadGuildBank();
   }
   if(row.x!=null&&!hitsWall(row.x,row.y,9)){P.x=row.x;P.y=row.y}
   recalc();P.hp=P.maxhp;P.res=CLS[P.cls].res==='rage'?0:P.maxres;

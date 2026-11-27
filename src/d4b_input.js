@@ -267,18 +267,35 @@ function bindInput(){
     if(!G.started)return;e.preventDefault();
     G.zoom=clamp(G.zoom*(e.deltaY<0?1.08:0.926),0.55,1.5);ZM=G.zoom*(Math.min(vw,vh)<560?0.8:1);
   },{passive:false});
-  // joystick táctil
+  // joystick táctil ergonómico con anillo exterior de sprint
   const joy=$('joy'),knob=$('joyKnob');let jid=null;
   const jmove=e=>{
     const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2;
     let dx=(e.clientX-cx)/R,dy=(e.clientY-cy)/R;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
-    G.joy={on:l>0.18,x:dx,y:dy};knob.style.transform='translate('+dx*R*0.55+'px,'+dy*R*0.55+'px)';
+    G.sprintToggle=(l>0.72);
+    G.joy={on:l>0.15,x:dx,y:dy};knob.style.transform='translate('+dx*R*0.52+'px,'+dy*R*0.52+'px)';
   };
   joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);document.body.classList.add('touch');jmove(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
-  const jend=e=>{if(e.pointerId===jid){jid=null;G.joy=null;knob.style.transform=''}};
+  const jend=e=>{if(e.pointerId===jid){jid=null;G.joy=null;G.sprintToggle=false;knob.style.transform=''}};
   joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
-  $('tbAct').onclick=interact;$('tbDodge').onclick=dodge;$('tbRun').onclick=()=>{G.sprintToggle=!G.sprintToggle;syncToggles()};
+  
+  if($('tbAtk'))$('tbAtk').onclick=()=>{P.autoAtk=true;if(!P.target)cycleTarget()};
+  if($('tbAct'))$('tbAct').onclick=()=>{if(typeof checkNoticeBoardInteract!=='function'||!checkNoticeBoardInteract())interact()};
+  if($('tbDodge'))$('tbDodge').onclick=dodge;
+  if($('tbMountM'))$('tbMountM').onclick=toggleMount;
+  if($('tbTargetM'))$('tbTargetM').onclick=cycleTarget;
+  if($('tbQuick1'))$('tbQuick1').onclick=()=>{if(typeof useQuick==='function')useQuick(0);else usePotion('hp')};
+  if($('tbRun'))$('tbRun').onclick=()=>{G.sprintToggle=!G.sprintToggle;syncToggles()};
+
+  const mToggle=$('btnMobileMenuToggle');
+  if(mToggle){
+    mToggle.onclick=()=>{
+      const menu=$('menu');
+      if(menu)menu.hidden=!menu.hidden;
+      mToggle.style.color=(menu&&!menu.hidden)?'var(--gold)':'#aaa';
+    };
+  }
   try{if(window.matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch')}catch(e){}
   window.addEventListener('resize',resize);
   window.addEventListener('beforeunload',saveOnExit);

@@ -163,10 +163,10 @@ function updatePlayer(dt){
   const want=Math.hypot(vx,vy)>0.05;
   // aguante y velocidad
   const runKey=G.keys.Shift||G.sprintToggle;
-  let spd=150;
+  let spd=150+(P.spdBonus||0);
   P.sprinting=false;
   if(P.mounted)spd=mountSpeed();
-  else if(want&&runKey&&P.sta>0&&!P.exh&&!P.cast){spd=215;P.sprinting=true;P.sta=Math.max(0,P.sta-16*dt);P.staDelay=0.8;if(P.sta<=0)P.exh=true}
+  else if(want&&runKey&&P.sta>0&&!P.exh&&!P.cast){spd=215+(P.spdBonus||0);P.sprinting=true;P.sta=Math.max(0,P.sta-16*dt);P.staDelay=0.8;if(P.sta<=0)P.exh=true}
   P.staDelay-=dt;
   if(!P.sprinting&&P.staDelay<=0){P.sta=Math.min(100,P.sta+(want?10:22)*dt);if(P.exh&&P.sta>25)P.exh=false}
   if(P.exh&&P.sta<=0)spd*=0.9;
@@ -313,10 +313,12 @@ function update(dt){
     hintT=0.12;const it=P.dead?null:nearestInteract(),h=$('hint');
     if(h){if(it){h.textContent=(document.body.classList.contains('touch')?'':'[F] ')+it.txt;h.classList.add('on')}else h.classList.remove('on')}
   }
-  // cámara
+  // cámara fluida (adaptada a continente central y frontera infinita)
   let tx=P.x-vw/ZM/2,ty=P.y-vh/ZM/2-14;
-  const mxx=Math.max(0,W*TILE-vw/ZM),myy=Math.max(0,H*TILE-vh/ZM);
-  tx=clamp(tx,0,mxx);ty=clamp(ty,0,myy);
+  if(P.x>=0 && P.x<=W*TILE && P.y>=0 && P.y<=H*TILE){
+    const mxx=Math.max(0,W*TILE-vw/ZM),myy=Math.max(0,H*TILE-vh/ZM);
+    tx=clamp(tx,0,mxx);ty=clamp(ty,0,myy);
+  }
   if(G.snapCam){camX=tx;camY=ty;G.snapCam=false}
   else{const k=1-Math.pow(0.0008,dt);camX+=(tx-camX)*k;camY+=(ty-camY)*k}
   G.shake=Math.max(0,G.shake-dt*18);

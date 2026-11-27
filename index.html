@@ -200,14 +200,39 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hud #tracker,#hud #banner,#hud #toast,#hud #pBuffs,#hud #lootFeed,#hud #hint{pointer-events:none}
 #hud #pBuffs .buff{pointer-events:auto}
 
-/* ---------- Táctil ---------- */
-#joy{position:absolute;left:34px;bottom:60px;width:130px;height:130px;border-radius:50%;background:rgba(20,14,8,.45);border:2px solid rgba(224,169,61,.5);touch-action:none;display:none}
-#joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(224,169,61,.55);border:2px solid #e0a93d}
-#tbtns{position:absolute;right:20px;bottom:150px;display:none;flex-direction:column;gap:10px;align-items:flex-end}
-.tb{width:54px;height:54px;border-radius:50%;background:rgba(24,18,11,.8);border:2px solid var(--gold);display:grid;place-items:center;padding:0;touch-action:none}
-.tb svg{width:28px;height:28px}
+/* ---------- Táctil Ergonómico y Contenedores ---------- */
+#toastContainer{position:fixed;top:32px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:8px;pointer-events:none;align-items:center}
+#epicBanner{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:99998;pointer-events:none;text-align:center;opacity:0;transition:opacity .5s,transform .5s;display:flex;flex-direction:column;align-items:center}
+#epicBanner.on{opacity:1;transform:translateX(-50%) scale(1.04)}
+
+#joy{position:absolute;left:24px;bottom:36px;width:136px;height:136px;border-radius:50%;background:radial-gradient(circle,rgba(20,14,8,.55),rgba(10,7,4,.75));border:2px solid rgba(224,169,61,.5);touch-action:none;display:none;box-shadow:0 4px 18px rgba(0,0,0,0.6)}
+#joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle,#e0a93d,#8a5a1e);border:2px solid #ffd700;box-shadow:0 0 10px rgba(224,169,61,.6);pointer-events:none}
+#joySprintRing{position:absolute;inset:6px;border-radius:50%;border:1.5px dashed rgba(255,215,0,.45);pointer-events:none;display:flex;justify-content:center;align-items:flex-start}
+#joySprintRing::after{content:'SPRINT';font-size:8px;font-weight:900;color:rgba(255,215,0,.7);letter-spacing:.1em;margin-top:2px}
+
+#tbtns{position:absolute;right:18px;bottom:36px;display:none;width:170px;height:170px;pointer-events:none}
+.tb{position:absolute;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,rgba(32,24,14,.92),rgba(16,12,7,.95));border:2px solid var(--line);display:grid;place-items:center;padding:0;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.7);color:var(--ink);cursor:pointer;pointer-events:auto;transition:transform .1s,border-color .15s}
+.tb:active{transform:scale(0.90);border-color:var(--gold)}
+.tb svg{width:22px;height:22px}
+.tb.atk{width:60px;height:60px;right:16px;bottom:16px;border-color:var(--gold);background:radial-gradient(circle,#4a2e16,#20140a);box-shadow:0 0 14px rgba(224,169,61,.5)}
+.tb.atk svg{width:30px;height:30px}
+#tbDodge{right:76px;bottom:14px}
+#tbAct{right:14px;bottom:80px}
+#tbMountM{right:74px;bottom:68px}
+#tbTargetM{right:20px;bottom:130px}
+#tbQuick1{right:72px;bottom:122px}
+
+#btnMobileMenuToggle{position:absolute;top:10px;right:10px;width:38px;height:38px;background:rgba(20,14,8,.85);border:1.5px solid var(--gold);border-radius:6px;color:var(--gold);display:none;place-items:center;font-size:20px;cursor:pointer;z-index:50}
+
 body.touch #joy{display:block}
-body.touch #tbtns{display:flex}
+body.touch #tbtns{display:block}
+body.touch #btnMobileMenuToggle{display:grid}
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  body.touch #joy{bottom:calc(20px + env(safe-area-inset-bottom));left:calc(16px + env(safe-area-inset-left))}
+  body.touch #tbtns{bottom:calc(20px + env(safe-area-inset-bottom));right:calc(14px + env(safe-area-inset-right))}
+  #hud{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+}
 
 /* ---------- Muerte ---------- */
 #death{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(60,0,0,.35),rgba(10,0,0,.8));z-index:20}
@@ -619,14 +644,16 @@ body.touch #actionbar2{flex-wrap:wrap;max-width:360px}
       </div>
     </div>
 
-    <div id="joy"><div id="joyKnob"></div></div>
+    <button id="btnMobileMenuToggle" aria-label="Menú">☰</button>
+    <div id="joy"><div id="joySprintRing"></div><div id="joyKnob"></div></div>
     <div id="tbtns">
-      <button class="tb atk" id="tbAtk" aria-label="Atacar"><svg viewBox="0 0 24 24" fill="none" stroke="#e0a93d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5-1-1 5-9.5 9.5-3.5-3.5zM6 15l3 3M4.5 19.5l2-2"/></svg></button>
-      <button class="tb" id="tbTargetM" aria-label="Objetivo"><svg viewBox="0 0 24 24" fill="none" stroke="#7fd0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
-      <button class="tb" id="tbMountM" aria-label="Montura"><svg viewBox="0 0 24 24" fill="none" stroke="#d9b27a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-6l3-2 1-5 4-3 3 3-1 3 3 3v7M9 12h4"/></svg></button>
-      <button class="tb" id="tbAct" aria-label="Interactuar"><svg viewBox="0 0 24 24" fill="none" stroke="#e0a93d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 014 0v6M13 10a2 2 0 014 0v3a6 6 0 01-6 6h-1a5 5 0 01-4-2l-2-3a2 2 0 013-2l1 1"/></svg></button>
+      <button class="tb atk" id="tbAtk" aria-label="Atacar"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5-1-1 5-9.5 9.5-3.5-3.5zM6 15l3 3M4.5 19.5l2-2"/></svg></button>
       <button class="tb" id="tbDodge" aria-label="Esquivar"><svg viewBox="0 0 24 24" fill="none" stroke="#8ac0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="5" r="2"/><path d="M6 20l4-6 3 2 2-6-4-2-3 3M13 16l2 4"/></svg></button>
-      <button class="tb" id="tbRun" aria-label="Correr"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd04a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 9-12h-6z"/></svg></button>
+      <button class="tb" id="tbAct" aria-label="Interactuar"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 014 0v6M13 10a2 2 0 014 0v3a6 6 0 01-6 6h-1a5 5 0 01-4-2l-2-3a2 2 0 013-2l1 1"/></svg></button>
+      <button class="tb" id="tbMountM" aria-label="Montura"><svg viewBox="0 0 24 24" fill="none" stroke="#d9b27a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-6l3-2 1-5 4-3 3 3-1 3 3 3v7M9 12h4"/></svg></button>
+      <button class="tb" id="tbTargetM" aria-label="Objetivo"><svg viewBox="0 0 24 24" fill="none" stroke="#7fd0ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+      <button class="tb" id="tbQuick1" aria-label="Poción Rápida"><svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 7h4M7 11h10l-2 9H9l-2-9z"/></svg></button>
+      <button class="tb" id="tbRun" aria-label="Correr" style="display:none"></button>
     </div>
 
     <div class="panel" id="pInv" hidden>
@@ -878,6 +905,8 @@ body.touch #actionbar2{flex-wrap:wrap;max-width:360px}
     </div>
 
     <div id="banner"><h2 id="banH"></h2><p id="banP"></p></div>
+    <div id="epicBanner"><div style="background:linear-gradient(90deg,transparent,rgba(20,14,8,0.94) 20%,rgba(20,14,8,0.94) 80%,transparent);border-top:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);padding:8px 36px;box-shadow:0 6px 28px rgba(0,0,0,0.85);"><h2 id="epicBannerTitle" style="margin:0;font-family:var(--f-display);font-size:clamp(20px,4vw,34px);color:var(--gold);text-shadow:0 0 16px rgba(224,169,61,0.7);letter-spacing:.12em;font-weight:900"></h2><p id="epicBannerSub" style="margin:4px 0 0;font-size:14px;color:#f0e2ba;text-shadow:0 1px 4px #000"></p></div></div>
+    <div id="toastContainer"></div>
     <div id="toast"></div>
   </div>
 
@@ -894,7 +923,29 @@ body.touch #actionbar2{flex-wrap:wrap;max-width:360px}
     <div class="scrWrap">
     <!-- Acceso -->
     <section class="sbox" id="sAuth" aria-label="Acceso">
-      <div class="logo"><h1>ASTRA</h1><p>Chronicles of Astra</p></div>
+      <div class="logo">
+        <svg class="astra-logo-svg" viewBox="0 0 100 100" width="76" height="76" style="filter:drop-shadow(0 0 14px rgba(224,169,61,0.55));margin:0 auto 6px;display:block">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(224,169,61,0.3)" stroke-width="1.5" stroke-dasharray="3,3"/>
+          <circle cx="50" cy="50" r="38" fill="rgba(14,10,6,0.85)" stroke="#e0a93d" stroke-width="2"/>
+          <polygon points="50,6 57,36 86,22 66,45 94,50 66,55 86,78 57,64 50,94 43,64 14,78 34,55 6,50 34,45 14,22 43,36" fill="url(#astraGoldGrad)" stroke="#ffd700" stroke-width="1.2"/>
+          <polygon points="50,18 54,39 74,28 61,45 82,50 61,55 74,72 54,61 50,82 46,61 26,72 39,55 18,50 39,45 26,28 46,39" fill="url(#astraBlueGrad)" opacity="0.85"/>
+          <circle cx="50" cy="50" r="9" fill="#fff" filter="drop-shadow(0 0 8px #70d6ff)"/>
+          <circle cx="50" cy="50" r="4.5" fill="#70d6ff"/>
+          <defs>
+            <linearGradient id="astraGoldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff2b2"/>
+              <stop offset="50%" stop-color="#e0a93d"/>
+              <stop offset="100%" stop-color="#7a5516"/>
+            </linearGradient>
+            <linearGradient id="astraBlueGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#70d6ff"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <h1>ASTRA</h1>
+        <p>Chronicles of Astra</p>
+      </div>
       <div class="tabs" role="tablist">
         <button role="tab" id="tabIn" aria-selected="true">Entrar</button>
         <button role="tab" id="tabUp" aria-selected="false">Crear cuenta</button>
@@ -953,7 +1004,7 @@ body.touch #actionbar2{flex-wrap:wrap;max-width:360px}
 /* =====================================================================
    CHRONICLES OF ASTRA · Parte 1: utilidades, datos y generación del mundo
    ===================================================================== */
-const TILE=32,W=200,H=150,CHK=16;
+const TILE=32,W=512,H=384,CHK=16;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -1244,7 +1295,8 @@ const TITLES={
   high_marshal:'Gran Mariscal',
   frost_walker:'el Rompehielos',
   mountaineer:'el Alpinista',
-  patriarch:'el Patriarca'
+  patriarch:'el Patriarca',
+  legend_astra:'Leyenda de Astra'
 };
 function getTitleName(t){
   if(!t)return '';
@@ -1303,26 +1355,34 @@ function bossLoot(kind,cls){
 
 /* ---------- Enemigos ---------- */
 const MOBS={
-  wolf:{name:'Lobo Gris',lv:[1,3],speed:88,aggro:150,size:12,hpM:1,dmgM:1,atkCd:1.8,kind:'quad',look:{body:'#8e939b',dark:'#5f646c',eye:'#ff3a2a',snout:1,ears:1},junk:'pelt'},
-  boar:{name:'Jabalí Salvaje',lv:[2,4],speed:80,aggro:0,passive:true,size:13,hpM:1.15,dmgM:1,atkCd:2,kind:'quad',look:{body:'#7a5a3a',dark:'#4a3520',tusk:1,boar:1},drops:{tusk:0.6}},
-  alpha:{name:'Colmillo, el Alfa',lv:[4,4],speed:98,aggro:210,size:17,hpM:3.2,dmgM:1.5,atkCd:1.6,kind:'quad',look:{body:'#dfe3ec',dark:'#8d93a6',eye:'#ffcf3a',snout:1,ears:1},elite:true,rare:true,junk:'pelt'},
+  wolf:{name:'Lobo Gris',lv:[1,3],speed:88,aggro:150,size:12,hpM:1,dmgM:1,atkCd:1.8,kind:'quad',look:{body:'#8e939b',dark:'#5f646c',eye:'#ff3a2a',snout:1,ears:1},junk:'pelt',drops:{pelt:0.6,leather_light:0.5}},
+  boar:{name:'Jabalí Salvaje',lv:[2,4],speed:80,aggro:0,passive:true,size:13,hpM:1.15,dmgM:1,atkCd:2,kind:'quad',look:{body:'#7a5a3a',dark:'#4a3520',tusk:1,boar:1},drops:{tusk:0.6,leather_light:0.4}},
+  alpha:{name:'Colmillo, el Alfa',lv:[4,4],speed:98,aggro:210,size:17,hpM:3.2,dmgM:1.5,atkCd:1.6,kind:'quad',look:{body:'#dfe3ec',dark:'#8d93a6',eye:'#ffcf3a',snout:1,ears:1},elite:true,rare:true,junk:'pelt',drops:{pelt:1.0,leather_light:1.0}},
   spider:{name:'Araña Tejebosque',lv:[4,6],speed:84,aggro:140,size:12,hpM:1,dmgM:1,atkCd:1.8,kind:'arach',look:{body:'#3d2f4a',dark:'#2a2034',eye:'#ff3a3a'},junk:'silk'},
   bandit:{name:'Bandido del Camino',lv:[5,7],speed:90,aggro:170,size:14,hpM:1.1,dmgM:1.05,atkCd:2,kind:'human',look:{body:'#8a3b2f',trim:'#c9a03a',legs:'#3a2f26',hat:'#3b2b22',hatType:'bandana',weapon:'sword',skin:'#d9b08c',hair:'#2a1c12',hairStyle:1}},
   archer:{name:'Arquero Bandido',lv:[5,7],speed:84,aggro:215,size:14,hpM:0.8,dmgM:0.85,atkCd:2.4,kind:'human',ranged:true,range:210,look:{body:'#5d6b2f',trim:'#8a8a3a',legs:'#3a3a22',hat:'#2f3a1a',hatType:'hood',weapon:'bow',skin:'#d9b08c',hair:'#4a3020',hairStyle:2}},
-  bear:{name:'Oso Pardo',lv:[5,7],speed:76,aggro:130,size:18,hpM:1.5,dmgM:1.3,atkCd:2.2,kind:'quad',look:{body:'#6b4a2e',dark:'#43301e',eye:'#ffcc66',bear:1,ears:1},junk:'pelt'},
+  coastal_crab:{name:'Cangrejo Pinzaférrea',lv:[9,11],speed:74,aggro:130,size:14,hpM:1.4,dmgM:1.1,atkCd:2.0,kind:'croc',look:{body:'#2b6fa0',dark:'#1b4a70',eye:'#ffe040'},junk:'hide',drops:{leather_light:0.6}},
+  corsair:{name:'Corsario de la Costa',lv:[10,12],speed:92,aggro:180,size:14,hpM:1.3,dmgM:1.3,atkCd:1.8,kind:'human',look:{body:'#1c3460',trim:'#d4af37',legs:'#182238',hat:'#1c2838',hatType:'bandana',weapon:'sword',skin:'#c9a07a',hair:'#222',hairStyle:1,shield:1}},
+  bear:{name:'Oso Pardo',lv:[5,7],speed:76,aggro:130,size:18,hpM:1.5,dmgM:1.3,atkCd:2.2,kind:'quad',look:{body:'#6b4a2e',dark:'#43301e',eye:'#ffcc66',bear:1,ears:1},junk:'pelt',drops:{pelt:0.8,leather_light:0.6}},
   chief:{name:'Capitán Cuervo',lv:[7,7],speed:92,aggro:200,size:15,hpM:3,dmgM:1.5,atkCd:1.9,kind:'human',scale:1.15,look:{body:'#3a2030',trim:'#d9a21a',legs:'#241820',hat:'#1c1018',hatType:'horns',weapon:'sword',blade:'#c8d0e0',skin:'#c9a07a',hair:'#111',hairStyle:1,pads:'#6a3a50',cape:'#5a1a2a'},elite:true,rare:true},
   goblin:{name:'Goblin Saqueador',lv:[7,9],speed:100,aggro:170,size:11,hpM:0.9,dmgM:1,atkCd:1.6,kind:'human',scale:0.8,look:{body:'#6b5a2a',trim:'#a08a3a',legs:'#44381e',hat:'#5a4a1a',hatType:'bandana',weapon:'dagger',skin:'#79a04e',hair:null,hairStyle:3,eye:'#a00',ears:1}},
   ogre:{name:'Ogro de las Colinas',lv:[7,9],speed:70,aggro:140,size:22,hpM:1.7,dmgM:1.4,atkCd:2.4,kind:'human',scale:1.75,look:{body:'#6a4a2a',trim:'#8a6a3a',legs:'#4a3520',weapon:'club',skin:'#79a04e',hair:null,hairStyle:3,eye:'#a00',belly:1}},
+  mountain_dwarf:{name:'Minero Corrupto',lv:[14,16],speed:78,aggro:160,size:14,hpM:1.6,dmgM:1.4,atkCd:2.0,kind:'human',scale:1.05,look:{body:'#482e22',trim:'#8a8076',legs:'#2c1d16',hat:'#3d281e',hatType:'helm',weapon:'hammer',skin:'#d6a67a',hair:'#333',beard:'#333',hairStyle:3}},
+  granite_golem:{name:'Gólem de Granito',lv:[17,19],speed:60,aggro:150,size:24,hpM:2.5,dmgM:1.7,atkCd:2.5,kind:'golem',look:{body:'#6b665f',dark:'#4a4640',eye:'#ff9a2a'},drops:{ore_iron:0.8,ore_mithril:0.4}},
   grukk:{name:'Grukk el Triturador',lv:[9,9],speed:78,aggro:190,size:26,hpM:3.4,dmgM:1.7,atkCd:2.2,kind:'human',scale:2.1,look:{body:'#5a2f2a',trim:'#c9a03a',legs:'#3a2420',weapon:'club',skin:'#8aa058',hair:null,hairStyle:3,eye:'#ffcc00',belly:1,hat:'#4a4a4a',hatType:'horns'},elite:true,rare:true},
   skel:{name:'Esqueleto Guardián',lv:[8,10],speed:86,aggro:170,size:14,hpM:1.1,dmgM:1.1,atkCd:2,kind:'human',look:{body:'#cfc8b0',trim:'#9a8f78',legs:'#b9b29a',weapon:'sword',blade:'#9a8f78',skin:'#ece7d4',hair:null,hairStyle:3,eye:'#d33',skel:1},junk:'shard'},
   bat:{name:'Murciélago de Cueva',lv:[8,10],speed:120,aggro:190,size:9,hpM:0.7,dmgM:0.8,atkCd:1.4,kind:'bat',look:{body:'#4a3a58',dark:'#2c2236',eye:'#ff4a4a'},junk:'wingb'},
   boss:{name:'Gorrak, Guardián de la Cueva',lv:[11,11],speed:78,aggro:230,size:30,hpM:12,dmgM:2.2,atkCd:2.2,kind:'human',scale:2.4,look:{body:'#2c2430',trim:'#6a4a8a',legs:'#1c1720',weapon:'sword',blade:'#8a98a8',skin:'#8a6a5a',hat:'#3a3040',hatType:'horns',eye:'#f33',pads:'#4a3a58',cape:'#3a1a3a'},elite:true,boss:true},
   toad:{name:'Sapo del Cieno',lv:[10,12],speed:84,aggro:130,size:13,hpM:1.1,dmgM:1,atkCd:1.9,kind:'toad',look:{body:'#5f8f3a',dark:'#3a5f22',belly:'#b8c870',eye:'#ffd23a'},junk:'toadleg'},
-  croc:{name:'Cocodrilo del Pantano',lv:[11,13],speed:78,aggro:150,size:18,hpM:1.5,dmgM:1.35,atkCd:2.2,kind:'croc',look:{body:'#46703a',dark:'#2b4a26',eye:'#ffe040'},junk:'hide'},
+  croc:{name:'Cocodrilo del Pantano',lv:[11,13],speed:78,aggro:150,size:18,hpM:1.5,dmgM:1.35,atkCd:2.2,kind:'croc',look:{body:'#46703a',dark:'#2b4a26',eye:'#ffe040'},junk:'hide',drops:{hide:0.6,leather_light:0.5}},
   witch:{name:'Bruja del Pantano',lv:[12,14],speed:80,aggro:220,size:13,hpM:0.85,dmgM:1.0,atkCd:2.6,kind:'human',ranged:true,range:230,bolt:'#9bff5a',look:{body:'#3b2a5a',trim:'#9bff5a',legs:'#241a3a',hat:'#2a1c48',hatType:'pointy',weapon:'staff',orb:'#9bff5a',skin:'#9bb88a',hair:'#d8d8c8',hairStyle:2}},
   bogking:{name:'Rey Cieno',lv:[13,13],speed:86,aggro:200,size:24,hpM:3.6,dmgM:1.7,atkCd:2.1,kind:'toad',scale:1.7,look:{body:'#7a6a2a',dark:'#4a3f18',belly:'#d8c870',eye:'#ff4a2a',crown:1},elite:true,rare:true,junk:'toadleg'},
+  dune_viper:{name:'Víbora de las Dunas',lv:[13,15],speed:96,aggro:160,size:14,hpM:1.1,dmgM:1.3,atkCd:1.7,kind:'quad',look:{body:'#c98a3a',dark:'#7a4e1a',eye:'#ff2200',snout:1},drops:{sting:0.5}},
   scorpion:{name:'Escorpión Gigante',lv:[13,15],speed:90,aggro:150,size:15,hpM:1.2,dmgM:1.15,atkCd:1.9,kind:'arach',look:{body:'#b0602a',dark:'#7a3d18',eye:'#222',scorp:1},drops:{sting:0.6}},
+  sand_nomad:{name:'Nómada Renegado',lv:[14,16],speed:92,aggro:180,size:14,hpM:1.3,dmgM:1.3,atkCd:1.9,kind:'human',look:{body:'#7a3a1a',trim:'#f0d070',legs:'#4a2410',hat:'#e8dcc0',hatType:'turban',weapon:'sword',skin:'#c9966a',hair:'#111',hairStyle:3}},
   raider:{name:'Saqueador de Dunas',lv:[14,16],speed:96,aggro:180,size:14,hpM:1.2,dmgM:1.25,atkCd:1.9,kind:'human',look:{body:'#c96a2a',trim:'#f0d070',legs:'#6a3a1a',hat:'#e8dcc0',hatType:'turban',weapon:'sword',blade:'#d8dce4',skin:'#c9966a',hair:'#111',hairStyle:3,shield:1}},
+  jungle_raptor:{name:'Raptor de la Jungla',lv:[20,23],speed:108,aggro:200,size:16,hpM:1.4,dmgM:1.5,atkCd:1.6,kind:'quad',look:{body:'#2d7a46',dark:'#164826',eye:'#ffcc00',snout:1},drops:{hide:0.8,tusk:0.5}},
+  primal_aberration:{name:'Aberración Primigenia',lv:[60,65],speed:105,aggro:240,size:28,hpM:6.5,dmgM:2.5,atkCd:1.8,kind:'arach',scale:2.2,look:{body:'#0f172a',dark:'#020617',eye:'#38bdf8'},elite:true,drops:{titan_ore:0.8,crystal_gem:0.8}},
   mummy:{name:'Momia Ardiente',lv:[15,17],speed:66,aggro:150,size:15,hpM:1.8,dmgM:1.4,atkCd:2.4,kind:'human',look:{body:'#d8c9a0',trim:'#b8a070',legs:'#cbbd92',weapon:null,skin:'#cbbd92',hair:null,hairStyle:3,eye:'#ff7a1a',wrapped:1},junk:'wrap'},
   scorpk:{name:'Reina Aguijón',lv:[16,16],speed:98,aggro:210,size:24,hpM:3.6,dmgM:1.8,atkCd:1.9,kind:'arach',scale:1.6,look:{body:'#7a1f1a',dark:'#4a100e',eye:'#ffcc00',scorp:1},elite:true,rare:true,drops:{sting:0.5}},
   icewolf:{name:'Lobo Níveo',lv:[16,18],speed:104,aggro:190,size:13,hpM:1.2,dmgM:1.3,atkCd:1.7,kind:'quad',look:{body:'#dfeaf5',dark:'#9db6cc',eye:'#4ad0ff',snout:1,ears:1},junk:'fur'},
@@ -1471,8 +1531,65 @@ const QUESTS={
   q26:{title:'El Juicio de Malakor',giver:'vane',lvl:60,pre:'q25',
     text:'Malakor, Rey Exánime de la Plaga Helada, aguarda en el corazón de la Necrópolis para someter a toda Astra. Reúne tu máximo poder y pon fin a su reinado para siempre.',
     done:'¡¡VICTORIA ABSOLUTA!! ¡El Rey Exánime ha sido derrotado y eres coronado Campeón Supremo de Chronicles of Astra!',
-    obj:{kill:['lich_malakor'],n:1,label:'Rey Exánime Malakor destruido'},xp:150000,gold:8000,item:{slot:'weapon',rar:4,lvl:60}}
+    obj:{kill:['lich_malakor'],n:1,label:'Rey Exánime Malakor destruido'},xp:150000,gold:8000,item:{slot:'weapon',rar:4,lvl:60}},
+  q27:{title:'El Misterio de Puerto Astral',giver:'vane',lvl:10,pre:'q14',
+    text:'Al este de la capital, el puerto comercial de Astra reporta asaltos de corsarios y extrañas criaturas costeras. Viaja a Puerto Astral y ponte al servicio del Capitán Garrick.',
+    done:'¡Bienvenido a los muelles, camarada! El mar de Astra no perdona la debilidad.',
+    obj:{visit:'puerto',label:'Llega a Puerto Astral',n:1},xp:2200,gold:220,item:{slot:'boots',rar:2,lvl:10}},
+  q28:{title:'Corsarios de la Costa',giver:'marinero_garrick',lvl:11,pre:'q27',
+    text:'Los corsarios han bloqueado los almacenes del espigón y robado suministros imperiales. Abate a ocho corsarios y recupera la dársena.',
+    done:'Las gaviotas vuelven a cantar en paz. Toma este sable pulido con salitre.',
+    obj:{kill:['corsair'],n:8,label:'Corsarios abatidos'},xp:2800,gold:260,item:{slot:'weapon',rar:2,lvl:12}},
+  q29:{title:'Pinzas en la Bahía',giver:'marinero_garrick',lvl:11,pre:'q28',
+    text:'Cangrejos pinzaférrea gigantes han infestado las redes de pesca y despedazan los cascos de madera. Acaba con seis de ellos.',
+    done:'Los pescadores ya pueden faenar de nuevo. Acepta este cinturón reforzado.',
+    obj:{kill:['coastal_crab'],n:6,label:'Cangrejos gigantes abatidos'},xp:2600,gold:240,item:{slot:'ring',rar:2,lvl:11}},
+  q30:{title:'Fuego en las Forjas',giver:'vane',lvl:14,pre:'q15',
+    text:'La Ciudadela Forjaférrea en el norte requiere valientes. Los enanos de la roca se ven asediados por gólems y mineros rebeldes. Viaja a Forjaférrea y preséntate ante el Maestro Thorin.',
+    done:'¡Por la barba de los ancestros! Un guerrero digno de pisar nuestro sillar. Toma este trago de bienvenida.',
+    obj:{visit:'forja',label:'Llega a la Ciudadela Forjaférrea',n:1},xp:3200,gold:320,item:{slot:'shoulders',rar:2,lvl:14}},
+  q31:{title:'Gólems de la Roca',giver:'maestro_thorin',lvl:16,pre:'q30',
+    text:'Los riscos que rodean los altos hornos tiemblan bajo el peso de los gólems de granito. Destruye a seis de estos colosos de piedra.',
+    done:'El granito no pudo con tu temple. Esta coraza enana resistirá cualquier golpe.',
+    obj:{kill:['granite_golem'],n:6,label:'Gólems de granito destruidos'},xp:4200,gold:380,item:{slot:'chest',rar:3,lvl:17}},
+  q32:{title:'Mineros en la Oscuridad',giver:'maestro_thorin',lvl:15,pre:'q30',
+    text:'Varios mineros cayeron presas de una locura en las profundidades y ahora sabotean la extracción de mithril. Reduce a ocho mineros corruptos.',
+    done:'El orden vuelve a las galerías. Te has ganado un martillo forjado en nuestras brasas.',
+    obj:{kill:['mountain_dwarf'],n:8,label:'Mineros corruptos neutralizados'},xp:3800,gold:340,item:{slot:'weapon',rar:2,lvl:16}},
+  q33:{title:'Venenos de las Dunas',giver:'zahir',lvl:14,pre:'q9',
+    text:'Las víboras de las dunas emergen bajo la arena caliente y muerden a los camellos de las caravanas. Abate a ocho víboras.',
+    done:'El veneno ha cesado. Toma este elixir purificado del oasis.',
+    obj:{kill:['dune_viper'],n:8,label:'Víboras de las dunas abatidas'},xp:3100,gold:250,item:{slot:'amulet',rar:2,lvl:15}},
+  q34:{title:'Nómadas de la Arena',giver:'zahir',lvl:15,pre:'q33',
+    text:'Una partida de nómadas renegados pretende cortar la Ruta de Solarius. Pon fin a sus emboscadas eliminando a seis de ellos.',
+    done:'Las caravanas transitarán libres. Estas botas ligeras de seda te sentarán de maravilla.',
+    obj:{kill:['sand_nomad'],n:6,label:'Nómadas renegados abatidos'},xp:3600,gold:300,item:{slot:'boots',rar:3,lvl:16}},
+  q35:{title:'Fieras de la Jungla de Zul',giver:'teo',lvl:22,pre:null,
+    text:'En el suroeste, la Jungla Prohibida de Zul alberga rapaces salvajes de velocidad asombrosa. Caza a seis raptores de la jungla.',
+    done:'Pocos regresan de Zul con vida. Tu destreza es admirable.',
+    obj:{kill:['jungle_raptor'],n:6,label:'Raptores de la jungla abatidos'},xp:5800,gold:520,item:{slot:'head',rar:3,lvl:23}},
+  q36:{title:'El Señor de las Criptas',giver:'elara',lvl:30,pre:'q20',
+    text:'En la Cripta Profanada de Astra, el gran señor Anub’Rek ha despertado tejiendo muerte. Reúne aliados y destrúyelo.',
+    done:'¡La cripta ha sido purificada! Viste este manto tejido con magia rúnica antigua.',
+    obj:{kill:['crypt_lord_boss'],n:1,label:'Anub’Rek, Señor de las Criptas destruido'},xp:22000,gold:1800,item:{slot:'cape',rar:3,lvl:31}},
+  q37:{title:'El Trono de la Escarcha',giver:'vane',lvl:50,pre:'q23',
+    text:'En el Palacio Glacial Instanciado mora el Emperador Arcturus, cuyo frío amenaza con congelar el continente entero. Pon fin a su imperio.',
+    done:'¡El trono glacial ha caído! Acepta este báculo de escarcha eterna.',
+    obj:{kill:['frost_emperor_boss'],n:1,label:'Emperador Glacial Arcturus abatido'},xp:75000,gold:4500,item:{slot:'weapon',rar:4,lvl:51}},
+  q38:{title:'Más Allá de las Fronteras',giver:'vane',lvl:60,pre:'q26',
+    text:'Más allá de las tierras cartografiadas del continente se extiende la Frontera Salvaje, un mundo infinito habitado por aberraciones primigenias. Aventúrate y abate a diez aberraciones.',
+    done:'¡ERES EL CONQUISTADOR DEL INFINITO! No hay frontera que detenga tu leyenda.',
+    obj:{kill:['primal_aberration'],n:10,label:'Aberraciones primigenias abatidas'},xp:200000,gold:10000,item:{slot:'trinket1',rar:4,lvl:60}}
 };
+
+const BOUNTIES=[
+  {id:'b_alpha',name:'Caza: Colmillo Alfa',zone:'meadow',lvl:4,boss:'alpha',gold:120,xp:800,desc:'Abate a Colmillo el Alfa en los Prados de Alba.'},
+  {id:'b_grukk',name:'Caza: Grukk el Triturador',zone:'hills',lvl:9,boss:'grukk',gold:350,xp:2400,desc:'Derrota al ogro Grukk en las Colinas Rotas.'},
+  {id:'b_bogking',name:'Caza: Rey Cieno',zone:'swamp',lvl:13,boss:'bogking',gold:600,xp:4500,desc:'Acaba con el Rey Cieno en las aguas del Pantano.'},
+  {id:'b_scorpk',name:'Caza: Reina Aguijón',zone:'desert',lvl:16,boss:'scorpk',gold:900,xp:6800,desc:'Destruye a la Reina Aguijón en las Dunas Ardientes.'},
+  {id:'b_bandit_wl',name:'Caza: Caudillo Bandido',zone:'forest',lvl:18,boss:'bandit_warlord',gold:1400,xp:11000,desc:'Elimina al líder de los forajidos en el Bosque.'},
+  {id:'b_yetik',name:'Caza: Señor de las Cumbres',zone:'snow',lvl:22,boss:'yetik',gold:2000,xp:16000,desc:'Caza al Yeti Gigante en las Cumbres Heladas.'}
+];
 
 /* ---------- Mundo ---------- */
 const T={GRASS:0,FOREST:1,PATH:2,COBBLE:3,WATER:4,SAND:5,CAVE:6,HILL:7,WALL:8,SWAMP:9,DUNE:10,SNOW:11,ICE:12,BRIDGE:13,BOG:14,CORRUPT:15,LAVA:16,ASTRAL:17,RUINS:18};
@@ -1487,12 +1604,14 @@ const Z=[
   {id:'snow',name:'Cumbres Heladas',lv:'Niveles 16 – 20',tile:T.SNOW},
   {id:'town',name:'Villa Alba',lv:'Zona segura',safe:true},
   {id:'capital',name:'Gran Ciudad de Astra',lv:'Capital Imperial · Zona segura',safe:true},
+  {id:'puerto',name:'Puerto Astral',lv:'Ciudad Portuaria · Zona segura',safe:true,tile:T.COBBLE},
+  {id:'forja',name:'Ciudadela Forjaférrea',lv:'Baluarte de Montaña · Zona segura',safe:true,tile:T.COBBLE},
   {id:'peaks',name:'Cordillera de los Titanes',lv:'Niveles 15 – 22',tile:T.HILL},
   {id:'deepcave',name:'Gruta de Cristal Profundo',lv:'Niveles 12 – 16'},
   {id:'volcano',name:'Caldera de Ignis',lv:'Niveles 25 – 35',tile:T.DUNE},
   {id:'bastion',name:'Bastión de Piedra',lv:'Zona segura',safe:true},
   {id:'cieno',name:'Aldea Cieno',lv:'Zona segura',safe:true},
-  {id:'oasis',name:'Oasis Sol',lv:'Zona segura',safe:true},
+  {id:'oasis',name:'Ciudad Oasis de Solarius',lv:'Zona segura',safe:true},
   {id:'cumbre',name:'Campamento Cumbre',lv:'Zona segura',safe:true},
   {id:'abyss',name:'Cavernas del Abismo',lv:'Niveles 12 – 15'},
   {id:'palace',name:'Palacio de Escarcha',lv:'Niveles 22 – 30'},
@@ -1505,55 +1624,60 @@ const Z=[
   {id:'crystal_woods',name:'Bosque de Cristal',lv:'Niveles 40 – 50',tile:T.FOREST},
   {id:'vortex',name:'Vórtice Astral del Caos',lv:'Niveles 50 – 60',tile:T.ASTRAL},
   {id:'dungeon_crypt',name:'Cripta Profanada de Astra',lv:'Mazmorra Grupal · Nivel 30'},
-  {id:'dungeon_frost',name:'Palacio de Escarcha Instanciado',lv:'Mazmorra Grupal · Nivel 50'}
+  {id:'dungeon_frost',name:'Palacio de Escarcha Instanciado',lv:'Mazmorra Grupal · Nivel 50'},
+  {id:'frontier',name:'Frontera Salvaje',lv:'Tierras Infinitas · Niveles 60+',tile:T.RUINS}
 ];
 const ZI={};Z.forEach((z,i)=>{ZI[z.id]=i});
 const AREAS={
-  town:{x:28,y:62,w:30,h:26},
-  capital:{x:86,y:50,w:42,h:34},
-  bastion:{x:78,y:18,w:22,h:18},
-  cieno:{x:27,y:125,w:18,h:14},
-  oasis:{x:151,y:119,w:18,h:14},
-  cumbre:{x:147,y:34,w:18,h:14},
-  cave:{x:106,y:4,w:24,h:22},
-  deepcave:{x:18,y:8,w:24,h:22},
-  abyss:{x:54,y:8,w:22,h:20},
-  palace:{x:172,y:4,w:24,h:22},
-  volcano:{x:166,y:82,w:26,h:24},
-  necropolis:{x:60,y:2,w:26,h:20},
-  shadowlands:{x:120,y:122,w:28,h:22},
-  titanpeaks:{x:168,y:30,w:26,h:20},
-  astralvoid:{x:14,y:26,w:24,h:20},
-  jungle:{x:2,y:96,w:26,h:22},
-  desert_ruins:{x:120,y:94,w:26,h:24},
-  crystal_woods:{x:6,y:52,w:24,h:20},
-  vortex:{x:2,y:2,w:26,h:24},
-  dungeon_crypt:{x:52,y:2,w:26,h:22},
-  dungeon_frost:{x:170,y:2,w:26,h:22}
+  town:{x:60,y:160,w:46,h:36},
+  capital:{x:220,y:150,w:72,h:60},
+  puerto:{x:390,y:220,w:56,h:48},
+  forja:{x:330,y:50,w:54,h:44},
+  oasis:{x:130,y:290,w:52,h:42},
+  bastion:{x:190,y:60,w:30,h:24},
+  cieno:{x:230,y:290,w:26,h:20},
+  cumbre:{x:420,y:100,w:26,h:20},
+  cave:{x:160,y:30,w:28,h:22},
+  deepcave:{x:100,y:30,w:28,h:22},
+  abyss:{x:50,y:60,w:28,h:22},
+  palace:{x:460,y:110,w:32,h:26},
+  volcano:{x:430,y:310,w:36,h:30},
+  necropolis:{x:260,y:70,w:34,h:26},
+  shadowlands:{x:320,y:140,w:34,h:28},
+  titanpeaks:{x:450,y:40,w:34,h:26},
+  astralvoid:{x:40,y:90,w:32,h:26},
+  jungle:{x:40,y:240,w:38,h:32},
+  desert_ruins:{x:320,y:300,w:34,h:28},
+  crystal_woods:{x:30,y:130,w:32,h:26},
+  vortex:{x:30,y:20,w:34,h:28},
+  dungeon_crypt:{x:210,y:100,w:32,h:26},
+  dungeon_frost:{x:460,y:30,w:32,h:26}
 };
 const WAYPOINTS=[
-  {id:'town',name:'Villa Alba',tx:40,ty:76,gx:40,gy:78},
-  {id:'capital',name:'Gran Ciudad de Astra',tx:107,ty:67,gx:107,gy:69},
-  {id:'bastion',name:'Bastión de Piedra',tx:88,ty:26,gx:88,gy:28},
-  {id:'cieno',name:'Aldea Cieno',tx:36,ty:131,gx:36,gy:133},
-  {id:'oasis',name:'Oasis Sol',tx:160,ty:123,gx:160,gy:125},
-  {id:'cumbre',name:'Campamento Cumbre',tx:156,ty:40,gx:156,gy:42},
-  {id:'volcano',name:'Caldera de Ignis',tx:179,ty:94,gx:179,gy:96},
-  {id:'necropolis',name:'Necrópolis Maldita',tx:72,ty:12,gx:72,gy:14},
-  {id:'palace',name:'Palacio de Escarcha',tx:184,ty:14,gx:184,gy:16},
-  {id:'titanpeaks',name:'Picos de los Titanes',tx:180,ty:40,gx:180,gy:42},
-  {id:'astralvoid',name:'Falla Astral del Vacío',tx:26,ty:36,gx:26,gy:38},
-  {id:'jungle',name:'Jungla de Zul',tx:14,ty:106,gx:14,gy:108},
-  {id:'desert_ruins',name:'Ruinas de Ceniza',tx:132,ty:104,gx:132,gy:106},
-  {id:'crystal_woods',name:'Bosque de Cristal',tx:18,ty:60,gx:18,gy:62},
-  {id:'vortex',name:'Vórtice Astral',tx:14,ty:12,gx:14,gy:14},
-  {id:'dungeon_crypt',name:'Cripta de Astra (Mazmorra)',tx:65,ty:13,gx:65,gy:15},
-  {id:'dungeon_frost',name:'Palacio Escarcha (Mazmorra)',tx:183,ty:13,gx:183,gy:15}
+  {id:'town',name:'Villa Alba',tx:83,ty:178,gx:83,gy:180},
+  {id:'capital',name:'Gran Ciudad de Astra',tx:256,ty:180,gx:256,gy:182},
+  {id:'puerto',name:'Puerto Astral',tx:418,ty:244,gx:418,gy:246},
+  {id:'forja',name:'Ciudadela Forjaférrea',tx:357,ty:72,gx:357,gy:74},
+  {id:'oasis',name:'Ciudad Oasis de Solarius',tx:156,ty:311,gx:156,gy:313},
+  {id:'bastion',name:'Bastión de Piedra',tx:205,ty:72,gx:205,gy:74},
+  {id:'cieno',name:'Aldea Cieno',tx:243,ty:300,gx:243,gy:302},
+  {id:'cumbre',name:'Campamento Cumbre',tx:433,ty:110,gx:433,gy:112},
+  {id:'volcano',name:'Caldera de Ignis',tx:448,ty:325,gx:448,gy:327},
+  {id:'necropolis',name:'Necrópolis Maldita',tx:277,ty:83,gx:277,gy:85},
+  {id:'palace',name:'Palacio de Escarcha',tx:476,ty:123,gx:476,gy:125},
+  {id:'titanpeaks',name:'Picos de los Titanes',tx:467,ty:53,gx:467,gy:55},
+  {id:'astralvoid',name:'Falla Astral del Vacío',tx:56,ty:103,gx:56,gy:105},
+  {id:'jungle',name:'Jungla de Zul',tx:59,ty:256,gx:59,gy:258},
+  {id:'desert_ruins',name:'Ruinas de Ceniza',tx:337,ty:314,gx:337,gy:316},
+  {id:'crystal_woods',name:'Bosque de Cristal',tx:46,ty:143,gx:46,gy:145},
+  {id:'vortex',name:'Vórtice Astral',tx:47,ty:34,gx:47,gy:36},
+  {id:'dungeon_crypt',name:'Cripta de Astra (Mazmorra)',tx:226,ty:113,gx:226,gy:115},
+  {id:'dungeon_frost',name:'Palacio Escarcha (Mazmorra)',tx:476,ty:43,gx:476,gy:45}
 ];
-const BOSS1={x:122*TILE+16,y:15*TILE+16},BOSS2={x:190*TILE+16,y:15*TILE+16},BOSS3={x:65*TILE+16,y:18*TILE+16},BOSS_DRAGON={x:179*TILE+16,y:94*TILE+16};
-const BOSS_MALAKOR={x:73*TILE+16,y:13*TILE+16},BOSS_TITAN={x:181*TILE+16,y:41*TILE+16},BOSS_VOID={x:26*TILE+16,y:37*TILE+16};
-const BOSS_CRYPT={x:65*TILE+16,y:10*TILE+16},BOSS_FROST_EMP={x:183*TILE+16,y:10*TILE+16};
-const SPAWN_P={x:43*TILE+16,y:77*TILE+16};
+const BOSS1={x:174*TILE+16,y:41*TILE+16},BOSS2={x:476*TILE+16,y:123*TILE+16},BOSS3={x:226*TILE+16,y:113*TILE+16},BOSS_DRAGON={x:448*TILE+16,y:325*TILE+16};
+const BOSS_MALAKOR={x:277*TILE+16,y:83*TILE+16},BOSS_TITAN={x:467*TILE+16,y:53*TILE+16},BOSS_VOID={x:56*TILE+16,y:103*TILE+16};
+const BOSS_CRYPT={x:226*TILE+16,y:113*TILE+16},BOSS_FROST_EMP={x:476*TILE+16,y:43*TILE+16};
+const SPAWN_P={x:83*TILE+16,y:180*TILE+16};
 const tiles=new Uint8Array(W*H),block=new Uint8Array(W*H),deco=new Uint8Array(W*H),shade=new Uint8Array(W*H),zmap=new Uint8Array(W*H);
 const shore=new Uint8Array(W*H),wdepth=new Uint8Array(W*H),pathNear=new Uint8Array(W*H),keep=new Uint8Array(W*H);
 const BUILD=[],PROPS=[],LAMPS=[],NODES=[],ZCENTER={};
@@ -1562,12 +1686,12 @@ const inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
 const inRect=(r,x,y)=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;
 
 function biomeBase(x,y){
-  const wx=x+(fbm(x*0.045,y*0.045)-0.5)*16,wy=y+(fbm(x*0.045+40,y*0.045+40)-0.5)*16;
-  if(wx>=138&&wy<84)return ZI.snow;
-  if(wy>=98&&wx>=92)return ZI.desert;
-  if(wy>=114&&wx<92)return ZI.swamp;
-  if(wy<46)return ZI.hills;
-  if(wx>=88)return ZI.forest;
+  const wx=x+(fbm(x*0.02,y*0.02)-0.5)*32,wy=y+(fbm(x*0.02+40,y*0.02+40)-0.5)*32;
+  if(wx>=350&&wy<160)return ZI.snow;
+  if(wy>=240&&wx>=260)return ZI.volcano||ZI.desert;
+  if(wy>=240&&wx<260)return ZI.swamp;
+  if(wy<120)return ZI.hills;
+  if(wx>=180&&wy>=120&&wy<240)return ZI.forest;
   return ZI.meadow;
 }
 function lake(cx,cy,rx,ry,inner,rim){
@@ -1615,6 +1739,7 @@ function carve(pts,r){
   },3);
 }
 function dungeon(r,floor,z,cy){
+  if(!r)return;
   for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){
     const e=Math.min(x-r.x,r.x+r.w-1-x,y-r.y,r.y+r.h-1-y);
     const thick=2+(hash2(x,y)>0.62?1:0);
@@ -1645,6 +1770,16 @@ function ellipseTiles(cx,cy,rx,ry,t){
     if(Math.pow((x-cx)/rx,2)+Math.pow((y-cy)/ry,2)<=1)tiles[idx(x,y)]=t;
   }
 }
+function addWallRect(x0,y0,x1,y1,doors){
+  for(let x=x0;x<=x1;x++){
+    if(!doors.some(d=>d[0]===x&&d[1]===y0)){const i=idx(x,y0);tiles[i]=T.WALL;block[i]=1}
+    if(!doors.some(d=>d[0]===x&&d[1]===y1)){const i=idx(x,y1);tiles[i]=T.WALL;block[i]=1}
+  }
+  for(let y=y0;y<=y1;y++){
+    if(!doors.some(d=>d[0]===x0&&d[1]===y)){const i=idx(x0,y);tiles[i]=T.WALL;block[i]=1}
+    if(!doors.some(d=>d[0]===x1&&d[1]===y)){const i=idx(x1,y);tiles[i]=T.WALL;block[i]=1}
+  }
+}
 const blocksDeco={1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1};
 function setDeco(i,c){deco[i]=c;if(blocksDeco[c])block[i]=1}
 
@@ -1653,128 +1788,170 @@ function genWorld(){
     const i=idx(x,y),z=biomeBase(x,y);
     zmap[i]=z;tiles[i]=Z[z].tile;shade[i]=Math.floor(hash2(x,y)*4);
   }
-  for(const id of ['town','capital','cieno','oasis','cumbre','bastion','necropolis','shadowlands','titanpeaks','astralvoid','jungle','desert_ruins','crystal_woods','vortex']){
+  for(const id of ['town','capital','puerto','forja','oasis','cieno','cumbre','bastion','necropolis','shadowlands','titanpeaks','astralvoid','jungle','desert_ruins','crystal_woods','vortex']){
     const r=AREAS[id];
     if(!r)continue;
     for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){
       const i=idx(x,y);zmap[i]=ZI[id];
-      tiles[i]=(id==='town'||id==='capital'||id==='bastion')?T.GRASS:id==='cieno'?T.SWAMP:id==='oasis'||id==='desert_ruins'?T.DUNE:id==='cumbre'?T.SNOW:id==='necropolis'||id==='shadowlands'?T.CORRUPT:id==='astralvoid'||id==='vortex'?T.ASTRAL:id==='jungle'||id==='crystal_woods'?T.FOREST:T.HILL;
+      tiles[i]=(id==='town'||id==='capital'||id==='puerto'||id==='forja'||id==='bastion')?T.GRASS:id==='cieno'?T.SWAMP:id==='oasis'||id==='desert_ruins'?T.DUNE:id==='cumbre'?T.SNOW:id==='necropolis'||id==='shadowlands'?T.CORRUPT:id==='astralvoid'||id==='vortex'?T.ASTRAL:id==='jungle'||id==='crystal_woods'?T.FOREST:T.HILL;
     }
   }
-  lake(62,104,12,6.5,T.WATER,T.SAND);lake(116,78,6,4.5,T.WATER,T.SAND);lake(20,24,5,3.5,T.WATER,T.SAND);
-  lake(160,130,3.5,2.4,T.WATER,T.SAND);lake(170,54,10,6,T.ICE,null);
-  river([[76,38],[82,50],[76,62],[80,76],[72,90],[64,100]],1.5);
-  const cieno=AREAS.cieno;
-  for(let y=114;y<H-2;y++)for(let x=2;x<92;x++){
-    if(inRect({x:cieno.x-4,y:cieno.y-4,w:cieno.w+8,h:cieno.h+8},x,y))continue;
-    if(tiles[idx(x,y)]!==T.SWAMP)continue;
-    if(fbm(x*0.11+7,y*0.11+3)>0.655)tiles[idx(x,y)]=T.BOG;
-  }
-  dungeon(AREAS.cave,T.CAVE,ZI.cave,15);
-  dungeon(AREAS.palace,T.ICE,ZI.palace,15);
-  dungeon(AREAS.abyss,T.CAVE,ZI.abyss,18);
-  dungeon(AREAS.deepcave,T.CAVE,ZI.deepcave,18);
-  dungeon(AREAS.volcano,T.DUNE,ZI.volcano,94);
-  dungeon(AREAS.necropolis,T.CORRUPT,ZI.necropolis,12);
-  dungeon(AREAS.shadowlands,T.CORRUPT,ZI.shadowlands,132);
-  dungeon(AREAS.titanpeaks,T.HILL,ZI.titanpeaks,40);
-  dungeon(AREAS.astralvoid,T.ASTRAL,ZI.astralvoid,36);
-  if(AREAS.dungeon_crypt)dungeon(AREAS.dungeon_crypt,T.CORRUPT,ZI.dungeon_crypt,13);
-  if(AREAS.dungeon_frost)dungeon(AREAS.dungeon_frost,T.ICE,ZI.dungeon_frost,13);
-  addProp('obelisk',72,12,true,{wp:'necropolis'});
-  addProp('obelisk',184,14,true,{wp:'palace'});
-  addProp('obelisk',180,40,true,{wp:'titanpeaks'});
-  addProp('obelisk',26,36,true,{wp:'astralvoid'});
-  addProp('obelisk',179,94,true,{wp:'volcano'});
-  addProp('obelisk',14,106,true,{wp:'jungle'});
-  addProp('obelisk',132,104,true,{wp:'desert_ruins'});
-  addProp('obelisk',18,60,true,{wp:'crystal_woods'});
-  addProp('obelisk',14,12,true,{wp:'vortex'});
-  addProp('obelisk',65,13,true,{wp:'dungeon_crypt'});
-  addProp('obelisk',183,13,true,{wp:'dungeon_frost'});
-  carve([[43,74],[60,74],[76,73],[90,71],[100,70],[112,70],[126,67],[138,62]],1.7);
-  carve([[100,70],[102,86],[112,98],[128,106],[144,116],[152,124],[160,126]],1.4);
-  carve([[112,70],[112,52],[110,36],[106,24],[103,15],[107,15]],1.4);
-  carve([[43,62],[44,50],[56,40],[72,34],[90,26],[103,15]],1.4);
-  carve([[56,40],[70,30],[80,26],[88,26]],1.5);
-  carve([[80,26],[68,20],[58,18],[54,18]],1.5);
-  carve([[43,88],[44,100],[40,112],[38,122],[36,126]],1.4);
-  carve([[28,74],[14,74],[6,70]],1.4);
-  carve([[138,62],[146,54],[152,46],[156,41]],1.4);
-  carve([[156,41],[160,30],[166,20],[170,15],[173,15]],1.4);
-  carve([[44,50],[32,36],[22,24],[18,18]],1.5);
-  carve([[128,106],[148,96],[166,94]],1.5);
-  fillTiles(37,68,49,80,T.COBBLE);fillTiles(42,62,44,87,T.COBBLE);fillTiles(28,73,57,75,T.COBBLE);
-  const hs=[
-    {x:30,y:63,w:6,h:4,roof:'#8a3a30',wall:'#b7a98c',name:'Cuartel'},
-    {x:50,y:63,w:7,h:4,roof:'#3f5068',wall:'#a79d88',name:'Herrería'},
-    {x:30,y:82,w:6,h:4,roof:'#3f6e4c',wall:'#b0a78e',name:'Alquimia'},
-    {x:50,y:82,w:7,h:4,roof:'#7a5430',wall:'#b9a88a',name:'Posada'},
-    {x:38,y:63,w:4,h:3,roof:'#6b3a5a',wall:'#c1b496'},{x:45,y:63,w:4,h:3,roof:'#8a5a2a',wall:'#b3a687'},
-    {x:38,y:83,w:4,h:3,roof:'#4a6a8a',wall:'#c4b799'},{x:45,y:83,w:4,h:3,roof:'#7a3a30',wall:'#b7a98c'},
-    {x:29,y:68,w:4,h:3,roof:'#5a7a3a',wall:'#bcae90'},{x:29,y:77,w:4,h:3,roof:'#8a4a3a',wall:'#b0a38a'},
-    {x:53,y:68,w:4,h:3,roof:'#3f5a7a',wall:'#c1b496'},{x:53,y:77,w:4,h:3,roof:'#6a4a2a',wall:'#b7a98c'}
+  // Lagos y Ríos
+  lake(320,180,24,14,T.WATER,T.SAND);
+  lake(430,245,18,12,T.WATER,T.SAND);
+  lake(90,210,12,7,T.WATER,T.SAND);
+  lake(156,314,9,5.5,T.WATER,T.SAND);
+  lake(440,130,18,9,T.ICE,null);
+  river([[170,70],[210,110],[240,140],[290,170],[320,180],[360,210],[390,230],[420,245]],2.0);
+
+  // Mazmorras y Cuevas
+  dungeon(AREAS.cave,T.CAVE,ZI.cave,41);
+  dungeon(AREAS.palace,T.ICE,ZI.palace,123);
+  dungeon(AREAS.abyss,T.CAVE,ZI.abyss,71);
+  dungeon(AREAS.deepcave,T.CAVE,ZI.deepcave,41);
+  dungeon(AREAS.volcano,T.DUNE,ZI.volcano,325);
+  dungeon(AREAS.necropolis,T.CORRUPT,ZI.necropolis,83);
+  dungeon(AREAS.shadowlands,T.CORRUPT,ZI.shadowlands,154);
+  dungeon(AREAS.titanpeaks,T.HILL,ZI.titanpeaks,53);
+  dungeon(AREAS.astralvoid,T.ASTRAL,ZI.astralvoid,103);
+  dungeon(AREAS.dungeon_crypt,T.CORRUPT,ZI.dungeon_crypt,113);
+  dungeon(AREAS.dungeon_frost,T.ICE,ZI.dungeon_frost,43);
+
+  // Obeliscos
+  addProp('obelisk',277,83,true,{wp:'necropolis'});
+  addProp('obelisk',476,123,true,{wp:'palace'});
+  addProp('obelisk',467,53,true,{wp:'titanpeaks'});
+  addProp('obelisk',56,103,true,{wp:'astralvoid'});
+  addProp('obelisk',448,325,true,{wp:'volcano'});
+  addProp('obelisk',59,256,true,{wp:'jungle'});
+  addProp('obelisk',337,314,true,{wp:'desert_ruins'});
+  addProp('obelisk',46,143,true,{wp:'crystal_woods'});
+  addProp('obelisk',47,34,true,{wp:'vortex'});
+  addProp('obelisk',226,113,true,{wp:'dungeon_crypt'});
+  addProp('obelisk',476,43,true,{wp:'dungeon_frost'});
+
+  // Gran Red de Caminos Reales
+  carve([[83,178],[120,178],[160,180],[200,180],[256,180]],2.2);
+  carve([[256,180],[300,195],[350,215],[390,235],[418,244]],2.0);
+  carve([[256,180],[280,140],[310,105],[340,80],[357,72]],2.0);
+  carve([[256,180],[230,220],[195,260],[170,290],[156,311]],2.0);
+  carve([[83,178],[85,130],[110,90],[150,70],[190,65],[205,72]],1.8);
+  carve([[205,72],[220,70],[240,75],[260,75],[277,83]],1.8);
+  carve([[357,72],[390,85],[420,100],[433,110]],1.8);
+  carve([[433,110],[450,118],[476,123]],1.8);
+  carve([[156,311],[190,305],[220,302],[243,300]],1.8);
+  carve([[243,300],[280,305],[320,310],[337,314],[390,320],[448,325]],1.8);
+  carve([[83,178],[70,200],[55,225],[59,256]],1.8);
+
+  /* --- CIUDAD 1: VILLA ALBA --- */
+  fillTiles(62,162,104,194,T.COBBLE);
+  addWallRect(60,160,106,196,[[83,160],[84,160],[106,178],[106,179]]);
+  const hsAlba=[
+    {x:66,y:165,w:7,h:5,roof:'#8a3a30',wall:'#b7a98c',name:'Cuartel de Alba'},
+    {x:88,y:165,w:8,h:5,roof:'#3f5068',wall:'#a79d88',name:'Herrería de Doran'},
+    {x:66,y:184,w:7,h:5,roof:'#3f6e4c',wall:'#b0a78e',name:'Alquimia de Mira'},
+    {x:88,y:184,w:9,h:5,roof:'#7a5430',wall:'#b9a88a',name:'Posada El Descanso'},
+    {x:75,y:165,w:5,h:4,roof:'#6b3a5a',wall:'#c1b496'},{x:75,y:185,w:5,h:4,roof:'#4a6a8a',wall:'#c4b799'},
+    {x:99,y:170,w:5,h:4,roof:'#5a7a3a',wall:'#bcae90'},{x:99,y:182,w:5,h:4,roof:'#8a4a3a',wall:'#b0a38a'}
   ];
-  for(const h of hs){h.type='house';addBuilding(h)}
-  addProp('fountain',43,74,true);
-  addProp('obelisk',40,76,true,{wp:'town'});
-  addProp('noticeboard',45,76,true);
-  addProp('anvil',49,70,true);addProp('stall',37,78,true,{col:'#3f8a5c'});
-  addProp('stall',39,72,true,{col:'#a0452a'});addProp('stall',47,72,true,{col:'#2a5fa0'});
-  for(const l of [[37,69],[49,69],[37,79],[49,79],[43,66],[43,83]])LAMPS.push({x:l[0],y:l[1]});
-  for(const l of LAMPS)addProp('lamp',l.x,l.y,true);
-  for(const t of [[28,70],[28,79],[57,70],[57,79],[35,87],[51,87]]){const i=idx(t[0],t[1]);if(!block[i]){deco[i]=D.OAK;block[i]=1}}
-  /* Gran Capital de Astra */
-  fillTiles(88,52,126,82,T.GRASS);
-  fillTiles(96,58,118,76,T.COBBLE);
-  fillTiles(105,50,109,84,T.COBBLE);
-  fillTiles(86,65,128,69,T.COBBLE);
+  for(const h of hsAlba){h.type='house';addBuilding(h)}
+  addProp('fountain',83,175,true);
+  addProp('obelisk',83,178,true,{wp:'town'});
+  addProp('noticeboard',85,178,true);
+  addProp('anvil',87,171,true);
+  addProp('stall',77,175,true,{col:'#3f8a5c'});
+  addProp('stall',89,175,true,{col:'#a0452a'});
+  for(const l of [[76,170],[90,170],[76,180],[90,180],[83,168],[83,186]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
+
+  /* --- CIUDAD 2: GRAN CIUDAD DE ASTRA --- */
+  fillTiles(222,152,290,208,T.COBBLE);
+  addWallRect(220,150,292,210,[[256,150],[257,150],[256,210],[257,210],[220,180],[220,181],[292,180],[292,181]]);
   const capBuildings = [
-    {x:100,y:51,w:14,h:7,roof:'#1c3460',wall:'#ded6c4',name:'Palacio Imperial'},
-    {x:88,y:52,w:9,h:6,roof:'#644e82',wall:'#e0d8cb',name:'Catedral Celestial'},
-    {x:117,y:52,w:9,h:6,roof:'#482e22',wall:'#8a8076',name:'Gran Forja'},
-    {x:88,y:72,w:10,h:6,roof:'#1e4a30',wall:'#c8beaa',name:'Sede de Hermandades'},
-    {x:116,y:72,w:10,h:6,roof:'#5c2850',wall:'#c2b6a0',name:'Academia Arcana'},
-    {x:96,y:77,w:8,h:5,roof:'#6b4c1e',wall:'#cbbfae',name:'Cámara Comercial'},
-    {x:110,y:77,w:8,h:5,roof:'#2e3846',wall:'#9c948c',name:'Guardia Real'},
-    {x:88,y:60,w:5,h:4,roof:'#7a3028',wall:'#b7a98c'},{x:94,y:60,w:5,h:4,roof:'#4a6a30',wall:'#bcae90'},
-    {x:115,y:60,w:5,h:4,roof:'#2f4a6a',wall:'#c1b496'},{x:121,y:60,w:5,h:4,roof:'#6a4820',wall:'#b9a88a'}
+    {x:248,y:152,w:16,h:8,roof:'#1c3460',wall:'#ded6c4',name:'Palacio Imperial'},
+    {x:226,y:153,w:11,h:7,roof:'#644e82',wall:'#e0d8cb',name:'Catedral Celestial'},
+    {x:274,y:153,w:11,h:7,roof:'#482e22',wall:'#8a8076',name:'Gran Forja Imperial'},
+    {x:226,y:193,w:12,h:7,roof:'#1e4a30',wall:'#c8beaa',name:'Sede de Hermandades'},
+    {x:273,y:193,w:12,h:7,roof:'#5c2850',wall:'#c2b6a0',name:'Academia Arcana'},
+    {x:242,y:195,w:10,h:6,roof:'#6b4c1e',wall:'#cbbfae',name:'Cámara Comercial'},
+    {x:260,y:195,w:10,h:6,roof:'#2e3846',wall:'#9c948c',name:'Guardia Real'}
   ];
   for(const h of capBuildings){h.type='house';addBuilding(h)}
-  addProp('fountain',107,67,true);
-  addProp('obelisk',104,67,true,{wp:'capital'});
-  addProp('noticeboard',110,67,true);
-  addProp('anvil',119,59,true);
-  addProp('stall',101,65,true,{col:'#a02a2a'});
-  addProp('stall',101,69,true,{col:'#2a60a0'});
-  addProp('stall',113,65,true,{col:'#2ea050'});
-  addProp('stall',113,69,true,{col:'#d4af37'});
-  for(const l of [[105,54],[109,54],[105,62],[109,62],[105,72],[109,72],[105,80],[109,80],[92,65],[92,69],[122,65],[122,69]]){
-    LAMPS.push({x:l[0],y:l[1]});
-    addProp('lamp',l[0],l[1],true);
-  }
+  addProp('fountain',256,176,true);
+  addProp('obelisk',256,180,true,{wp:'capital'});
+  addProp('noticeboard',259,180,true);
+  addProp('anvil',272,162,true);
+  addProp('stall',246,174,true,{col:'#a02a2a'});addProp('stall',246,182,true,{col:'#2a60a0'});
+  addProp('stall',266,174,true,{col:'#2ea050'});addProp('stall',266,182,true,{col:'#d4af37'});
+  for(const l of [[246,166],[266,166],[246,188],[266,188],[236,180],[276,180]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
+
+  /* --- CIUDAD 3: PUERTO ASTRAL --- */
+  fillTiles(392,222,444,266,T.COBBLE);
+  addWallRect(390,220,446,268,[[418,220],[419,220],[390,244],[390,245]]);
+  const hsPuerto=[
+    {x:396,y:224,w:10,h:6,roof:'#1b4a70',wall:'#ded6c4',name:'Capitanía de Puerto'},
+    {x:424,y:224,w:11,h:6,roof:'#2a6fa0',wall:'#c8beaa',name:'Gran Lonja Mercante'},
+    {x:396,y:254,w:10,h:6,roof:'#4a3020',wall:'#9c8a78',name:'Almacenes de Ultramar'},
+    {x:424,y:254,w:11,h:6,roof:'#7a2a1a',wall:'#bfa890',name:'Taberna La Marea'},
+    {x:411,y:256,w:8,h:5,roof:'#1c2838',wall:'#8a7860',name:'Astillero Imperial'}
+  ];
+  for(const h of hsPuerto){h.type='house';addBuilding(h)}
+  addProp('obelisk',418,244,true,{wp:'puerto'});
+  addProp('noticeboard',421,244,true);
+  addProp('stall',408,242,true,{col:'#2e6fa0'});addProp('stall',428,242,true,{col:'#d4af37'});
+  for(const l of [[408,235],[428,235],[408,250],[428,250]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
+
+  /* --- CIUDAD 4: CIUDADELA FORJAFÉRREA --- */
+  fillTiles(332,52,382,92,T.COBBLE);
+  addWallRect(330,50,384,94,[[357,94],[358,94],[330,72],[330,73]]);
+  const hsForja=[
+    {x:336,y:54,w:12,h:7,roof:'#3d281e',wall:'#6a5e54',name:'Bastión de los Clanes'},
+    {x:364,y:54,w:12,h:7,roof:'#8a3a20',wall:'#5a4e44',name:'Alto Horno Central'},
+    {x:336,y:78,w:11,h:6,roof:'#482e22',wall:'#7a6e64',name:'Fundición de Mithril'},
+    {x:364,y:78,w:11,h:6,roof:'#2e3846',wall:'#8a8076',name:'Gran Armería Imperial'}
+  ];
+  for(const h of hsForja){h.type='house';addBuilding(h)}
+  addProp('anvil',354,68,true);
+  addProp('anvil',360,68,true);
+  addProp('obelisk',357,72,true,{wp:'forja'});
+  addProp('noticeboard',360,72,true);
+  addProp('campfire',357,65,true);
+  for(const l of [[346,65],[368,65],[346,78],[368,78]]){LAMPS.push({x:l[0],y:l[1]});addProp('lamp',l[0],l[1],true)}
+
+  /* --- CIUDAD 5: CIUDAD OASIS DE SOLARIUS --- */
+  fillTiles(132,292,180,330,T.DUNE);
+  ellipseTiles(156,311,18,12,T.PATH);
+  addWallRect(130,290,182,332,[[156,290],[157,290],[182,311],[182,312]]);
+  const hsSolarius=[
+    {x:134,y:294,w:10,h:6,roof:'#a86520',wall:'#dfcbb0',name:'Palacio del Emir'},
+    {x:166,y:294,w:11,h:6,roof:'#2e6fa0',wall:'#dfcbb0',name:'Bazar de Especias'},
+    {x:134,y:320,w:9,h:5,roof:'#7a3a8a',wall:'#dfcbb0',name:'Casa de Caravanas'},
+    {x:167,y:320,w:10,h:5,roof:'#c0502e',wall:'#dfcbb0',name:'Baños del Oasis'}
+  ];
+  for(const h of hsSolarius){h.type='tent';addBuilding(h)}
+  addProp('obelisk',156,311,true,{wp:'oasis'});
+  addProp('noticeboard',159,311,true);
+  addProp('campfire',156,316,true);
+  for(const p of [[150,306],[162,306],[150,318],[162,318],[146,312],[166,312]]){const i=idx(p[0],p[1]);if(tiles[i]!==T.WATER){deco[i]=D.PALM;block[i]=1}}
+
   /* Bastión de Piedra */
-  fillTiles(82,20,95,31,T.COBBLE);
-  addBuilding({x:84,y:21,w:8,h:5,roof:'#444e5a',wall:'#7a746e',type:'house',name:'Fortaleza'});
-  addBuilding({x:93,y:22,w:5,h:4,roof:'#8a3a30',wall:'#8a847e',type:'house',name:'Herrería'});
-  addProp('obelisk',88,26,true,{wp:'bastion'});
-  addProp('noticeboard',90,26,true);
-  addProp('anvil',94,27,true);
-  addProp('campfire',86,28,true);
-  addProp('lamp',84,27,true);LAMPS.push({x:84,y:27});
-  ellipseTiles(36,132,7.5,5.5,T.PATH);
-  for(const h of [{x:29,y:127,w:4,h:3},{x:39,y:127,w:4,h:3},{x:29,y:134,w:4,h:3},{x:40,y:134,w:4,h:3}])addBuilding(Object.assign(h,{type:'hut',roof:'#a8873a',wall:'#6a4a2a'}));
-  addProp('obelisk',36,131,true,{wp:'cieno'});addProp('noticeboard',38,131,true);addProp('campfire',36,134,true);
-  addProp('lamp',33,129,true);LAMPS.push({x:33,y:129});addProp('lamp',40,129,true);LAMPS.push({x:40,y:129});
-  ellipseTiles(160,123,7.5,4.2,T.PATH);
-  for(const h of [{x:153,y:120,w:4,h:3,roof:'#c0502e'},{x:164,y:120,w:4,h:3,roof:'#2e6fa0'},{x:152,y:125,w:3,h:3,roof:'#d8a82a'},{x:166,y:125,w:3,h:3,roof:'#7a3a8a'}])addBuilding(Object.assign(h,{type:'tent',wall:'#e8dcc0'}));
-  addProp('obelisk',160,123,true,{wp:'oasis'});addProp('campfire',160,126,true);
-  for(const p of [[156,128],[164,128],[157,133],[163,133],[154,122],[166,122]]){const i=idx(p[0],p[1]);if(tiles[i]!==T.WATER){deco[i]=D.PALM;block[i]=1}}
-  ellipseTiles(156,41,7.5,5.2,T.PATH);
-  for(const h of [{x:149,y:36,w:5,h:3},{x:159,y:36,w:5,h:3}])addBuilding(Object.assign(h,{type:'cabin',roof:'#6a4a3a',wall:'#8a6a4a'}));
-  for(const h of [{x:150,y:43,w:4,h:3,roof:'#3a6a9a'},{x:160,y:43,w:4,h:3,roof:'#9a3a3a'}])addBuilding(Object.assign(h,{type:'tent',wall:'#d8e4ee'}));
-  addProp('obelisk',156,40,true,{wp:'cumbre'});addProp('campfire',156,43,true);
-  addProp('lamp',152,39,true);LAMPS.push({x:152,y:39});addProp('lamp',160,39,true);LAMPS.push({x:160,y:39});
+  fillTiles(194,62,216,82,T.COBBLE);
+  addBuilding({x:196,y:64,w:9,h:6,roof:'#444e5a',wall:'#7a746e',type:'house',name:'Fortaleza del Bastión'});
+  addBuilding({x:207,y:65,w:7,h:5,roof:'#8a3a30',wall:'#8a847e',type:'house',name:'Herrería'});
+  addProp('obelisk',205,72,true,{wp:'bastion'});
+  addProp('noticeboard',207,72,true);
+  addProp('campfire',205,76,true);
+
+  /* Aldea Cieno */
+  ellipseTiles(243,300,10,7,T.PATH);
+  for(const h of [{x:234,y:293,w:5,h:4},{x:248,y:293,w:5,h:4},{x:234,y:303,w:5,h:4},{x:248,y:303,w:5,h:4}])addBuilding(Object.assign(h,{type:'hut',roof:'#a8873a',wall:'#6a4a2a'}));
+  addProp('obelisk',243,300,true,{wp:'cieno'});addProp('noticeboard',246,300,true);addProp('campfire',243,304,true);
+
+  /* Campamento Cumbre */
+  ellipseTiles(433,110,10,7,T.PATH);
+  for(const h of [{x:424,y:103,w:6,h:4},{x:436,y:103,w:6,h:4}])addBuilding(Object.assign(h,{type:'cabin',roof:'#6a4a3a',wall:'#8a6a4a'}));
+  for(const h of [{x:425,y:113,w:5,h:4,roof:'#3a6a9a'},{x:437,y:113,w:5,h:4,roof:'#9a3a3a'}])addBuilding(Object.assign(h,{type:'tent',wall:'#d8e4ee'}));
+  addProp('obelisk',433,110,true,{wp:'cumbre'});addProp('campfire',433,114,true);
+
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const i=idx(x,y),t=tiles[i];
     if(t===T.WATER||t===T.BOG||t===T.WALL)block[i]=1;
@@ -1798,14 +1975,14 @@ function genWorld(){
     if(land(x,y-1))m|=1;if(land(x+1,y))m|=2;if(land(x,y+1))m|=4;if(land(x-1,y))m|=8;
     shore[i]=m;
   }
-  const lair1={x:122,y:15},lair2={x:190,y:15};
+  const lair1={x:174,y:41},lair2={x:476,y:123};
   for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
     const i=idx(x,y),t=tiles[i],z=zmap[i],zid=Z[z].id;
     if(block[i]||keep[i])continue;
     const r=hash2(x+500,y+900),r2=hash2(x+77,y+11),c=fbm(x*0.07+11,y*0.07+5),np=pathNear[i];
     const nearWater=()=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const q=tiles[idx(x+dx,y+dy)];if(q===T.WATER||q===T.BOG)return true}return false};
     if(t===T.GRASS){
-      if(zid==='town'||zid==='capital'){if(r2<0.08)deco[i]=D.FLOWER;else if(r2<0.2)deco[i]=D.TUFT;continue}
+      if(zid==='town'||zid==='capital'||zid==='puerto'||zid==='forja'){if(r2<0.08)deco[i]=D.FLOWER;else if(r2<0.2)deco[i]=D.TUFT;continue}
       if(!np){if(c>0.56&&r<0.09)setDeco(i,D.OAK);else if(r<0.007)setDeco(i,D.OAK);else if(r>0.993)setDeco(i,D.ROCK)}
       if(!block[i]){if(r2<0.05)deco[i]=D.FLOWER;else if(r2<0.2)deco[i]=D.TUFT;else if(r2<0.22)deco[i]=D.STONES}
     }else if(t===T.FOREST){
@@ -1828,28 +2005,10 @@ function genWorld(){
       if(!block[i]){if(r2<0.06)deco[i]=D.SNOWMOUND;else if(r2<0.09)deco[i]=D.STONES}
     }else if(t===T.SAND){
       if(nearWater()&&r2<0.3)deco[i]=D.REEDS;else if(r2<0.03)deco[i]=D.STONES;
-    }else if(t===T.CAVE||zid==='deepcave'){
-      if(zid!=='cave'&&zid!=='deepcave')continue;
-      const corridor=Math.abs(y-15)<=2&&x<113,lair=Math.hypot(x-lair1.x,y-lair1.y)<6;
-      if(!corridor&&!lair){if(r<0.055)setDeco(i,D.ROCK);else if(r>0.985)deco[i]=D.BONES;else if(r>0.97)deco[i]=D.CRYSTAL}
-    }else if(t===T.ICE&&zid==='palace'){
-      const corridor=Math.abs(y-15)<=2&&x<180,lair=Math.hypot(x-lair2.x,y-lair2.y)<7;
-      if(!corridor&&!lair&&r<0.025)setDeco(i,D.CRYSTAL);
     }
   }
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=idx(x,y);if(tiles[i]===T.WATER&&wdepth[i]>=2&&hash2(x+3,y+8)<0.05&&zmap[i]!==ZI.snow)deco[i]=D.LILY}
-  // El mapa no tiene muros artificiales en el borde, permitiendo un mundo expansivo y continuo
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const e=Math.min(x,y,W-1-x,H-1-y);
-    if(e>1)continue;
-    const i=idx(x,y);
-    if(tiles[i]===T.WATER||tiles[i]===T.BOG||tiles[i]===T.BRIDGE)continue;
-    if(hash2(x+9,y+4)<0.2){
-      const zid=Z[zmap[i]].id;
-      const code=zid==='snow'?D.SNOWPINE:zid==='swamp'?D.DEAD:(zid==='desert'||zid==='hills'||zid==='volcano'||zid==='peaks')?D.ROCK:hash2(x,y)<0.6?D.PINE:D.OAK;
-      deco[i]=code;
-    }
-  }
+
   const acc={};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const z=Z[zmap[idx(x,y)]].id;
@@ -1867,36 +2026,62 @@ function genWorld(){
       if(!ok)continue;
       if(zid==='cave'&&Math.hypot(x-lair1.x,y-lair1.y)<7)continue;
       if(zid==='palace'&&Math.hypot(x-lair2.x,y-lair2.y)<8)continue;
-      if(zid==='volcano'&&Math.hypot(x-179,y-94)<7)continue;
       return {x:x*TILE+16,y:y*TILE+16};
     }
     return null;
   }
   const plan=[
-    ['meadow','chest',3],['meadow','herb',6],['forest','chest',3],['forest','herb',5],['hills','chest',3],['hills','ore',6],
-    ['cave','chest',2],['cave','ore',4],['deepcave','chest',3],['deepcave','ore',6],
-    ['swamp','chest',3],['swamp','herb',5],['desert','chest',3],['desert','ore',5],['snow','chest',3],['snow','ore',5],
-    ['palace','chest',2],['capital','chest',4],['peaks','chest',3],['peaks','ore',6],['volcano','chest',3],['volcano','ore',6],
-    ['necropolis','chest',3],['necropolis','herb',5],['necropolis','ore',4],
-    ['shadowlands','chest',3],['shadowlands','herb',5],['shadowlands','ore',4],
-    ['titanpeaks','chest',3],['titanpeaks','ore',6],
-    ['astralvoid','chest',3],['astralvoid','herb',5],['astralvoid','ore',5]
+    ['meadow','chest',8],['meadow','herb',14],['forest','chest',8],['forest','herb',12],['hills','chest',8],['hills','ore',14],
+    ['cave','chest',4],['cave','ore',8],['deepcave','chest',6],['deepcave','ore',12],
+    ['swamp','chest',8],['swamp','herb',12],['desert','chest',8],['desert','ore',12],['snow','chest',8],['snow','ore',12],
+    ['palace','chest',4],['capital','chest',8],['peaks','chest',8],['peaks','ore',14],['volcano','chest',8],['volcano','ore',14],
+    ['necropolis','chest',6],['necropolis','herb',10],['necropolis','ore',8],
+    ['shadowlands','chest',6],['shadowlands','herb',10],['shadowlands','ore',8],
+    ['titanpeaks','chest',6],['titanpeaks','ore',12],
+    ['astralvoid','chest',6],['astralvoid','herb',10],['astralvoid','ore',10]
   ];
   for(const p of plan)for(let k=0;k<p[2];k++){const s=nodeSpot(p[0]);if(s)NODES.push({id:uid(),type:p[1],z:p[0],x:s.x,y:s.y})}
 }
 genWorld();
 
+function frontierTile(tx,ty){
+  const n=fbm(tx*0.035,ty*0.035);
+  const n2=hash2(tx,ty);
+  if(n>0.68)return T.WATER;
+  if(n>0.58)return T.BOG;
+  if(Math.abs(tx)>750||Math.abs(ty)>600)return n2>0.5?T.ASTRAL:T.CORRUPT;
+  if(ty>=H)return n>0.4?T.DUNE:T.SWAMP;
+  if(ty<0)return n>0.4?T.SNOW:T.HILL;
+  if(tx>=W)return n>0.45?T.SAND:T.FOREST;
+  return n>0.4?T.FOREST:T.GRASS;
+}
+
+function frontierSolid(tx,ty){
+  const t=frontierTile(tx,ty);
+  if(t===T.WATER||t===T.BOG)return true;
+  return hash2(tx*31,ty*17)<0.04;
+}
+
 function zoneAt(tx,ty){
-  const wx=((tx%W)+W)%W,wy=((ty%H)+H)%H;
-  return Z[zmap[wy*W+wx]]||Z[0];
+  if(inb(tx,ty)){
+    return Z[zmap[ty*W+tx]]||Z[0];
+  }
+  const d=Math.hypot(tx-W/2,ty-H/2);
+  const lv=Math.min(100,Math.floor(60+(d-320)/20));
+  return {id:'frontier',name:'Frontera Salvaje',lv:'Nivel '+lv+' · Tierras Infinitas',tile:frontierTile(tx,ty)};
 }
 function zoneIdAt(tx,ty){
-  const wx=((tx%W)+W)%W,wy=((ty%H)+H)%H;
-  return Z[zmap[wy*W+wx]]?Z[zmap[wy*W+wx]].id:'meadow';
+  if(inb(tx,ty)){
+    return Z[zmap[ty*W+tx]]?Z[zmap[ty*W+tx]].id:'meadow';
+  }
+  return 'frontier';
 }
 function solidAt(px,py){
-  const tx=((Math.floor(px/TILE)%W)+W)%W,ty=((Math.floor(py/TILE)%H)+H)%H;
-  return block[ty*W+tx]===1;
+  const tx=Math.floor(px/TILE),ty=Math.floor(py/TILE);
+  if(inb(tx,ty)){
+    return block[ty*W+tx]===1;
+  }
+  return frontierSolid(tx,ty);
 }
 function hitsWall(x,y,r){return solidAt(x-r,y-r*0.5)||solidAt(x+r,y-r*0.5)||solidAt(x-r,y+r*0.6)||solidAt(x+r,y+r*0.6)}
 function onRoad(px,py){
@@ -1994,7 +2179,7 @@ const G={time:0,worldT:0,mobs:[],npcs:[],bots:[],nodes:[],projs:[],parts:[],floa
   dlgNpc:null,dlgQuest:null,lootM:null,botChat:8,sfxOn:true,autoLoot:true,sprintToggle:false,shake:0,zoom:1,explored:new Uint8Array(GW*GH),keys:{},joy:null};
 let P=null;
 const xpNeed=l=>Math.round(45*l*(1+0.18*l));
-const ZLV={meadow:3,forest:6,hills:10,cave:13,swamp:16,desert:20,snow:25,peaks:18,palace:30,volcano:35,necropolis:38,shadowlands:46,titanpeaks:53,astralvoid:60,town:1,capital:10,bastion:8,cieno:15,oasis:19,cumbre:24,deepcave:18,abyss:28,jungle:25,desert_ruins:36,crystal_woods:45,vortex:55,dungeon_crypt:30,dungeon_frost:50};
+const ZLV={meadow:3,forest:6,hills:10,cave:13,swamp:16,desert:20,snow:25,peaks:18,palace:30,volcano:35,necropolis:38,shadowlands:46,titanpeaks:53,astralvoid:60,town:1,capital:10,bastion:8,cieno:15,oasis:19,cumbre:24,deepcave:18,abyss:28,jungle:25,desert_ruins:36,crystal_woods:45,vortex:55,dungeon_crypt:30,dungeon_frost:50,puerto:12,forja:22,frontier:60};
 
 /* ---------- Clases y habilidades ---------- */
 const CLS={
@@ -2064,8 +2249,19 @@ function recalc(){
   const c=CLS[P.cls],L=P.level;
   let atk=c.atk0+L*c.atkl,armor=0,hpb=0,crit=5;
   for(const s of SLOTS){const it=P.eq[s];if(it){atk+=it.atk||0;armor+=it.armor||0;hpb+=it.hp||0;crit+=it.crit||0}}
-  if(P.mounted&&P.mount==='wolf')crit+=8;
-  if(P.mounted&&P.mount==='bear')hpb+=Math.round((c.hp0+L*c.hpl)*0.2);
+  const mType = P.mountType || P.mount || 'horse';
+  if(P.mounted){
+    if(mType==='wolf') crit+=8;
+    else if(mType==='tiger') atk=Math.round(atk*1.15);
+    else if(mType==='drake') atk=Math.round(atk*1.20);
+    else if(mType==='ram') armor=Math.round(armor*1.25);
+    else if(mType==='panther') crit+=10;
+    else if(mType==='griffon'){ atk=Math.round(atk*1.15); armor=Math.round(armor*1.15); }
+    else if(mType==='phoenix'){ hpb+=Math.round((c.hp0+L*c.hpl)*0.15); crit+=5; }
+    else if(mType==='bear') hpb+=Math.round((c.hp0+L*c.hpl)*0.20);
+    else if(mType==='steed'){ armor=Math.round(armor*1.25); hpb+=Math.round((c.hp0+L*c.hpl)*0.10); }
+    else if(mType==='voidstalker'){ crit+=12; atk=Math.round(atk*1.10); }
+  }
   P.atk=atk;P.armor=armor;P.crit=crit;
   P.maxhp=Math.round(c.hp0+L*c.hpl+hpb);
   P.maxres=c.res==='mana'?Math.round(c.res0+L*c.resl):100;
@@ -2240,6 +2436,31 @@ function sortInv(){
 }
 const MAX_BANK_SLOTS=80,MAX_GUILD_BANK_SLOTS=80;
 let GUILD_BANK={items:[],gold:0,logs:[]};
+function saveGuildBank(){
+  try{
+    const gid=P&&P.guild?(P.guild.id||P.guild.name):'default';
+    localStorage.setItem('coa_guild_bank_'+gid,JSON.stringify(GUILD_BANK));
+    if(typeof Net!=='undefined'&&Net.sb&&P&&P.guild&&P.guild.id){
+      Net.sb.from('guilds').update({data:Object.assign({},P.guild.data||{},{guild_bank:GUILD_BANK})}).eq('id',P.guild.id).then(()=>{});
+      if(Net.ch)Net.ch.send({type:'broadcast',event:'guild_bank_sync',payload:{gid:P.guild.id,bank:GUILD_BANK}});
+    }
+  }catch(e){}
+}
+function loadGuildBank(){
+  try{
+    const gid=P&&P.guild?(P.guild.id||P.guild.name):'default';
+    const s=localStorage.getItem('coa_guild_bank_'+gid);
+    if(s)GUILD_BANK=Object.assign({items:[],gold:0,logs:[]},JSON.parse(s));
+    if(typeof Net!=='undefined'&&Net.sb&&P&&P.guild&&P.guild.id){
+      Net.sb.from('guilds').select('data').eq('id',P.guild.id).single().then(res=>{
+        if(res.data&&res.data.data&&res.data.data.guild_bank){
+          GUILD_BANK=res.data.data.guild_bank;
+          if(typeof refreshUI==='function')refreshUI();
+        }
+      });
+    }
+  }catch(e){}
+}
 function bankDepositItem(invIdx){
   if(!P||!P.bank)return;
   const it=P.inv[invIdx];if(!it)return;
@@ -2277,6 +2498,7 @@ function guildBankDepositItem(invIdx){
   const nm=it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key);
   GUILD_BANK.logs.unshift({time:Date.now(),who:P.name,text:'Depositó '+nm});
   if(GUILD_BANK.logs.length>30)GUILD_BANK.logs.pop();
+  saveGuildBank();
   sfx('coin');toast('Depositado en hermandad: '+nm);refreshUI();
 }
 function guildBankWithdrawItem(gbIdx){
@@ -2287,6 +2509,7 @@ function guildBankWithdrawItem(gbIdx){
   const nm=it.name||(ITEMS[it.key]?ITEMS[it.key].name:it.key);
   GUILD_BANK.logs.unshift({time:Date.now(),who:P.name,text:'Retiró '+nm});
   if(GUILD_BANK.logs.length>30)GUILD_BANK.logs.pop();
+  saveGuildBank();
   sfx('loot');toast('Retirado de hermandad: '+nm);refreshUI();
 }
 function guildBankDepositGold(amt){
@@ -2295,6 +2518,7 @@ function guildBankDepositGold(amt){
   P.gold-=amt;GUILD_BANK.gold=(GUILD_BANK.gold||0)+amt;
   GUILD_BANK.logs.unshift({time:Date.now(),who:P.name,text:'Depositó '+amt+' de oro'});
   if(GUILD_BANK.logs.length>30)GUILD_BANK.logs.pop();
+  saveGuildBank();
   sfx('coin');toast('Depositaste '+amt+' de oro en la hermandad');refreshUI();
 }
 function guildBankWithdrawGold(amt){
@@ -2303,6 +2527,7 @@ function guildBankWithdrawGold(amt){
   GUILD_BANK.gold-=amt;P.gold+=amt;
   GUILD_BANK.logs.unshift({time:Date.now(),who:P.name,text:'Retiró '+amt+' de oro'});
   if(GUILD_BANK.logs.length>30)GUILD_BANK.logs.pop();
+  saveGuildBank();
   sfx('coin');toast('Retiraste '+amt+' de oro de la hermandad');refreshUI();
 }
 function usePotion(prefix){
@@ -2526,7 +2751,11 @@ function startGather(n){
   if(P.cast&&P.cast.gather)return;
   const nm=n.type==='chest'?'Abriendo cofre':n.type==='herb'?'Recolectando hierba':'Extrayendo mineral';
   P.cast={ab:{name:nm},t:null,time:0,dur:n.type==='chest'?1.4:1.8,fn:()=>openNode(n),gather:true};
-  if(!(P.mounted&&P.mountType==='stag'))P.mounted=false;
+  const mType = P.mountType || P.mount || 'horse';
+  if(!(P.mounted && mType==='stag')){
+    P.mounted=false;
+    recalc();
+  }
   P.autoAtk=false;P.intent=null;
 }
 function openNode(n){
@@ -2788,9 +3017,14 @@ function mountSpeed(){
 function toggleMount(){
   if(!G.started||P.dead)return;
   if(P.level<4){toast('La montura se desbloquea en el nivel 4');return}
-  if(P.combatT>0&&!P.mounted){toast('No puedes montar en combate');return}
+  const mType = P.mountType || P.mount || 'horse';
+  if(P.combatT>0&&!P.mounted&&mType!=='stag'){toast('No puedes montar en combate');return}
   P.cast=null;P.mounted=!P.mounted;
-  if(P.mounted){burst(P.x,P.y-8,'#d9b27a',10,90);sfx('buff')}
+  if(P.mounted){
+    P.mountType = mType;
+    burst(P.x,P.y-8,'#d9b27a',10,90);sfx('buff');
+  }
+  recalc();
 }
 function dodge(){
   if(!G.started||P.dead||P.stun>0||P.dash)return;
@@ -2840,12 +3074,15 @@ const SPAWN_PLAN=[
   ['death_knight_foe','shadowlands',6,1,0],['shadow_wraith','shadowlands',6,2,50],
   ['obsidian_destroyer','titanpeaks',6,1,0],['storm_elemental','titanpeaks',6,1,0],
   ['void_reaver','astralvoid',6,1,0],
-  ['jungle_tiger','jungle',6,2,60],['jungle_serpent','jungle',6,1,0],['zul_witchdoctor','jungle',4,1,0],
-  ['cinder_golem','desert_ruins',6,1,0],['ash_stalker','desert_ruins',6,2,50],
+  ['jungle_tiger','jungle',6,2,60],['jungle_serpent','jungle',6,1,0],['zul_witchdoctor','jungle',4,1,0],['jungle_raptor','jungle',6,2,50],
+  ['cinder_golem','desert_ruins',6,1,0],['ash_stalker','desert_ruins',6,2,50],['sand_nomad','desert_ruins',5,2,50],
   ['crystal_ancient','crystal_woods',6,1,0],
   ['vortex_horror','vortex',6,1,0],['astral_chimera','vortex',5,1,0],
   ['crypt_fiend','dungeon_crypt',6,2,50],['ghoul','dungeon_crypt',6,1,0],
-  ['fskel','dungeon_frost',6,2,50],['golem','dungeon_frost',4,1,0]
+  ['fskel','dungeon_frost',6,2,50],['golem','dungeon_frost',4,1,0],
+  ['coastal_crab','puerto',6,2,50],['corsair','puerto',5,2,50],
+  ['mountain_dwarf','forja',6,2,50],['granite_golem','forja',5,1,0],
+  ['dune_viper','desert',6,2,50]
 ];
 const RARE_PLAN=[['alpha','meadow'],['chief','forest'],['grukk','hills'],['bogking','swamp'],['scorpk','desert'],['yetik','snow'],['bandit_warlord','forest']];
 function nearArea(id,tx,ty,m){
@@ -2855,17 +3092,15 @@ function nearArea(id,tx,ty,m){
 }
 function avoidFor(zone){
   return (tx,ty)=>{
-    for(const id of ['town','capital','cieno','oasis','cumbre','bastion'])if(nearArea(id,tx,ty))return true;
-    if(zone==='cave'&&Math.hypot(tx-122,ty-15)<7)return true;
-    if(zone==='cave'&&Math.abs(ty-15)<=2&&tx<111)return true;
-    if(zone==='palace'&&Math.hypot(tx-190,ty-15)<8)return true;
-    if(zone==='palace'&&Math.abs(ty-15)<=2&&tx<180)return true;
-    if(zone==='volcano'&&Math.hypot(tx-179,ty-94)<8)return true;
-    if(zone==='necropolis'&&Math.hypot(tx-73,ty-13)<7)return true;
-    if(zone==='titanpeaks'&&Math.hypot(tx-181,ty-41)<7)return true;
-    if(zone==='astralvoid'&&Math.hypot(tx-26,ty-37)<7)return true;
-    if(zone==='dungeon_crypt'&&Math.hypot(tx-65,ty-10)<6)return true;
-    if(zone==='dungeon_frost'&&Math.hypot(tx-183,ty-10)<6)return true;
+    for(const id of ['town','capital','cieno','oasis','cumbre','bastion','puerto','forja'])if(nearArea(id,tx,ty))return true;
+    if(zone==='cave'&&Math.hypot(tx-174,ty-41)<8)return true;
+    if(zone==='palace'&&Math.hypot(tx-476,ty-123)<8)return true;
+    if(zone==='volcano'&&Math.hypot(tx-448,ty-325)<8)return true;
+    if(zone==='necropolis'&&Math.hypot(tx-277,ty-83)<8)return true;
+    if(zone==='titanpeaks'&&Math.hypot(tx-467,ty-53)<8)return true;
+    if(zone==='astralvoid'&&Math.hypot(tx-56,ty-103)<8)return true;
+    if(zone==='dungeon_crypt'&&Math.hypot(tx-226,ty-113)<8)return true;
+    if(zone==='dungeon_frost'&&Math.hypot(tx-476,ty-43)<8)return true;
     return false;
   };
 }
@@ -2898,46 +3133,54 @@ function initWorldEntities(){
   makeBots();
 }
 const NPC_DEF=[
-  {id:'elara',name:'Capitana Elara',title:'Capitana de la Guardia',tx:38,ty:70,dir:1,greet:'La Guardia de Alba vela por los caminos. ¿Necesitas algo, viajero?',
+  {id:'elara',name:'Capitana Elara',title:'Capitana de la Guardia',tx:86,ty:88,dir:1,greet:'La Guardia de Alba vela por los caminos. ¿Necesitas algo, viajero?',
     look:{skin:'#e0b890',hair:'#d9b44a',hairStyle:2,body:'#3a5f9a',trim:'#d4dcec',legs:'#2a3a5a',hat:'#aab4c4',hatType:'helm',weapon:'sword',blade:'#d8dce4',shield:1,cape:'#8a2a2a',pads:'#aab4c4'}},
-  {id:'doran',name:'Doran el Herrero',title:'Herrero',tx:48,ty:70,dir:-1,shop:{kinds:['gear'],lv:[2,5,8],bags:['bag_linen','bag_leather']},greet:'Acero bueno, precio justo. Mira lo que tengo.',
+  {id:'doran',name:'Doran el Herrero',title:'Herrero de Alba',tx:96,ty:88,dir:-1,shop:{kinds:['gear'],lv:[2,5,8],bags:['bag_linen','bag_leather']},greet:'Acero bueno, precio justo. Mira lo que tengo.',
     look:{skin:'#d6a67a',hair:'#3a2a1a',hairStyle:3,beard:'#3a2a1a',body:'#6b4a2a',trim:'#8a8a8a',legs:'#3a2a1c',weapon:'hammer',apron:1}},
-  {id:'mira',name:'Mira la Alquimista',title:'Alquimista',tx:38,ty:79,dir:1,shop:{kinds:['potions'],pots:['hp1','hp2','hp3','mp1','mp2','mp3'],recipes:['rec_hp3']},greet:'Pociones frescas de esta mañana. Una gota y vuelves a la pelea.',
+  {id:'mira',name:'Mira la Alquimista',title:'Alquimista de Alba',tx:86,ty:98,dir:1,shop:{kinds:['potions'],pots:['hp1','hp2','hp3','mp1','mp2','mp3'],recipes:['rec_hp3']},greet:'Pociones frescas de esta mañana. Una gota y vuelves a la pelea.',
     look:{skin:'#e6bd98',hair:'#b04a3a',hairStyle:5,body:'#3f7a5c',trim:'#e8d9a0',legs:'#2a4a3a',hat:'#2f5a44',hatType:'hood',weapon:null}},
-  {id:'teo',name:'Teo el Guardabosques',title:'Guardabosques',tx:48,ty:78,dir:-1,greet:'El bosque cambia cuando cae la noche. Ve con ojo.',
+  {id:'teo',name:'Teo el Guardabosques',title:'Guardabosques de Alba',tx:96,ty:98,dir:-1,greet:'El bosque cambia cuando cae la noche. Ve con ojo.',
     look:{skin:'#d9b08c',hair:'#6b4a2a',hairStyle:1,body:'#58682f',trim:'#8a8a3a',legs:'#3a3a22',hat:'#3a4420',hatType:'hood',weapon:'bow',cape:'#3a4420'}},
-  {id:'valen',name:'Anciano Valen',title:'Sabio de Alba',tx:43,ty:68,dir:1,greet:'He visto cuatro generaciones de Alba. Esta quizá sea la que lo cambie todo.',
+  {id:'valen',name:'Anciano Valen',title:'Sabio de Alba',tx:91,ty:85,dir:1,greet:'He visto cuatro generaciones de Alba. Esta quizá sea la que lo cambie todo.',
     look:{skin:'#e0b890',hair:'#eaeaea',hairStyle:2,beard:'#eaeaea',body:'#5a3f8a',trim:'#d9b44a',legs:'#3a2a5a',hat:'#3a2a5a',hatType:'pointy',weapon:'staff',orb:'#c9a6ff'}},
-  {id:'aurelius',name:'Comandante Aurelius',title:'Comandante de Astra',tx:107,ty:59,dir:1,greet:'Bienvenido a la Gran Ciudad de Astra. Aquí se forjan las leyendas del imperio.',
+  {id:'aurelius',name:'Comandante Aurelius',title:'Comandante de Astra',tx:258,ty:195,dir:1,greet:'Bienvenido a la Gran Ciudad de Astra. Aquí se forjan las leyendas del imperio.',
     look:{skin:'#e0b890',hair:'#eaeaea',hairStyle:3,beard:'#eaeaea',body:'#243f70',trim:'#ffd700',legs:'#1c2b4d',hat:'#e0d0a0',hatType:'crown',weapon:'sword',blade:'#ffd700',shield:1,cape:'#7a1a1a',pads:'#ffd700'}},
-  {id:'vane',name:'Lord Mariscal Vane',title:'Mariscal de Campaña',tx:108,ty:62,dir:1,greet:'El Imperio de Astra enfrenta amenazas en todos sus frentes. ¿Estás listo para las misiones de élite?',
+  {id:'vane',name:'Lord Mariscal Vane',title:'Mariscal de Campaña',tx:260,ty:198,dir:1,greet:'El Imperio de Astra enfrenta amenazas en todos sus frentes. ¿Estás listo para las misiones de élite?',
     look:{skin:'#d9b08c',hair:'#333',hairStyle:2,beard:'#333',body:'#5a1a1a',trim:'#ffd700',legs:'#242424',hat:'#ffd700',hatType:'crown',weapon:'sword',blade:'#ffd700',shield:1,cape:'#8a1818',pads:'#ffd700'}},
-  {id:'lyra',name:'Erudita Suprema Lyra',title:'Guardiana del Telar Astral',tx:114,ty:72,dir:-1,greet:'Los hilos de la realidad vibran con caos. Los secretos del Vacío Astral solo son para los más valientes.',
+  {id:'lyra',name:'Erudita Suprema Lyra',title:'Guardiana del Telar Astral',tx:268,ty:206,dir:-1,greet:'Los hilos de la realidad vibran con caos. Los secretos del Vacío Astral solo son para los más valientes.',
     look:{skin:'#ebd0b5',hair:'#70d6ff',hairStyle:5,body:'#32184e',trim:'#70d6ff',legs:'#201032',hat:'#70d6ff',hatType:'horns',weapon:'staff',orb:'#70d6ff',cape:'#4a287a'}},
-  {id:'arnold',name:'Banquero Arnold',title:'Custodio de la Bóveda Imperial',tx:97,ty:76,dir:1,greet:'Tus posesiones y oro estarán más seguros aquí que en cualquier castillo. ¿Deseas acceder a tu bóveda o al banco de hermandad?',
+  {id:'arnold',name:'Banquero Arnold',title:'Custodio de la Bóveda Imperial',tx:248,ty:208,dir:1,greet:'Tus posesiones y oro estarán más seguros aquí que en cualquier castillo. ¿Deseas acceder a tu bóveda o al banco de hermandad?',
     look:{skin:'#d6a67a',hair:'#6b4a2a',hairStyle:3,beard:'#6b4a2a',body:'#2e4a38',trim:'#ffd700',legs:'#1c2e22',hat:'#ffd700',hatType:'beret',weapon:null}},
-  {id:'barber',name:'Fígaro el Estilista',title:'Maestro de Apariencia y Títulos',tx:93,ty:60,dir:1,greet:'¡Un campeón legendario debe lucir impecable! Siéntate y cambiaremos tu peinado, tinte o título honorífico.',
+  {id:'barber',name:'Fígaro el Estilista',title:'Maestro de Apariencia y Títulos',tx:245,ty:194,dir:1,greet:'¡Un campeón legendario debe lucir impecable! Siéntate y cambiaremos tu peinado, tinte o título honorífico.',
     look:{skin:'#f0c8a0',hair:'#e04080',hairStyle:4,body:'#7a2850',trim:'#ffd700',legs:'#4a1830',hat:null,weapon:null}},
-  {id:'board_rank',name:'Monumento de la Fama',title:'Tablón de Clasificaciones',tx:106,ty:64,dir:1,greet:'Aquí están esculpidos en oro los nombres de los mayores héroes y las hermandades más ilustres de Astra.',
+  {id:'board_rank',name:'Monumento de la Fama',title:'Tablón de Clasificaciones',tx:256,ty:200,dir:1,greet:'Aquí están esculpidos en oro los nombres de los mayores héroes y las hermandades más ilustres de Astra.',
     look:{skin:'#d8dce4',hair:'#8a94a6',hairStyle:1,body:'#4a5568',trim:'#ffd700',legs:'#2d3748',hat:null,weapon:'sword',blade:'#ffd700'}},
-  {id:'seraphina',name:'Archimaga Seraphina',title:'Gran Maestra Arcana',tx:116,ty:75,dir:-1,shop:{kinds:['potions'],pots:['hp3','hp4','hp5','mp3','mp4','mp5'],recipes:['rec_hp4','rec_hp5','rec_elixir_atk','rec_elixir_armor']},greet:'El Telar resuena con un poder antiguo. ¿Deseas elixires de la más alta pureza?',
+  {id:'seraphina',name:'Archimaga Seraphina',title:'Gran Maestra Arcana',tx:270,ty:210,dir:-1,shop:{kinds:['potions'],pots:['hp3','hp4','hp5','mp3','mp4','mp5'],recipes:['rec_hp4','rec_hp5','rec_elixir_atk','rec_elixir_armor']},greet:'El Telar resuena con un poder antiguo. ¿Deseas elixires de la más alta pureza?',
     look:{skin:'#ebd0b5',hair:'#c7a0ff',hairStyle:2,body:'#5c2850',trim:'#ffd700',legs:'#381830',hat:'#5c2850',hatType:'horns',weapon:'staff',orb:'#c7a0ff',cape:'#24183a'}},
-  {id:'valerius',name:'Maestro Valerius',title:'Maestro de Hermandades',tx:90,ty:75,dir:1,greet:'Aquí se fundan y gestionan las hermandades de Astra. ¡Únete a otros campeones!',
+  {id:'valerius',name:'Maestro Valerius',title:'Maestro de Hermandades',tx:244,ty:210,dir:1,greet:'Aquí se fundan y gestionan las hermandades de Astra. ¡Únete a otros campeones!',
     look:{skin:'#d6a67a',hair:'#6a4a2a',hairStyle:1,beard:'#6a4a2a',body:'#1e4a30',trim:'#d9b44a',legs:'#183824',hat:'#b8905a',hatType:'beret',weapon:'sword',blade:'#d8dce4',shield:1}},
-  {id:'kaelen',name:'Maestro Kaelen',title:'Armero Imperial',tx:119,ty:56,dir:-1,shop:{kinds:['gear'],lv:[12,16,20,30,40],recipes:['rec_sword_rare','rec_chest_epic'],bags:['bag_rune','bag_astral']},greet:'Las mejores aleaciones de mithril y obsidiana para los héroes del reino.',
+  {id:'kaelen',name:'Maestro Kaelen',title:'Armero Imperial',tx:272,ty:192,dir:-1,shop:{kinds:['gear'],lv:[12,16,20,30,40],recipes:['rec_sword_rare','rec_chest_epic'],bags:['bag_rune','bag_astral']},greet:'Las mejores aleaciones de mithril y obsidiana para los héroes del reino.',
     look:{skin:'#cfa075',hair:'#333',hairStyle:3,beard:'#333',body:'#482e22',trim:'#ffd700',legs:'#2c1d16',weapon:'hammer',apron:1}},
-  {id:'nyx',name:'Hechicera Nyx',title:'Guardiana del Cieno',tx:33,ty:130,dir:1,greet:'El pantano susurra por las noches. No todo lo que se mueve entre la niebla es amigo.',
+  {id:'nyx',name:'Hechicera Nyx',title:'Guardiana del Cieno',tx:248,ty:310,dir:1,greet:'El pantano susurra por las noches. No todo lo que se mueve entre la niebla es amigo.',
     look:{skin:'#c8d8c0',hair:'#7a3a8a',hairStyle:2,body:'#3b5a4a',trim:'#9bff5a',legs:'#243a30',hat:'#2a4a3a',hatType:'pointy',weapon:'staff',orb:'#9bff5a'}},
-  {id:'bram',name:'Bram el Mercader',title:'Mercader del Cieno',tx:39,ty:133,dir:-1,shop:{kinds:['potions','gear'],pots:['hp2','hp3','hp4','mp2','mp3','mp4'],lv:[10,12,14],bags:['bag_leather','bag_silk']},greet:'Llevo mercancía de todas partes. Tú pones el oro, yo el resto.',
+  {id:'bram',name:'Bram el Mercader',title:'Mercader del Cieno',tx:256,ty:312,dir:-1,shop:{kinds:['potions','gear'],pots:['hp2','hp3','hp4','mp2','mp3','mp4'],lv:[10,12,14],bags:['bag_leather','bag_silk']},greet:'Llevo mercancía de todas partes. Tú pones el oro, yo el resto.',
     look:{skin:'#d6a67a',hair:'#4a3a2a',hairStyle:1,beard:'#4a3a2a',body:'#7a5a2a',trim:'#d9b44a',legs:'#3a2a1a',hat:'#6a4a1a',hatType:'bandana',weapon:null}},
-  {id:'zahir',name:'Capitán Zahir',title:'Capitán de caravanas',tx:157,ty:124,dir:1,greet:'El sol en estas dunas no perdona. Bebe, y mantén la espada a mano.',
+  {id:'zahir',name:'Capitán Zahir',title:'Capitán de Caravanas',tx:152,ty:292,dir:1,greet:'El sol en estas dunas no perdona. Bebe, y mantén la espada a mano.',
     look:{skin:'#b98a5a',hair:'#111',hairStyle:3,beard:'#111',body:'#2e6fa0',trim:'#f0d070',legs:'#1c3a58',hat:'#e8dcc0',hatType:'turban',weapon:'sword',blade:'#d8dce4',shield:1,cape:'#c0502e'}},
-  {id:'safiya',name:'Safiya la Mercadora',title:'Mercadora del Oasis',tx:163,ty:124,dir:-1,shop:{kinds:['potions','gear'],pots:['hp3','hp4','mp3','mp4'],lv:[14,16,18],recipes:['rec_neck_astral','rec_trinket_phoenix'],bags:['bag_silk','bag_rune']},greet:'Seda, especias y acero. ¿Qué te hace falta, viajero?',
+  {id:'safiya',name:'Safiya la Mercadora',title:'Mercadora del Oasis',tx:160,ty:294,dir:-1,shop:{kinds:['potions','gear'],pots:['hp3','hp4','mp3','mp4'],lv:[14,16,18],recipes:['rec_neck_astral','rec_trinket_phoenix'],bags:['bag_silk','bag_rune']},greet:'Seda, especias y acero. ¿Qué te hace falta, viajero?',
     look:{skin:'#c9966a',hair:'#2a1c12',hairStyle:5,body:'#7a3a8a',trim:'#f0d070',legs:'#4a2458',hat:'#e8dcc0',hatType:'hood',weapon:null}},
-  {id:'bruna',name:'Mariscal Bruna',title:'Mariscal de las Cumbres',tx:153,ty:41,dir:1,greet:'Aquí el invierno no es una estación: es un enemigo. Pelea o vete.',
+  {id:'bruna',name:'Mariscal Bruna',title:'Mariscal de las Cumbres',tx:432,ty:50,dir:1,greet:'Aquí el invierno no es una estación: es un enemigo. Pelea o vete.',
     look:{skin:'#e0b8a0',hair:'#c8d4e0',hairStyle:5,body:'#4a6a8a',trim:'#e8f2fc',legs:'#2a3f58',hat:'#bfc8d4',hatType:'helm',weapon:'axe',blade:'#cfd8e4',shield:1,cape:'#2f5a9a',pads:'#bfc8d4'}},
-  {id:'ulf',name:'Ulf el Peletero',title:'Mercader de las Cumbres',tx:159,ty:41,dir:-1,shop:{kinds:['potions','gear'],pots:['hp3','hp4','mp3','mp4'],lv:[17,19,21],bags:['bag_leather','bag_silk']},greet:'Abrígate. Y compra algo, que el frío da hambre.',
-    look:{skin:'#d9b08c',hair:'#8a5a2a',hairStyle:1,beard:'#8a5a2a',body:'#8a5a3a',trim:'#f0f4f8',legs:'#4a3020',hat:'#e8eef4',hatType:'hood',weapon:null,fur:1}}
+  {id:'ulf',name:'Ulf el Peletero',title:'Mercader de las Cumbres',tx:440,ty:52,dir:-1,shop:{kinds:['potions','gear'],pots:['hp3','hp4','mp3','mp4'],lv:[17,19,21],bags:['bag_leather','bag_silk']},greet:'Abrígate. Y compra algo, que el frío da hambre.',
+    look:{skin:'#d9b08c',hair:'#8a5a2a',hairStyle:1,beard:'#8a5a2a',body:'#8a5a3a',trim:'#f0f4f8',legs:'#4a3020',hat:'#e8eef4',hatType:'hood',weapon:null,fur:1}},
+  {id:'marinero_garrick',name:'Capitán Garrick',title:'Viejo Lobo de Mar',tx:92,ty:212,dir:1,greet:'¡Por las olas de Astra! El mar austral guarda riquezas incalculables para quien no tema a los corsarios.',
+    look:{skin:'#d6a67a',hair:'#4a4a4a',hairStyle:3,beard:'#4a4a4a',body:'#243a58',trim:'#d9b44a',legs:'#182438',hat:'#182438',hatType:'beret',weapon:'sword',blade:'#d8dce4',cape:'#3a5a7a'}},
+  {id:'lonja_elena',name:'Elena de la Lonja',title:'Maestra Pescadora y Provisiones',tx:102,ty:214,dir:-1,shop:{kinds:['potions','gear'],pots:['hp2','hp3','hp4','mp2','mp3','mp4'],lv:[12,15,18],bags:['bag_leather','bag_silk']},greet:'Pescado fresco de alta mar y provisiones saladas para travesías largas.',
+    look:{skin:'#f0c8a0',hair:'#8a4a2a',hairStyle:4,body:'#3a6a58',trim:'#ffd700',legs:'#203a30',hat:'#2a4a3a',hatType:'hood',weapon:null}},
+  {id:'maestro_thorin',name:'Maestro Thorin',title:'Gran Forjador de Runas',tx:432,ty:172,dir:1,shop:{kinds:['gear'],lv:[20,25,32,40],recipes:['rec_chest_epic','rec_sword_rare'],bags:['bag_rune','bag_astral']},greet:'El fuego de Forjaférrea nunca se apaga. Solo templamos el acero más recio del continente.',
+    look:{skin:'#d6a67a',hair:'#9a3a1a',hairStyle:3,beard:'#9a3a1a',body:'#582a1a',trim:'#ffd700',legs:'#381810',hat:'#707884',hatType:'helm',weapon:'hammer',apron:1,pads:'#707884'}},
+  {id:'fundidora_hilda',name:'Fundidora Hilda',title:'Maestra de Fundición y Aleaciones',tx:442,ty:174,dir:-1,shop:{kinds:['potions','gear'],pots:['hp3','hp4','hp5','mp3','mp4','mp5'],lv:[22,28,35],recipes:['rec_elixir_armor']},greet:'Mithril puro, obsidiana fundida y esencias ígneas. ¿Qué lingotes buscas?',
+    look:{skin:'#ebd0b5',hair:'#2a2a2a',hairStyle:5,body:'#4a2820',trim:'#ff9f43',legs:'#2a1810',hat:'#2a1810',hatType:'hood',weapon:null,pads:'#ff9f43'}}
 ];
 function inSafe(e){const z=zoneAt(Math.floor(e.x/TILE),Math.floor(e.y/TILE));return !!z.safe}
 function moveEnt(e,dx,dy,r){
@@ -3966,22 +4209,36 @@ function bakeTile(g,x,y,px,py){
   const d=deco[i];
   if(d>=20)groundDeco(g,d,px,py,x,y);
 }
+function bakeFrontierTile(g,x,y,px,py){
+  const t=typeof frontierTile==='function'?frontierTile(x,y):T.WATER;
+  const col=TCOL[t]||'#0f172a';
+  g.fillStyle=col;
+  g.fillRect(px,py,TILE,TILE);
+  if(t===T.DIRT||t===T.MUD||t===T.SAND){
+    g.fillStyle='rgba(0,0,0,0.06)';
+    g.fillRect(px+4,py+4,8,8);
+  }else if(t===T.SNOW||t===T.ICE){
+    g.fillStyle='rgba(255,255,255,0.15)';
+    g.fillRect(px+2,py+2,12,12);
+  }
+}
 function bakeChunk(a,b){
   const c=document.createElement('canvas');c.width=CPX;c.height=CPX;
   const g=c.getContext('2d'),x0=a*CK,y0=b*CK;
   for(let ty=0;ty<CK;ty++)for(let tx=0;tx<CK;tx++){
-    const x=x0+tx,y=y0+ty;if(!inb(x,y))continue;
-    bakeTile(g,x,y,tx*TILE,ty*TILE);
+    const x=x0+tx,y=y0+ty;
+    if(inb(x,y))bakeTile(g,x,y,tx*TILE,ty*TILE);
+    else bakeFrontierTile(g,x,y,tx*TILE,ty*TILE);
   }
   return c;
 }
 function getChunk(a,b){
-  const k=b*64+a;let c=chunks.get(k);
+  const k=a+','+b;let c=chunks.get(k);
   if(c){c.t=G.time;return c.cv}
   c={cv:bakeChunk(a,b),t:G.time};chunks.set(k,c);
-  if(chunks.size>140){
+  if(chunks.size>200){
     const arr=Array.from(chunks.entries()).sort((p,q)=>p[1].t-q[1].t);
-    for(let i=0;i<40;i++)chunks.delete(arr[i][0]);
+    for(let i=0;i<60;i++)chunks.delete(arr[i][0]);
   }
   return c.cv;
 }
@@ -4270,33 +4527,202 @@ function disc(g,x,y,r,fill,st){
   if(st!==false){g.strokeStyle=OUT;g.lineWidth=1;g.stroke()}
 }
 
-/* ---------- Montura básica: Caballo Real ---------- */
-function drawHorse(g,t,mv,fast){
-  const ph=mv?t*(fast?16:12):0,c1='#8a5a32',c2='#5a3a1e';
-  g.fillStyle='rgba(0,0,0,0.28)';g.beginPath();g.ellipse(0,1,19,5,0,0,6.283);g.fill();
-  const leg=(x,s,col)=>{
-    const a=Math.sin(ph+s)*(mv?6:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
-    lim(g,x,-13,x+a,-6-l,3.6,col);lim(g,x+a,-6-l,x+a*1.2,-0.5-l*0.4,3,col);
-    rr(g,x+a*1.2-2,-2-l*0.4,4.4,2.6,1,'#2a1c10');
-  };
-  leg(-11,0,c2);leg(10,Math.PI,c2);
-  // cola
-  g.strokeStyle=OUT;g.lineWidth=5.2;g.beginPath();g.moveTo(-15,-20);g.quadraticCurveTo(-24,-14+Math.sin(ph)*2,-22,-3);g.stroke();
-  g.strokeStyle='#2a1c10';g.lineWidth=3.4;g.stroke();
-  // cuerpo
-  g.fillStyle=c1;g.beginPath();g.ellipse(0,-17,16,8,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1.1;g.stroke();
-  g.fillStyle='rgba(255,230,190,0.22)';g.beginPath();g.ellipse(-1,-20,11,3.4,0,0,6.283);g.fill();
-  // cuello y cabeza
-  poly(g,[10,-22,17,-34,23,-33,17,-18],c1);
-  poly(g,[16,-34,26,-34,31,-26,29,-23,22,-26],c1);
-  disc(g,28.5,-25,1.4,'#1a1008',false);
-  g.fillStyle='#2a1c10';g.beginPath();g.moveTo(15,-36);g.quadraticCurveTo(9,-30,10,-22);g.lineTo(13,-24);g.quadraticCurveTo(13,-30,17,-34);g.fill();
-  poly(g,[18,-34,19,-39,21.5,-34],c1);
-  disc(g,22,-31.5,1.1,'#1a1008',false);
-  leg(-8,Math.PI,c1);leg(13,0,c1);
-  // silla
-  rr(g,-7,-26,14,5,2,'#7a2a22');rr(g,-8,-22,16,2.4,1,'#d9b44a',false);
+/* ---------- Monturas: Sistema visual completo (11 Modelos) ---------- */
+function drawMount(g,t,mv,fast,mId){
+  mId=mId||'horse';
+  const ph=mv?t*(fast?16:12):0;
+  
+  if(mId==='wolf'){
+    // LOBO HUARGO DE LAS CUMBRES
+    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
+    const wc1='#4f5564',wc2='#343a47';
+    const leg=(x,s,col)=>{
+      const a=Math.sin(ph+s)*(mv?7:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
+      lim(g,x,-12,x+a,-5-l,3.5,col);lim(g,x+a,-5-l,x+a*1.2,-0.5-l*0.4,2.8,col);
+      rr(g,x+a*1.2-2,-2-l*0.4,4,2.5,1,'#181a20');
+    };
+    leg(-10,0,wc2);leg(10,Math.PI,wc2);
+    g.strokeStyle=wc1;g.lineWidth=4.5;g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-22,-12+Math.sin(ph)*3,-24,-2);g.stroke();
+    g.fillStyle=wc1;g.beginPath();g.ellipse(0,-16,16,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    poly(g,[10,-18,18,-28,26,-26,20,-14],wc1);
+    poly(g,[16,-28,28,-26,30,-20,22,-18],wc1);
+    poly(g,[16,-28,17,-35,21,-28],wc2);
+    disc(g,24,-24,1.4,'#4ae0ff',false);
+    leg(-7,Math.PI,wc1);leg(12,0,wc1);
+  } else if(mId==='tiger'){
+    // TIGRE DIENTES DE SABLE
+    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,19,5.5,0,0,6.283);g.fill();
+    const tc1='#d9882a',tc2='#9c5a14';
+    const leg=(x,s,col)=>{
+      const a=Math.sin(ph+s)*(mv?6.5:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
+      lim(g,x,-12,x+a,-5-l,4,col);lim(g,x+a,-5-l,x+a*1.2,-0.5-l*0.4,3.2,col);
+      rr(g,x+a*1.2-2,-2-l*0.4,4.2,2.5,1,'#1a1005');
+    };
+    leg(-10,0,tc2);leg(10,Math.PI,tc2);
+    g.strokeStyle=tc1;g.lineWidth=3.8;g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-24,-18+Math.sin(ph)*2,-22,-6);g.stroke();
+    g.fillStyle=tc1;g.beginPath();g.ellipse(0,-16,17,7.5,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    g.strokeStyle='rgba(0,0,0,0.4)';g.lineWidth=1.5;
+    g.beginPath();g.moveTo(-6,-20);g.lineTo(-4,-12);g.moveTo(0,-20);g.lineTo(2,-12);g.moveTo(6,-20);g.lineTo(8,-12);g.stroke();
+    poly(g,[10,-18,17,-28,26,-26,20,-14],tc1);
+    disc(g,23,-22,5,tc1);
+    g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(25,-20);g.lineTo(26,-13);g.stroke();
+    disc(g,23,-24,1.3,'#ffe040',false);
+    leg(-7,Math.PI,tc1);leg(12,0,tc1);
+  } else if(mId==='drake'){
+    // DRACO DE FUEGO CARMESÍ
+    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,16,5,0,0,6.283);g.fill();
+    const dc1='#d94a28',dc2='#8a2410';
+    g.fillStyle=dc1;g.beginPath();g.ellipse(0,-16,15,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    g.strokeStyle=dc2;g.lineWidth=4;g.beginPath();g.moveTo(-14,-15);g.quadraticCurveTo(-24,-12+Math.sin(ph)*3,-26,-18);g.stroke();
+    const wFlap=Math.sin(t*8)*12;
+    poly(g,[-4,-20,8,-36+wFlap,18,-20],'#ff804a');
+    g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    poly(g,[10,-18,20,-28,26,-22,18,-15],dc1);
+    g.strokeStyle='#ffcf40';g.lineWidth=2;g.beginPath();g.moveTo(18,-28);g.lineTo(14,-36);g.stroke();
+    disc(g,22,-24,1.4,'#ffe840',false);
+    lim(g,-8,-12,-8,-2,3,dc2);lim(g,8,-12,8,-2,3,dc2);
+  } else if(mId==='stag'){
+    // CIERVO ASTRAL ESPECTRAL
+    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
+    const sc='#4a7c59',sg='#78d596';
+    lim(g,-8,-12,-8,-2,3,'#2d4c36');lim(g,8,-12,8,-2,3,'#2d4c36');
+    g.fillStyle=sc;g.beginPath();g.ellipse(0,-16,15,6.5,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    g.strokeStyle=sg;g.lineWidth=2;g.beginPath();
+    g.moveTo(18,-27);g.lineTo(15,-38);g.lineTo(11,-35);g.moveTo(15,-38);g.lineTo(20,-42);
+    g.stroke();
+    poly(g,[10,-18,18,-27,24,-24,18,-15],sc);
+    disc(g,20,-24,1.3,'#b0ffb0',false);
+    lim(g,-6,-12,-6,-2,3,'#2d4c36');lim(g,10,-12,10,-2,3,'#2d4c36');
+  } else if(mId==='ram'){
+    // CARNERO DE GUERRA BLINDADO
+    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
+    const rc1='#d8e4ee',rc2='#a8b8c8';
+    lim(g,-9,-12,-9,-2,3.5,'#3a3a40');lim(g,9,-12,9,-2,3.5,'#3a3a40');
+    g.fillStyle=rc1;g.beginPath();g.ellipse(0,-16,16,8.5,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    poly(g,[10,-18,18,-26,24,-22,18,-14],rc2);
+    g.strokeStyle='#8a6a40';g.lineWidth=3;g.beginPath();g.arc(17,-22,6,Math.PI*0.3,Math.PI*1.8);g.stroke();
+    disc(g,20,-22,1.3,'#222',false);
+    lim(g,-6,-12,-6,-2,3.5,'#3a3a40');lim(g,11,-12,11,-2,3.5,'#3a3a40');
+  } else if(mId==='panther'){
+    // PANTERA SOMBRÍA DE ÉBANO
+    g.fillStyle='rgba(0,0,0,0.35)';g.beginPath();g.ellipse(0,1,19,5,0,0,6.283);g.fill();
+    const pc1='#1a1824',pc2='#0f0e16';
+    const leg=(x,s,col)=>{
+      const a=Math.sin(ph+s)*(mv?7:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
+      lim(g,x,-12,x+a,-5-l,3.6,col);lim(g,x+a,-5-l,x+a*1.2,-0.5-l*0.4,2.8,col);
+      rr(g,x+a*1.2-2,-2-l*0.4,4,2.5,1,'#08080c');
+    };
+    leg(-10,0,pc2);leg(10,Math.PI,pc2);
+    g.strokeStyle=pc1;g.lineWidth=3.8;g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-24,-14+Math.sin(ph)*3,-22,-4);g.stroke();
+    g.fillStyle=pc1;g.beginPath();g.ellipse(0,-16,17,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    poly(g,[10,-18,18,-28,26,-26,20,-14],pc1);
+    disc(g,23,-24,1.4,'#c084fc',false);
+    leg(-7,Math.PI,pc1);leg(12,0,pc1);
+  } else if(mId==='griffon'){
+    // GRIFO IMPERIAL DORADO
+    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
+    const gc1='#e6b84a',gc2='#9a782a';
+    lim(g,-9,-12,-9,-2,3.5,gc2);lim(g,9,-12,9,-2,3.5,'#b88a24');
+    g.fillStyle=gc1;g.beginPath();g.ellipse(0,-16,16,8,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    const wFlap=Math.sin(t*7.5)*11;
+    poly(g,[-5,-20,6,-36+wFlap,18,-20],'#f3d078');
+    g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
+    poly(g,[10,-18,18,-28,26,-24,18,-15],gc1);
+    poly(g,[24,-26,30,-22,23,-20],'#ffd700'); // pico
+    disc(g,22,-24,1.4,'#1a1005',false);
+    lim(g,-6,-12,-6,-2,3.5,gc2);lim(g,11,-12,11,-2,3.5,'#b88a24');
+  } else if(mId==='phoenix'){
+    // FÉNIX RENACIDO CELESTIAL
+    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,17,5,0,0,6.283);g.fill();
+    const fc1='#ff5722',fc2='#ff9800';
+    g.fillStyle=fc1;g.beginPath();g.ellipse(0,-17,15,7.5,0,0,6.283);g.fill();
+    const wFlap=Math.sin(t*9)*13;
+    poly(g,[-6,-20,8,-39+wFlap,20,-20],fc2);
+    g.strokeStyle='#ffe600';g.lineWidth=1.2;g.stroke();
+    poly(g,[10,-19,19,-30,27,-25,18,-16],fc1);
+    poly(g,[25,-27,31,-23,24,-21],'#ffd700');
+    disc(g,23,-25,1.5,'#fff',false);
+    g.strokeStyle=fc2;g.lineWidth=2.5;
+    g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-26,-22,-28,-10+Math.sin(ph)*3);g.stroke();
+    lim(g,-7,-12,-7,-2,2.8,'#d84315');lim(g,8,-12,8,-2,2.8,'#d84315');
+  } else if(mId==='bear'){
+    // OSO COLOSAL ACORAZADO
+    g.fillStyle='rgba(0,0,0,0.35)';g.beginPath();g.ellipse(0,1,20,6,0,0,6.283);g.fill();
+    const bc1='#4a3020',bc2='#2e1c12';
+    const leg=(x,s,col)=>{
+      const a=Math.sin(ph+s)*(mv?5.5:0),l=Math.max(0,Math.cos(ph+s))*(mv?2.5:0);
+      lim(g,x,-12,x+a,-5-l,5,col);lim(g,x+a,-5-l,x+a*1.2,-0.5-l*0.4,4.2,col);
+      rr(g,x+a*1.2-3,-2-l*0.4,5.4,3,1.2,'#1a100a');
+    };
+    leg(-10,0,bc2);leg(10,Math.PI,bc2);
+    g.fillStyle=bc1;g.beginPath();g.ellipse(0,-16,18,9.5,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1.2;g.stroke();
+    // Placas de armadura con remaches
+    rr(g,-8,-22,16,10,2,'#707884');
+    disc(g,-5,-20,1,'#ffd700',false);disc(g,5,-20,1,'#ffd700',false);
+    disc(g,-5,-14,1,'#ffd700',false);disc(g,5,-14,1,'#ffd700',false);
+    // Cabeza masiva
+    poly(g,[10,-18,17,-28,26,-24,20,-12],bc1);
+    disc(g,22,-22,4.5,bc1);
+    disc(g,16,-28,2.2,bc2); // oreja
+    disc(g,23,-24,1.3,'#111',false); // ojo
+    leg(-7,Math.PI,bc1);leg(12,0,bc1);
+  } else if(mId==='steed'){
+    // CORCEL DEL OCASO VIOLETA
+    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,19,5,0,0,6.283);g.fill();
+    const sc1='#1e1628',sc2='#120c1a';
+    const leg=(x,s,col)=>{
+      const a=Math.sin(ph+s)*(mv?6:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
+      lim(g,x,-13,x+a,-6-l,3.6,col);lim(g,x+a,-6-l,x+a*1.2,-0.5-l*0.4,3,col);
+      rr(g,x+a*1.2-2,-2-l*0.4,4.4,2.6,1,'#a855f7');
+    };
+    leg(-11,0,sc2);leg(10,Math.PI,sc2);
+    // Cola espectral violeta
+    g.strokeStyle='#a855f7';g.lineWidth=3.8;g.beginPath();g.moveTo(-15,-20);g.quadraticCurveTo(-25,-14+Math.sin(ph)*2,-23,-3);g.stroke();
+    g.fillStyle=sc1;g.beginPath();g.ellipse(0,-17,16,8,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1.1;g.stroke();
+    // Armadura de placas del ocaso
+    rr(g,-7,-25,14,5,2,'#4c1d95');
+    // Crin brillante violeta
+    g.fillStyle='#c084fc';g.beginPath();g.moveTo(15,-36);g.quadraticCurveTo(9,-30,10,-22);g.lineTo(13,-24);g.quadraticCurveTo(13,-30,17,-34);g.fill();
+    poly(g,[10,-22,17,-34,23,-33,17,-18],sc1);
+    poly(g,[16,-34,26,-34,31,-26,29,-23,22,-26],sc1);
+    disc(g,28.5,-25,1.4,'#c084fc',false);
+    leg(-8,Math.PI,sc1);leg(13,0,sc1);
+  } else if(mId==='voidstalker'){
+    // ACECHADOR DEL VACÍO
+    g.fillStyle='rgba(0,0,0,0.35)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
+    const vc1='#0b0614',vg='#9333ea';
+    g.fillStyle=vc1;g.beginPath();g.ellipse(0,-16,16,7,0,0,6.283);g.fill();g.strokeStyle='#7c3aed';g.lineWidth=1.2;g.stroke();
+    const wFlap=Math.sin(t*8.5)*12;
+    poly(g,[-5,-20,8,-38+wFlap,20,-20],vg);
+    poly(g,[10,-18,20,-28,26,-22,18,-15],vc1);
+    g.strokeStyle='#c084fc';g.lineWidth=2;g.beginPath();g.moveTo(18,-28);g.lineTo(13,-36);g.stroke();
+    disc(g,22,-24,1.4,'#f43f5e',false);
+    lim(g,-8,-12,-8,-2,3.2,'#1a0c20');lim(g,8,-12,8,-2,3.2,'#1a0c20');
+  } else {
+    // CORCEL DE ALBA (BÁSICO)
+    const c1='#8a5a32',c2='#5a3a1e';
+    g.fillStyle='rgba(0,0,0,0.28)';g.beginPath();g.ellipse(0,1,19,5,0,0,6.283);g.fill();
+    const leg=(x,s,col)=>{
+      const a=Math.sin(ph+s)*(mv?6:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
+      lim(g,x,-13,x+a,-6-l,3.6,col);lim(g,x+a,-6-l,x+a*1.2,-0.5-l*0.4,3,col);
+      rr(g,x+a*1.2-2,-2-l*0.4,4.4,2.6,1,'#2a1c10');
+    };
+    leg(-11,0,c2);leg(10,Math.PI,c2);
+    g.strokeStyle=OUT;g.lineWidth=5.2;g.beginPath();g.moveTo(-15,-20);g.quadraticCurveTo(-24,-14+Math.sin(ph)*2,-22,-3);g.stroke();
+    g.strokeStyle='#2a1c10';g.lineWidth=3.4;g.stroke();
+    g.fillStyle=c1;g.beginPath();g.ellipse(0,-17,16,8,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1.1;g.stroke();
+    g.fillStyle='rgba(255,230,190,0.22)';g.beginPath();g.ellipse(-1,-20,11,3.4,0,0,6.283);g.fill();
+    poly(g,[10,-22,17,-34,23,-33,17,-18],c1);
+    poly(g,[16,-34,26,-34,31,-26,29,-23,22,-26],c1);
+    disc(g,28.5,-25,1.4,'#1a1008',false);
+    g.fillStyle='#2a1c10';g.beginPath();g.moveTo(15,-36);g.quadraticCurveTo(9,-30,10,-22);g.lineTo(13,-24);g.quadraticCurveTo(13,-30,17,-34);g.fill();
+    poly(g,[18,-34,19,-39,21.5,-34],c1);
+    disc(g,22,-31.5,1.1,'#1a1008',false);
+    leg(-8,Math.PI,c1);leg(13,0,c1);
+    rr(g,-7,-26,14,5,2,'#7a2a22');rr(g,-8,-22,16,2.4,1,'#d9b44a',false);
+  }
 }
+const drawHorse=(g,t,mv,fast)=>drawMount(g,t,mv,fast,(P&&(P.mountType||P.mount))||'horse');
 
 /* ---------- Dibujado de Armas Detalladas ---------- */
 function weaponDraw(g,hx,hy,wa,L,bowFix){
@@ -4523,10 +4949,15 @@ function drawHuman(g,x,y,L,o){
   const sc=o.scale||1,dir=o.dir||1,t=o.t||0,mv=!!o.moving,ph=mv?t*(o.fast?13:9):0,mounted=!!o.mounted;
   g.save();g.translate(x,y);g.scale(sc*dir,sc);
   if(o.rollA){g.translate(0,-10);g.rotate(o.rollA);g.translate(0,10)}
+  if(o.dance>0){
+    const da=Math.sin(t*14)*0.22;
+    g.rotate(da);
+    g.translate(Math.sin(t*10)*4,Math.abs(Math.sin(t*14))*-5);
+  }
   const isDK=L.cls==='dk'||(L.blade&&L.blade==='#00f0ff')||(L.trim==='cyan');
   const isShaman=L.cls==='shaman'||(L.orb&&L.orb==='#38bdf8');
 
-  if(mounted){drawHorse(g,t,mv,o.fast);g.translate(0,-12)}
+  if(mounted){drawMount(g,t,mv,o.fast,o.mountType||(P&&(P.mountType||P.mount))||'horse');g.translate(0,-12)}
   else{
     g.fillStyle='rgba(0,0,0,0.28)';g.beginPath();g.ellipse(0,1,10,3.4,0,0,6.283);g.fill();
     if(isDK){
@@ -4568,10 +4999,10 @@ function drawHuman(g,x,y,L,o){
     g.restore();
   }
 
-  // 1. Capa trasera
+  // 1. Capa trasera con balanceo dinámico
   if(L.cape){
-    const fl=mv?Math.sin(ph*0.7)*4.5:Math.sin(t*1.8)*1.5;
-    poly(g,[-5,-27,5,-27,3-(mv?9:5)+fl,-4,-10-(mv?7:3)+fl,-3],L.cape);
+    const fl=mv?Math.sin(ph*0.7)*5.5:Math.sin(t*2.2)*2.2;
+    poly(g,[-5,-27,5,-27,3-(mv?10:5)+fl,-4,-10-(mv?8:3)+fl,-3],L.cape);
     g.fillStyle='rgba(0,0,0,0.2)';g.fillRect(-3,-26,2.5,18);
     g.strokeStyle=trim;g.lineWidth=0.7;g.beginPath();g.moveTo(-10+fl,-3);g.lineTo(3+fl,-4);g.stroke();
   }
@@ -4708,10 +5139,13 @@ function drawHuman(g,x,y,L,o){
     if(wp){
       const wa=o.cast?a+1.7:a+(sw>0?1.15:1.9);
       weaponDraw(g,fx,fy,wa,L,false);
-      // arco de corte al atacar
-      if(sw>0.05&&(wp==='sword'||wp==='axe'||wp==='club'||wp==='hammer'||wp==='dagger'||wp==='spear')){
-        g.strokeStyle='rgba(255,255,255,'+(0.65*sw).toFixed(2)+')';g.lineWidth=2.6;
-        g.beginPath();g.arc(fx-2,fy-3,25,-0.6-(1-sw)*1.2,1.0-(1-sw)*1.2);g.stroke();
+      // arco de corte luminoso con estela al atacar
+      if(sw>0.04&&(wp==='sword'||wp==='axe'||wp==='club'||wp==='hammer'||wp==='dagger'||wp==='spear')){
+        g.save();g.globalCompositeOperation='lighter';
+        const trailCol=isDK?'rgba(56,189,248,0.7)':isShaman?'rgba(245,158,11,0.7)':(L.blade?rgba(L.blade,0.65):'rgba(255,255,255,0.7)');
+        g.strokeStyle=trailCol;g.lineWidth=3.6*(sw/0.28);
+        g.beginPath();g.arc(fx-2,fy-3,28,-0.7-(1-sw)*1.4,1.1-(1-sw)*1.4);g.stroke();
+        g.restore();
       }
     }
     if(o.cast||!wp)disc(g,fx,fy,2.5,skin);
@@ -5181,7 +5615,7 @@ function drawPlayerEntity(t){
     ctx.fillStyle=gr;ctx.fillRect(P.x-36,P.y-56,72,72);ctx.restore();
   }
   if(P.flash>0){ctx.save();ctx.filter='brightness(1.9) saturate(1.4) hue-rotate(-20deg)'}
-  drawHuman(ctx,P.x,P.y,L,{dir:P.dir,t:P.anim,moving:P.moving,mounted:P.mounted,fast:P.sprinting||P.mounted,sw:sw,cast:!!(P.cast&&!P.cast.gather&&!P.cast.travel),rollA:roll});
+  drawHuman(ctx,P.x,P.y,L,{dir:P.dir,t:P.anim,moving:P.moving,mounted:P.mounted,mountType:P.mountType||P.mount||'horse',fast:P.sprinting||P.mounted,sw:sw,cast:!!(P.cast&&!P.cast.gather&&!P.cast.travel),rollA:roll,dance:P.dance||0});
   if(P.flash>0)ctx.restore();
   ctx.globalAlpha=1;
   label(P.name,P.x,P.y-(P.mounted?64:56),'#9dffb0',12);
@@ -5352,10 +5786,10 @@ function updatePlayer(dt){
   const want=Math.hypot(vx,vy)>0.05;
   // aguante y velocidad
   const runKey=G.keys.Shift||G.sprintToggle;
-  let spd=150;
+  let spd=150+(P.spdBonus||0);
   P.sprinting=false;
   if(P.mounted)spd=mountSpeed();
-  else if(want&&runKey&&P.sta>0&&!P.exh&&!P.cast){spd=215;P.sprinting=true;P.sta=Math.max(0,P.sta-16*dt);P.staDelay=0.8;if(P.sta<=0)P.exh=true}
+  else if(want&&runKey&&P.sta>0&&!P.exh&&!P.cast){spd=215+(P.spdBonus||0);P.sprinting=true;P.sta=Math.max(0,P.sta-16*dt);P.staDelay=0.8;if(P.sta<=0)P.exh=true}
   P.staDelay-=dt;
   if(!P.sprinting&&P.staDelay<=0){P.sta=Math.min(100,P.sta+(want?10:22)*dt);if(P.exh&&P.sta>25)P.exh=false}
   if(P.exh&&P.sta<=0)spd*=0.9;
@@ -5502,10 +5936,12 @@ function update(dt){
     hintT=0.12;const it=P.dead?null:nearestInteract(),h=$('hint');
     if(h){if(it){h.textContent=(document.body.classList.contains('touch')?'':'[F] ')+it.txt;h.classList.add('on')}else h.classList.remove('on')}
   }
-  // cámara
+  // cámara fluida (adaptada a continente central y frontera infinita)
   let tx=P.x-vw/ZM/2,ty=P.y-vh/ZM/2-14;
-  const mxx=Math.max(0,W*TILE-vw/ZM),myy=Math.max(0,H*TILE-vh/ZM);
-  tx=clamp(tx,0,mxx);ty=clamp(ty,0,myy);
+  if(P.x>=0 && P.x<=W*TILE && P.y>=0 && P.y<=H*TILE){
+    const mxx=Math.max(0,W*TILE-vw/ZM),myy=Math.max(0,H*TILE-vh/ZM);
+    tx=clamp(tx,0,mxx);ty=clamp(ty,0,myy);
+  }
   if(G.snapCam){camX=tx;camY=ty;G.snapCam=false}
   else{const k=1-Math.pow(0.0008,dt);camX+=(tx-camX)*k;camY+=(ty-camY)*k}
   G.shake=Math.max(0,G.shake-dt*18);
@@ -5617,12 +6053,17 @@ function draw(dt){
   const s=dpr*ZM;
   ctx.setTransform(s,0,0,s,-cx*s,-cy*s);
   ctx.lineJoin='round';
-  const x0=Math.max(0,Math.floor(cx/TILE)-1),y0=Math.max(0,Math.floor(cy/TILE)-1),
-        x1=Math.min(W-1,Math.ceil((cx+vw/ZM)/TILE)+1),y1=Math.min(H-1,Math.ceil((cy+vh/ZM)/TILE)+1);
-  // terreno
+  const x0=Math.floor(cx/TILE)-1,y0=Math.floor(cy/TILE)-1,
+        x1=Math.ceil((cx+vw/ZM)/TILE)+1,y1=Math.ceil((cy+vh/ZM)/TILE)+1;
+  // terreno (soporta continente central y frontera procedural infinita)
   const a0=Math.floor(x0/CK),a1=Math.floor(x1/CK),b0=Math.floor(y0/CK),b1=Math.floor(y1/CK);
   for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++)ctx.drawImage(getChunk(a,b),a*CPX,b*CPX,CPX+0.7,CPX+0.7);
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const tt=tiles[idx(x,y)];if(tt===T.WATER||tt===T.BOG)waterFx(x*TILE,y*TILE,x,y,t)}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    if(inb(x,y)){
+      const tt=tiles[idx(x,y)];
+      if(tt===T.WATER||tt===T.BOG)waterFx(x*TILE,y*TILE,x,y,t);
+    }
+  }
   // sombra de zona / día
   const night=nightAmt();
   // objetos ordenados por Y
@@ -5754,6 +6195,7 @@ function renderMap(){
 let lastTs=0;
 function frame(ts){
   requestAnimationFrame(frame);
+  if(window._batterySaver&&(ts-lastTs)<32)return;
   const dt=Math.min(0.05,((ts-lastTs)/1000)||0.016);lastTs=ts;
   try{
     if(G.started&&P){update(dt);MP.tick(dt)}else if(G.showcase&&P)showcaseTick(dt);
@@ -5767,8 +6209,35 @@ function frame(ts){
    Interfaz: HUD, barra de acción, paneles, tooltips
    ===================================================================== */
 let toastTm=0,banTm=0;
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>e.classList.remove('on'),2200)}
-function banner(h,p){const e=$('banner');$('banH').textContent=h;$('banP').textContent=p||'';e.classList.add('on');clearTimeout(banTm);banTm=setTimeout(()=>e.classList.remove('on'),3200)}
+function toast(t,type){
+  if(!t)return;
+  const container=$('toastContainer');
+  if(container){
+    const el=document.createElement('div');
+    el.className='coa-toast'+(type?' '+type:'');
+    el.textContent=t;
+    el.style.cssText='background:rgba(18,12,6,0.92);border:1px solid var(--gold);color:#ffe9a8;padding:7px 18px;border-radius:18px;font-weight:700;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,0.6);text-shadow:0 1px 3px #000;opacity:0;transform:translateY(-8px);transition:all .22s ease-out;pointer-events:none;max-width:85vw;text-align:center';
+    container.appendChild(el);
+    requestAnimationFrame(()=>{el.style.opacity='1';el.style.transform='translateY(0)'});
+    setTimeout(()=>{
+      el.style.opacity='0';el.style.transform='translateY(-8px)';
+      setTimeout(()=>el.remove(),240);
+    },2600);
+    return;
+  }
+  const e=$('toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>e.classList.remove('on'),2200);
+}
+function banner(h,p){
+  const eb=$('epicBanner'),ebH=$('epicBannerTitle'),ebP=$('epicBannerSub');
+  if(eb&&ebH&&ebP){
+    ebH.textContent=h;ebP.textContent=p||'';
+    eb.classList.add('on');
+    clearTimeout(banTm);
+    banTm=setTimeout(()=>eb.classList.remove('on'),3400);
+    return;
+  }
+  const e=$('banner');if(!e)return;$('banH').textContent=h;$('banP').textContent=p||'';e.classList.add('on');clearTimeout(banTm);banTm=setTimeout(()=>e.classList.remove('on'),3200);
+}
 function log(html,cls){
   const box=$('chatLog'),d=document.createElement('div');d.className='m-'+(cls||'gen');d.innerHTML=html;box.appendChild(d);
   while(box.children.length>80)box.removeChild(box.firstChild);box.scrollTop=box.scrollHeight;
@@ -6184,12 +6653,12 @@ function renderChar(){
   const titleSel=$('pTitleSelect');
   if(titleSel){
     P.titles=P.titles||['novice'];
-    titleSel.innerHTML='<option value="">Sin título</option>'+P.titles.map(t=>'<option value="'+t+'"'+(P.title===t?' selected':'')+'>'+(TITLES[t]?TITLES[t].name:t)+'</option>').join('');
+    titleSel.innerHTML='<option value="">Sin título</option>'+P.titles.map(t=>'<option value="'+t+'"'+(P.title===t?' selected':'')+'>'+getTitleName(t)+'</option>').join('');
     titleSel.onchange=()=>{setTitle(titleSel.value);renderChar()};
   }
   const titleDisp=$('pCharTitleDisplay');
   if(titleDisp){
-    titleDisp.textContent=P.title&&TITLES[P.title]?'«'+TITLES[P.title].name+'»':'';
+    titleDisp.textContent=P.title?'«'+getTitleName(P.title)+'»':'';
   }
 
   const c=CLS[P.cls],red=Math.round(P.armor/(P.armor+40+P.level*10)*100);
@@ -7134,18 +7603,35 @@ function bindInput(){
     if(!G.started)return;e.preventDefault();
     G.zoom=clamp(G.zoom*(e.deltaY<0?1.08:0.926),0.55,1.5);ZM=G.zoom*(Math.min(vw,vh)<560?0.8:1);
   },{passive:false});
-  // joystick táctil
+  // joystick táctil ergonómico con anillo exterior de sprint
   const joy=$('joy'),knob=$('joyKnob');let jid=null;
   const jmove=e=>{
     const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2;
     let dx=(e.clientX-cx)/R,dy=(e.clientY-cy)/R;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
-    G.joy={on:l>0.18,x:dx,y:dy};knob.style.transform='translate('+dx*R*0.55+'px,'+dy*R*0.55+'px)';
+    G.sprintToggle=(l>0.72);
+    G.joy={on:l>0.15,x:dx,y:dy};knob.style.transform='translate('+dx*R*0.52+'px,'+dy*R*0.52+'px)';
   };
   joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);document.body.classList.add('touch');jmove(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
-  const jend=e=>{if(e.pointerId===jid){jid=null;G.joy=null;knob.style.transform=''}};
+  const jend=e=>{if(e.pointerId===jid){jid=null;G.joy=null;G.sprintToggle=false;knob.style.transform=''}};
   joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
-  $('tbAct').onclick=interact;$('tbDodge').onclick=dodge;$('tbRun').onclick=()=>{G.sprintToggle=!G.sprintToggle;syncToggles()};
+  
+  if($('tbAtk'))$('tbAtk').onclick=()=>{P.autoAtk=true;if(!P.target)cycleTarget()};
+  if($('tbAct'))$('tbAct').onclick=()=>{if(typeof checkNoticeBoardInteract!=='function'||!checkNoticeBoardInteract())interact()};
+  if($('tbDodge'))$('tbDodge').onclick=dodge;
+  if($('tbMountM'))$('tbMountM').onclick=toggleMount;
+  if($('tbTargetM'))$('tbTargetM').onclick=cycleTarget;
+  if($('tbQuick1'))$('tbQuick1').onclick=()=>{if(typeof useQuick==='function')useQuick(0);else usePotion('hp')};
+  if($('tbRun'))$('tbRun').onclick=()=>{G.sprintToggle=!G.sprintToggle;syncToggles()};
+
+  const mToggle=$('btnMobileMenuToggle');
+  if(mToggle){
+    mToggle.onclick=()=>{
+      const menu=$('menu');
+      if(menu)menu.hidden=!menu.hidden;
+      mToggle.style.color=(menu&&!menu.hidden)?'var(--gold)':'#aaa';
+    };
+  }
   try{if(window.matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch')}catch(e){}
   window.addEventListener('resize',resize);
   window.addEventListener('beforeunload',saveOnExit);
@@ -7723,13 +8209,22 @@ function snapshot(){
     craftedCount:P.craftedCount||0,duelsWon:P.duelsWon||0,dungeonsCleared:P.dungeonsCleared||0,visitedZones:P.visitedZones||{},
     talents:P.talents||{},mount:P.mount||'horse',mounts:P.mounts||['horse'],guild:P.guild||null
   };
-  const st={xp:P.xp|0,gold:P.gold|0,inv:P.inv,eq:P.eq,quests:P.quests,disc:P.disc,explored:bitsPack(G.explored),world_time:Math.round(G.worldT),
+  const st={
+    xp:P.xp|0,gold:P.gold|0,inv:P.inv,eq:P.eq,quests:P.quests,disc:P.disc,explored:bitsPack(G.explored),world_time:Math.round(G.worldT),
+    bank_gold:P.bankGold||0,action_bar:P.actionBar||[],action_bar2:P.actionBar2||[],
+    stats_extra:{
+      talents:extra.talents,mount:extra.mount,mounts:extra.mounts,guild:extra.guild,
+      bags:extra.bags,bank:extra.bank,achievements:extra.achievements,titles:extra.titles,title:extra.title,
+      recipes:extra.recipes,craftedCount:extra.craftedCount,duelsWon:extra.duelsWon,
+      dungeonsCleared:extra.dungeonsCleared,visitedZones:extra.visitedZones
+    },
     talents:extra.talents,mount:extra.mount,mounts:extra.mounts,guild:extra.guild,
     bags:extra.bags,bank:extra.bank,bankGold:extra.bankGold,
     achievements:extra.achievements,titles:extra.titles,title:extra.title,
     actionBar:extra.actionBar,actionBar2:extra.actionBar2,recipes:extra.recipes,
     craftedCount:extra.craftedCount,duelsWon:extra.duelsWon,dungeonsCleared:extra.dungeonsCleared,visitedZones:extra.visitedZones,
-    options:{autoLoot:G.autoLoot,sfx:G.sfxOn,run:G.sprintToggle,shake:!G.shakeOff,_extra:extra}};
+    options:{autoLoot:G.autoLoot,sfx:G.sfxOn,run:G.sprintToggle,shake:!G.shakeOff,_extra:extra}
+  };
   return {ch:ch,st:st};
 }
 async function save(manual){
@@ -7756,7 +8251,7 @@ async function enterWorld(row){
   newGame(CLS[row.class]?row.class:'war',row.name,row.appearance);
   P.charId=row.id;P.level=Math.max(1,Math.min(MAXLV,row.level||1));P.kills=row.kills||0;
   if(st){
-    const ext=(st.options&&st.options._extra)||{};
+    const ext=(st.options&&st.options._extra)||(st.stats_extra)||{};
     P.xp=st.xp|0;P.gold=st.gold|0;P.inv=st.inv||[];
     P.eq=Object.assign({weapon:null,head:null,chest:null,boots:null},st.eq||{});
     P.quests=st.quests||{};P.disc=st.disc||{town:1};
@@ -7765,16 +8260,17 @@ async function enterWorld(row){
     P.talents=st.talents||ext.talents||{};
     P.mount=st.mount||ext.mount||'horse';
     P.mounts=st.mounts||ext.mounts||['horse'];
+    P.mountType=P.mount;
     P.guild=st.guild||ext.guild||null;
     if(P.guild&&!Array.isArray(P.guild.members))P.guild.members=[{name:P.name,cls:P.cls,lvl:P.level||1,rank:'Líder'}];
     P.bags=st.bags||ext.bags||[null,null,null,null];
     P.bank=st.bank||ext.bank||[];
-    P.bankGold=st.bankGold||st.bank_gold||ext.bankGold||0;
+    P.bankGold=st.bank_gold!==undefined?st.bank_gold:(st.bankGold!==undefined?st.bankGold:(ext.bankGold||0));
     P.achievements=st.achievements||ext.achievements||{};
     P.titles=st.titles||ext.titles||['novice'];
     P.title=st.title||ext.title||'';
-    P.actionBar=st.actionBar||st.action_bar||ext.actionBar||[0,1,2,3,4,5,6,7,8,9,10,11];
-    P.actionBar2=st.actionBar2||st.action_bar2||ext.actionBar2||[12,13,14,null,null,null,null,null,null,null,null,null];
+    P.actionBar=st.action_bar||st.actionBar||ext.actionBar||[0,1,2,3,4,5,6,7,8,9,10,11];
+    P.actionBar2=st.action_bar2||st.actionBar2||ext.actionBar2||[12,13,14,null,null,null,null,null,null,null,null,null];
     P.recipes=st.recipes||ext.recipes||{hp1:true,mp1:true};
     P.craftedCount=st.craftedCount||ext.craftedCount||0;
     P.duelsWon=st.duelsWon||ext.duelsWon||0;
@@ -7782,6 +8278,7 @@ async function enterWorld(row){
     P.visitedZones=st.visitedZones||ext.visitedZones||{town:1};
     const o=st.options||{};
     G.autoLoot=o.autoLoot!==false;G.sfxOn=o.sfx!==false;G.sprintToggle=!!o.run;G.shakeOff=o.shake===false;
+    if(typeof loadGuildBank==='function')loadGuildBank();
   }
   if(row.x!=null&&!hitsWall(row.x,row.y,9)){P.x=row.x;P.y=row.y}
   recalc();P.hp=P.maxhp;P.res=CLS[P.cls].res==='rage'?0:P.maxres;
@@ -8437,7 +8934,11 @@ const MOUNTS={
   wyvern_mount:{id:'wyvern_mount',name:'Draco de Obsidiana',speed:350,price:80,ic:'wing',col:'#8034a0',perk:'Vuelo Ígneo Máximo (+20% ataque)',desc:'Reptil alado del cráter de Ignis. Vuela e incrementa ataque un +20%.',flying:true},
   stag:{id:'stag',name:'Ciervo Celestial',speed:310,price:45,ic:'leaf',col:'#7ad08a',perk:'Recolección montado (+50% botín)',desc:'Espíritu del bosque. Permite recolectar plantas y minerales sin desmontar y otorga +50% botín.'},
   bear:{id:'bear',name:'Oso Acorazado de Batalla',speed:285,price:55,ic:'shield',col:'#5a3a1e',perk:'+20% Vida Máxima Titánica',desc:'Imponente oso blindado. Aumenta tu vida máxima un +20%.'},
-  steed:{id:'steed',name:'Destrero del Ocaso',speed:325,price:75,ic:'rune',col:'#38bdf8',perk:'Aura de Sombra (debilita enemigos)',desc:'Corcel espectral de los Caballeros de la Muerte. Su presencia drena enemigos.'}
+  steed:{id:'steed',name:'Destrero del Ocaso',speed:325,price:75,ic:'rune',col:'#38bdf8',perk:'Aura de Sombra (debilita enemigos)',desc:'Corcel espectral de los Caballeros de la Muerte. Su presencia drena enemigos.'},
+  panther:{id:'panther',name:'Pantera Sombría de Ébano',speed:330,price:60,ic:'strike',col:'#1a1824',perk:'+10 Golpe Crítico',desc:'Felino espectral sigiloso de las sombras.'},
+  griffon:{id:'griffon',name:'Grifo Imperial Dorado',speed:350,price:85,ic:'wing',col:'#e6b84a',perk:'+15% Ataque y +15% Armadura',desc:'Majestuoso grifo de la guardia imperial.',flying:true},
+  phoenix:{id:'phoenix',name:'Fénix Renacido Celestial',speed:360,price:100,ic:'wing',col:'#ff5722',perk:'+15% Salud Máxima y +5 Crítico',desc:'Ave de fuego celestial renacida de sus cenizas.',flying:true},
+  voidstalker:{id:'voidstalker',name:'Acechador del Vacío',speed:370,price:120,ic:'star',col:'#7c3aed',perk:'+12 Crítico y +10% Ataque',desc:'Entidad cósmica emanada de la falla astral.'}
 };
 
 function renderMountsUI(){
@@ -8482,144 +8983,12 @@ mountSpeed=function(){
   return spd;
 };
 
-// Renderizado de diferentes modelos de montura
-const _drawHorse=drawHorse;
-drawHorse=function(g,t,mv,fast){
-  const mId=(P&&P.mounted&&P.mount)||'horse';
-  const ph=mv?t*(fast?16:12):0;
-  
-  if(mId==='wolf'){
-    // LOBO HUARGO
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
-    const wc1='#4f5564',wc2='#343a47';
-    // Patas traseras y delanteras
-    const leg=(x,s,col)=>{
-      const a=Math.sin(ph+s)*(mv?7:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
-      lim(g,x,-12,x+a,-5-l,3.5,col);lim(g,x+a,-5-l,x+a*1.2,-0.5-l*0.4,2.8,col);
-      rr(g,x+a*1.2-2,-2-l*0.4,4,2.5,1,'#181a20');
-    };
-    leg(-10,0,wc2);leg(10,Math.PI,wc2);
-    // Cola peluda
-    g.strokeStyle=wc1;g.lineWidth=4.5;g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-22,-12+Math.sin(ph)*3,-24,-2);g.stroke();
-    // Cuerpo alargado
-    g.fillStyle=wc1;g.beginPath();g.ellipse(0,-16,16,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Cabeza y hocico de lobo
-    poly(g,[10,-18,18,-28,26,-26,20,-14],wc1);
-    poly(g,[16,-28,28,-26,30,-20,22,-18],wc1);
-    // Orejas puntiagudas
-    poly(g,[16,-28,17,-35,21,-28],wc2);
-    // Ojos brillantes
-    disc(g,24,-24,1.4,'#4ae0ff',false);
-    leg(-7,Math.PI,wc1);leg(12,0,wc1);
-  } else if(mId==='tiger'){
-    // TIGRE DIENTES DE SABLE
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,19,5.5,0,0,6.283);g.fill();
-    const tc1='#d9882a',tc2='#9c5a14';
-    const leg=(x,s,col)=>{
-      const a=Math.sin(ph+s)*(mv?6.5:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
-      lim(g,x,-12,x+a,-5-l,4,col);lim(g,x+a,-5-l,x+a*1.2,-0.5-l*0.4,3.2,col);
-      rr(g,x+a*1.2-2,-2-l*0.4,4.2,2.5,1,'#1a1005');
-    };
-    leg(-10,0,tc2);leg(10,Math.PI,tc2);
-    g.strokeStyle=tc1;g.lineWidth=3.8;g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-24,-18+Math.sin(ph)*2,-22,-6);g.stroke();
-    g.fillStyle=tc1;g.beginPath();g.ellipse(0,-16,17,7.5,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Rayas de tigre
-    g.strokeStyle='rgba(0,0,0,0.4)';g.lineWidth=1.5;
-    g.beginPath();g.moveTo(-6,-20);g.lineTo(-4,-12);g.moveTo(0,-20);g.lineTo(2,-12);g.moveTo(6,-20);g.lineTo(8,-12);g.stroke();
-    // Cabeza de felino
-    poly(g,[10,-18,17,-28,26,-26,20,-14],tc1);
-    disc(g,23,-22,5,tc1);
-    // Colmillo de sable
-    g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(25,-20);g.lineTo(26,-13);g.stroke();
-    disc(g,23,-24,1.3,'#ffe040',false);
-    leg(-7,Math.PI,tc1);leg(12,0,tc1);
-  } else if(mId==='drake'){
-    // DRACO DEL ALBA (ALADO)
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,16,5,0,0,6.283);g.fill();
-    const dc1='#d94a28',dc2='#8a2410';
-    // Cuerpo dracónico
-    g.fillStyle=dc1;g.beginPath();g.ellipse(0,-16,15,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Cola con aleta
-    g.strokeStyle=dc2;g.lineWidth=4;g.beginPath();g.moveTo(-14,-15);g.quadraticCurveTo(-24,-12+Math.sin(ph)*3,-26,-18);g.stroke();
-    // Alas que baten suavemente
-    const wFlap=Math.sin(t*8)*12;
-    poly(g,[ -4,-20, 8,-36+wFlap, 18,-20 ], '#ff804a');
-    g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Cabeza con cuernos
-    poly(g,[10,-18,20,-28,26,-22,18,-15],dc1);
-    g.strokeStyle='#ffcf40';g.lineWidth=2;g.beginPath();g.moveTo(18,-28);g.lineTo(14,-36);g.stroke();
-    disc(g,22,-24,1.4,'#ffe840',false);
-    // Pezuñas
-    lim(g,-8,-12,-8,-2,3,dc2);lim(g,8,-12,8,-2,3,dc2);
-  } else if(mId==='ram'){
-    // CARNERO DE LAS CUMBRES
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
-    const rc1='#d8e4ee',rc2='#a8b8c8';
-    lim(g,-9,-12,-9,-2,3.5,'#3a3a40');lim(g,9,-12,9,-2,3.5,'#3a3a40');
-    g.fillStyle=rc1;g.beginPath();g.ellipse(0,-16,16,8.5,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Cuernos enroscados
-    poly(g,[10,-18,18,-26,24,-22,18,-14],rc2);
-    g.strokeStyle='#8a6a40';g.lineWidth=3;g.beginPath();g.arc(17,-22,6,Math.PI*0.3,Math.PI*1.8);g.stroke();
-    disc(g,20,-22,1.3,'#222',false);
-    lim(g,-6,-12,-6,-2,3.5,'#3a3a40');lim(g,11,-12,11,-2,3.5,'#3a3a40');
-  } else if(mId==='mech'){
-    // ZANCUDO MECÁNICO
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,17,5,0,0,6.283);g.fill();
-    const mc1='#c89838',mc2='#5a4a2a';
-    lim(g,-8,-13,-10,-2,3,'#777');lim(g,10,-13,12,-2,3,'#777');
-    g.fillStyle=mc1;g.beginPath();g.roundRect(-14,-22,28,13,3);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Chimenea con vapor
-    g.fillStyle='#444';g.fillRect(-10,-28,4,8);
-    blob(g,-8+Math.sin(t*10)*2,-32,2.5,'rgba(255,255,255,0.6)');
-    // Faro delantero
-    disc(g,14,-16,3,'#ffe860');
-    lim(g,-5,-13,-6,-2,3.2,'#888');lim(g,12,-13,13,-2,3.2,'#888');
-  } else if(mId==='unicorn'){
-    // UNICORNIO ASTRAL
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
-    const uc='#f5f8ff',um='#e0c8ff';
-    lim(g,-8,-12,-8,-2,3.2,'#d0e0ff');lim(g,8,-12,8,-2,3.2,'#d0e0ff');
-    g.fillStyle=uc;g.beginPath();g.ellipse(0,-16,16,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    g.strokeStyle=um;g.lineWidth=3;g.beginPath();g.moveTo(6,-26);g.lineTo(1,-15);g.stroke();
-    g.strokeStyle='#ffe860';g.lineWidth=2.2;g.beginPath();g.moveTo(22,-27);g.lineTo(30,-36);g.stroke();
-    disc(g,30,-36,2,'#fff',false);
-    poly(g,[10,-18,18,-27,24,-24,18,-15],uc);
-    disc(g,20,-24,1.3,'#80a0ff',false);
-    lim(g,-6,-12,-6,-2,3.2,'#d0e0ff');lim(g,10,-12,10,-2,3.2,'#d0e0ff');
-  } else if(mId==='wyvern_mount'){
-    // DRACO DE OBSIDIANA
-    g.fillStyle='rgba(0,0,0,0.35)';g.beginPath();g.ellipse(0,1,18,5.5,0,0,6.283);g.fill();
-    const wc='#281430',wg='#8a30a0';
-    g.fillStyle=wc;g.beginPath();g.ellipse(0,-16,16,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    const wFlap=Math.sin(t*8.5)*13;
-    poly(g,[ -5,-20, 8,-38+wFlap, 20,-20 ], wg);
-    g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    poly(g,[10,-18,20,-28,26,-22,18,-15],wc);
-    g.strokeStyle='#ff44aa';g.lineWidth=2;g.beginPath();g.moveTo(18,-28);g.lineTo(13,-36);g.stroke();
-    disc(g,22,-24,1.4,'#ff44aa',false);
-    lim(g,-8,-12,-8,-2,3.2,'#1a0c20');lim(g,8,-12,8,-2,3.2,'#1a0c20');
-  } else if(mId==='stag'){
-    // CIERVO CELESTIAL
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
-    const sc='#5a8050',sg='#a0f0a0';
-    lim(g,-8,-12,-8,-2,3,'#3a5430');lim(g,8,-12,8,-2,3,'#3a5430');
-    g.fillStyle=sc;g.beginPath();g.ellipse(0,-16,15,6.5,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    g.strokeStyle=sg;g.lineWidth=2;g.beginPath();
-    g.moveTo(18,-27);g.lineTo(15,-38);g.lineTo(11,-35);g.moveTo(15,-38);g.lineTo(20,-42);
-    g.stroke();
-    poly(g,[10,-18,18,-27,24,-24,18,-15],sc);
-    disc(g,20,-24,1.3,'#b0ffb0',false);
-    lim(g,-6,-12,-6,-2,3,'#3a5430');lim(g,10,-12,10,-2,3,'#3a5430');
-  } else {
-    // Caballo tradicional
-    _drawHorse(g,t,mv,fast);
-  }
-};
+// Sistema de monturas nativo activo en d3c_chars.js (11 modelos implementados)
 
 /* ---------- 6. TECLAS PERSONALIZABLES CON CTRL Y SHIFT ---------- */
 const DEFAULT_BINDS={
   '1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9','10':'0','11':'-','12':'=',
-  'q':'q','r':'r','t':'t','e':'e',
+  'q':'q','r':'r','t':'t','e':'interact',
   'dodge':' ','target':'Tab','interact':'f','loot':'z','mount':'h',
   'map':'m','inv':'b','char':'c','talents':'n','quests':'l','guild':'g','opts':'o',
   'spells':'p','craft':'k'
@@ -9251,7 +9620,7 @@ function dispatchBoundAction(boundAct){
   else if(boundAct==='t')useQuick(2);
   else if(boundAct==='dodge')dodge();
   else if(boundAct==='target')cycleTarget();
-  else if(boundAct==='interact'){if(!checkNoticeBoardInteract())interact();}
+  else if(boundAct==='interact'||boundAct==='e'||boundAct==='f'){if(typeof checkNoticeBoardInteract!=='function'||!checkNoticeBoardInteract())interact();}
   else if(boundAct==='loot'){if(!lootNearby())toast('No hay botín cerca');}
   else if(boundAct==='mount')toggleMount();
   else if(boundAct==='talents')togglePanel('pTalents');

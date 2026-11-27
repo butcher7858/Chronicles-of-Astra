@@ -101,6 +101,8 @@ create table if not exists public.chat_messages (
 );
 
 create index if not exists chat_recent on public.chat_messages (created_at desc);
+create index if not exists idx_chat_messages_user_id on public.chat_messages (user_id);
+create index if not exists idx_chat_messages_char_id on public.chat_messages (character_id);
 
 -- ---------- 4. TABLA: HERMANDADES (Opcional para registro persistente) ----------
 create table if not exists public.guilds (
@@ -113,7 +115,10 @@ create table if not exists public.guilds (
   created_at  timestamptz not null default now()
 );
 
+create index if not exists idx_guilds_leader_id on public.guilds (leader_id);
+
 -- ---------- 5. SEGURIDAD A NIVEL DE FILA (Row Level Security - RLS) ----------
+-- Usamos (select auth.uid()) en todas las directivas para optimizar el plan de ejecución y evitar reevaluación por fila
 alter table public.characters      enable row level security;
 alter table public.character_state enable row level security;
 alter table public.chat_messages   enable row level security;
@@ -131,18 +136,18 @@ create policy "characters_select_all" on public.characters
 create policy "characters_insert_own" on public.characters
   for insert to authenticated
   with check (
-    user_id = auth.uid()
-    and (select count(*) from public.characters c where c.user_id = auth.uid()) < 6
+    user_id = (select auth.uid())
+    and (select count(*) from public.characters c where c.user_id = (select auth.uid())) < 6
   );
 
 create policy "characters_update_own" on public.characters
   for update to authenticated
-  using (user_id = auth.uid())
-  with check (user_id = auth.uid());
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
 
 create policy "characters_delete_own" on public.characters
   for delete to authenticated
-  using (user_id = auth.uid());
+  using (user_id = (select auth.uid()));
 
 -- Políticas para: character_state
 drop policy if exists "state_select_own" on public.character_state;
@@ -152,23 +157,23 @@ drop policy if exists "state_delete_own" on public.character_state;
 
 create policy "state_select_own" on public.character_state
   for select to authenticated
-  using (user_id = auth.uid());
+  using (user_id = (select auth.uid()));
 
 create policy "state_insert_own" on public.character_state
   for insert to authenticated
   with check (
-    user_id = auth.uid()
-    and exists (select 1 from public.characters c where c.id = character_id and c.user_id = auth.uid())
+    user_id = (select auth.uid())
+    and exists (select 1 from public.characters c where c.id = character_id and c.user_id = (select auth.uid()))
   );
 
 create policy "state_update_own" on public.character_state
   for update to authenticated
-  using (user_id = auth.uid())
-  with check (user_id = auth.uid());
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
 
 create policy "state_delete_own" on public.character_state
   for delete to authenticated
-  using (user_id = auth.uid());
+  using (user_id = (select auth.uid()));
 
 -- Políticas para: chat_messages
 drop policy if exists "chat_select_all" on public.chat_messages;
@@ -179,24 +184,29 @@ create policy "chat_select_all" on public.chat_messages
 
 create policy "chat_insert_own" on public.chat_messages
   for insert to authenticated
-  with check (user_id = auth.uid());
+  with check (user_id = (select auth.uid()));
 
 -- Políticas para: guilds
 drop policy if exists "guilds_select_all" on public.guilds;
 drop policy if exists "guilds_insert_own" on public.guilds;
 drop policy if exists "guilds_update_own" on public.guilds;
+drop policy if exists "guilds_update_leader" on public.guilds;
 drop policy if exists "guilds_delete_own" on public.guilds;
+
 create policy "guilds_select_all" on public.guilds
   for select to anon, authenticated using (true);
+
 create policy "guilds_insert_own" on public.guilds
-  for insert to authenticated with check (leader_id = auth.uid());
-create policy "guilds_update_own" on public.guilds
+  for insert to authenticated with check (leader_id = (select auth.uid()));
+
+create policy "guilds_update_leader" on public.guilds
   for update to authenticated
-  using (leader_id = auth.uid())
-  with check (leader_id = auth.uid());
+  using (leader_id = (select auth.uid()))
+  with check (leader_id = (select auth.uid()));
+
 create policy "guilds_delete_own" on public.guilds
   for delete to authenticated
-  using (leader_id = auth.uid());
+  using (leader_id = (select auth.uid()));
 
 -- ---------- 6. PERMISOS Y ROLES (Grants) ----------
 grant usage on schema public to anon, authenticated;
@@ -209,8 +219,8 @@ grant select, insert, update, delete on public.character_state to authenticated;
 grant select on public.chat_messages to anon, authenticated;
 grant insert on public.chat_messages to authenticated;
 
-grant select on public.guilds to anon, authenticated;
-grant insert, update, delete on public.guilds to authenticated;
+grant select, insert, update, delete on public.guilds to authenticated;
+grant select on public.guilds to anon;
 
 grant usage, select on all sequences in schema public to authenticated;
 

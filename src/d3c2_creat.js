@@ -459,7 +459,7 @@ function drawPlayerEntity(t){
     ctx.fillStyle=gr;ctx.fillRect(P.x-36,P.y-56,72,72);ctx.restore();
   }
   if(P.flash>0){ctx.save();ctx.filter='brightness(1.9) saturate(1.4) hue-rotate(-20deg)'}
-  drawHuman(ctx,P.x,P.y,L,{dir:P.dir,t:P.anim,moving:P.moving,mounted:P.mounted,fast:P.sprinting||P.mounted,sw:sw,cast:!!(P.cast&&!P.cast.gather&&!P.cast.travel),rollA:roll});
+  drawHuman(ctx,P.x,P.y,L,{dir:P.dir,t:P.anim,moving:P.moving,mounted:P.mounted,mountType:P.mountType||P.mount||'horse',fast:P.sprinting||P.mounted,sw:sw,cast:!!(P.cast&&!P.cast.gather&&!P.cast.travel),rollA:roll,dance:P.dance||0});
   if(P.flash>0)ctx.restore();
   ctx.globalAlpha=1;
   label(P.name,P.x,P.y-(P.mounted?64:56),'#9dffb0',12);

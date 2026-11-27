@@ -515,7 +515,11 @@ const MOUNTS={
   wyvern_mount:{id:'wyvern_mount',name:'Draco de Obsidiana',speed:350,price:80,ic:'wing',col:'#8034a0',perk:'Vuelo Ígneo Máximo (+20% ataque)',desc:'Reptil alado del cráter de Ignis. Vuela e incrementa ataque un +20%.',flying:true},
   stag:{id:'stag',name:'Ciervo Celestial',speed:310,price:45,ic:'leaf',col:'#7ad08a',perk:'Recolección montado (+50% botín)',desc:'Espíritu del bosque. Permite recolectar plantas y minerales sin desmontar y otorga +50% botín.'},
   bear:{id:'bear',name:'Oso Acorazado de Batalla',speed:285,price:55,ic:'shield',col:'#5a3a1e',perk:'+20% Vida Máxima Titánica',desc:'Imponente oso blindado. Aumenta tu vida máxima un +20%.'},
-  steed:{id:'steed',name:'Destrero del Ocaso',speed:325,price:75,ic:'rune',col:'#38bdf8',perk:'Aura de Sombra (debilita enemigos)',desc:'Corcel espectral de los Caballeros de la Muerte. Su presencia drena enemigos.'}
+  steed:{id:'steed',name:'Destrero del Ocaso',speed:325,price:75,ic:'rune',col:'#38bdf8',perk:'Aura de Sombra (debilita enemigos)',desc:'Corcel espectral de los Caballeros de la Muerte. Su presencia drena enemigos.'},
+  panther:{id:'panther',name:'Pantera Sombría de Ébano',speed:330,price:60,ic:'strike',col:'#1a1824',perk:'+10 Golpe Crítico',desc:'Felino espectral sigiloso de las sombras.'},
+  griffon:{id:'griffon',name:'Grifo Imperial Dorado',speed:350,price:85,ic:'wing',col:'#e6b84a',perk:'+15% Ataque y +15% Armadura',desc:'Majestuoso grifo de la guardia imperial.',flying:true},
+  phoenix:{id:'phoenix',name:'Fénix Renacido Celestial',speed:360,price:100,ic:'wing',col:'#ff5722',perk:'+15% Salud Máxima y +5 Crítico',desc:'Ave de fuego celestial renacida de sus cenizas.',flying:true},
+  voidstalker:{id:'voidstalker',name:'Acechador del Vacío',speed:370,price:120,ic:'star',col:'#7c3aed',perk:'+12 Crítico y +10% Ataque',desc:'Entidad cósmica emanada de la falla astral.'}
 };
 
 function renderMountsUI(){
@@ -560,144 +564,12 @@ mountSpeed=function(){
   return spd;
 };
 
-// Renderizado de diferentes modelos de montura
-const _drawHorse=drawHorse;
-drawHorse=function(g,t,mv,fast){
-  const mId=(P&&P.mounted&&P.mount)||'horse';
-  const ph=mv?t*(fast?16:12):0;
-  
-  if(mId==='wolf'){
-    // LOBO HUARGO
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
-    const wc1='#4f5564',wc2='#343a47';
-    // Patas traseras y delanteras
-    const leg=(x,s,col)=>{
-      const a=Math.sin(ph+s)*(mv?7:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
-      lim(g,x,-12,x+a,-5-l,3.5,col);lim(g,x+a,-5-l,x+a*1.2,-0.5-l*0.4,2.8,col);
-      rr(g,x+a*1.2-2,-2-l*0.4,4,2.5,1,'#181a20');
-    };
-    leg(-10,0,wc2);leg(10,Math.PI,wc2);
-    // Cola peluda
-    g.strokeStyle=wc1;g.lineWidth=4.5;g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-22,-12+Math.sin(ph)*3,-24,-2);g.stroke();
-    // Cuerpo alargado
-    g.fillStyle=wc1;g.beginPath();g.ellipse(0,-16,16,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Cabeza y hocico de lobo
-    poly(g,[10,-18,18,-28,26,-26,20,-14],wc1);
-    poly(g,[16,-28,28,-26,30,-20,22,-18],wc1);
-    // Orejas puntiagudas
-    poly(g,[16,-28,17,-35,21,-28],wc2);
-    // Ojos brillantes
-    disc(g,24,-24,1.4,'#4ae0ff',false);
-    leg(-7,Math.PI,wc1);leg(12,0,wc1);
-  } else if(mId==='tiger'){
-    // TIGRE DIENTES DE SABLE
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,19,5.5,0,0,6.283);g.fill();
-    const tc1='#d9882a',tc2='#9c5a14';
-    const leg=(x,s,col)=>{
-      const a=Math.sin(ph+s)*(mv?6.5:0),l=Math.max(0,Math.cos(ph+s))*(mv?3:0);
-      lim(g,x,-12,x+a,-5-l,4,col);lim(g,x+a,-5-l,x+a*1.2,-0.5-l*0.4,3.2,col);
-      rr(g,x+a*1.2-2,-2-l*0.4,4.2,2.5,1,'#1a1005');
-    };
-    leg(-10,0,tc2);leg(10,Math.PI,tc2);
-    g.strokeStyle=tc1;g.lineWidth=3.8;g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(-24,-18+Math.sin(ph)*2,-22,-6);g.stroke();
-    g.fillStyle=tc1;g.beginPath();g.ellipse(0,-16,17,7.5,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Rayas de tigre
-    g.strokeStyle='rgba(0,0,0,0.4)';g.lineWidth=1.5;
-    g.beginPath();g.moveTo(-6,-20);g.lineTo(-4,-12);g.moveTo(0,-20);g.lineTo(2,-12);g.moveTo(6,-20);g.lineTo(8,-12);g.stroke();
-    // Cabeza de felino
-    poly(g,[10,-18,17,-28,26,-26,20,-14],tc1);
-    disc(g,23,-22,5,tc1);
-    // Colmillo de sable
-    g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(25,-20);g.lineTo(26,-13);g.stroke();
-    disc(g,23,-24,1.3,'#ffe040',false);
-    leg(-7,Math.PI,tc1);leg(12,0,tc1);
-  } else if(mId==='drake'){
-    // DRACO DEL ALBA (ALADO)
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,16,5,0,0,6.283);g.fill();
-    const dc1='#d94a28',dc2='#8a2410';
-    // Cuerpo dracónico
-    g.fillStyle=dc1;g.beginPath();g.ellipse(0,-16,15,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Cola con aleta
-    g.strokeStyle=dc2;g.lineWidth=4;g.beginPath();g.moveTo(-14,-15);g.quadraticCurveTo(-24,-12+Math.sin(ph)*3,-26,-18);g.stroke();
-    // Alas que baten suavemente
-    const wFlap=Math.sin(t*8)*12;
-    poly(g,[ -4,-20, 8,-36+wFlap, 18,-20 ], '#ff804a');
-    g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Cabeza con cuernos
-    poly(g,[10,-18,20,-28,26,-22,18,-15],dc1);
-    g.strokeStyle='#ffcf40';g.lineWidth=2;g.beginPath();g.moveTo(18,-28);g.lineTo(14,-36);g.stroke();
-    disc(g,22,-24,1.4,'#ffe840',false);
-    // Pezuñas
-    lim(g,-8,-12,-8,-2,3,dc2);lim(g,8,-12,8,-2,3,dc2);
-  } else if(mId==='ram'){
-    // CARNERO DE LAS CUMBRES
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
-    const rc1='#d8e4ee',rc2='#a8b8c8';
-    lim(g,-9,-12,-9,-2,3.5,'#3a3a40');lim(g,9,-12,9,-2,3.5,'#3a3a40');
-    g.fillStyle=rc1;g.beginPath();g.ellipse(0,-16,16,8.5,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Cuernos enroscados
-    poly(g,[10,-18,18,-26,24,-22,18,-14],rc2);
-    g.strokeStyle='#8a6a40';g.lineWidth=3;g.beginPath();g.arc(17,-22,6,Math.PI*0.3,Math.PI*1.8);g.stroke();
-    disc(g,20,-22,1.3,'#222',false);
-    lim(g,-6,-12,-6,-2,3.5,'#3a3a40');lim(g,11,-12,11,-2,3.5,'#3a3a40');
-  } else if(mId==='mech'){
-    // ZANCUDO MECÁNICO
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,17,5,0,0,6.283);g.fill();
-    const mc1='#c89838',mc2='#5a4a2a';
-    lim(g,-8,-13,-10,-2,3,'#777');lim(g,10,-13,12,-2,3,'#777');
-    g.fillStyle=mc1;g.beginPath();g.roundRect(-14,-22,28,13,3);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    // Chimenea con vapor
-    g.fillStyle='#444';g.fillRect(-10,-28,4,8);
-    blob(g,-8+Math.sin(t*10)*2,-32,2.5,'rgba(255,255,255,0.6)');
-    // Faro delantero
-    disc(g,14,-16,3,'#ffe860');
-    lim(g,-5,-13,-6,-2,3.2,'#888');lim(g,12,-13,13,-2,3.2,'#888');
-  } else if(mId==='unicorn'){
-    // UNICORNIO ASTRAL
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
-    const uc='#f5f8ff',um='#e0c8ff';
-    lim(g,-8,-12,-8,-2,3.2,'#d0e0ff');lim(g,8,-12,8,-2,3.2,'#d0e0ff');
-    g.fillStyle=uc;g.beginPath();g.ellipse(0,-16,16,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    g.strokeStyle=um;g.lineWidth=3;g.beginPath();g.moveTo(6,-26);g.lineTo(1,-15);g.stroke();
-    g.strokeStyle='#ffe860';g.lineWidth=2.2;g.beginPath();g.moveTo(22,-27);g.lineTo(30,-36);g.stroke();
-    disc(g,30,-36,2,'#fff',false);
-    poly(g,[10,-18,18,-27,24,-24,18,-15],uc);
-    disc(g,20,-24,1.3,'#80a0ff',false);
-    lim(g,-6,-12,-6,-2,3.2,'#d0e0ff');lim(g,10,-12,10,-2,3.2,'#d0e0ff');
-  } else if(mId==='wyvern_mount'){
-    // DRACO DE OBSIDIANA
-    g.fillStyle='rgba(0,0,0,0.35)';g.beginPath();g.ellipse(0,1,18,5.5,0,0,6.283);g.fill();
-    const wc='#281430',wg='#8a30a0';
-    g.fillStyle=wc;g.beginPath();g.ellipse(0,-16,16,7,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    const wFlap=Math.sin(t*8.5)*13;
-    poly(g,[ -5,-20, 8,-38+wFlap, 20,-20 ], wg);
-    g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    poly(g,[10,-18,20,-28,26,-22,18,-15],wc);
-    g.strokeStyle='#ff44aa';g.lineWidth=2;g.beginPath();g.moveTo(18,-28);g.lineTo(13,-36);g.stroke();
-    disc(g,22,-24,1.4,'#ff44aa',false);
-    lim(g,-8,-12,-8,-2,3.2,'#1a0c20');lim(g,8,-12,8,-2,3.2,'#1a0c20');
-  } else if(mId==='stag'){
-    // CIERVO CELESTIAL
-    g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(0,1,18,5,0,0,6.283);g.fill();
-    const sc='#5a8050',sg='#a0f0a0';
-    lim(g,-8,-12,-8,-2,3,'#3a5430');lim(g,8,-12,8,-2,3,'#3a5430');
-    g.fillStyle=sc;g.beginPath();g.ellipse(0,-16,15,6.5,0,0,6.283);g.fill();g.strokeStyle=OUT;g.lineWidth=1;g.stroke();
-    g.strokeStyle=sg;g.lineWidth=2;g.beginPath();
-    g.moveTo(18,-27);g.lineTo(15,-38);g.lineTo(11,-35);g.moveTo(15,-38);g.lineTo(20,-42);
-    g.stroke();
-    poly(g,[10,-18,18,-27,24,-24,18,-15],sc);
-    disc(g,20,-24,1.3,'#b0ffb0',false);
-    lim(g,-6,-12,-6,-2,3,'#3a5430');lim(g,10,-12,10,-2,3,'#3a5430');
-  } else {
-    // Caballo tradicional
-    _drawHorse(g,t,mv,fast);
-  }
-};
+// Sistema de monturas nativo activo en d3c_chars.js (11 modelos implementados)
 
 /* ---------- 6. TECLAS PERSONALIZABLES CON CTRL Y SHIFT ---------- */
 const DEFAULT_BINDS={
   '1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9','10':'0','11':'-','12':'=',
-  'q':'q','r':'r','t':'t','e':'e',
+  'q':'q','r':'r','t':'t','e':'interact',
   'dodge':' ','target':'Tab','interact':'f','loot':'z','mount':'h',
   'map':'m','inv':'b','char':'c','talents':'n','quests':'l','guild':'g','opts':'o',
   'spells':'p','craft':'k'
@@ -1329,7 +1201,7 @@ function dispatchBoundAction(boundAct){
   else if(boundAct==='t')useQuick(2);
   else if(boundAct==='dodge')dodge();
   else if(boundAct==='target')cycleTarget();
-  else if(boundAct==='interact'){if(!checkNoticeBoardInteract())interact();}
+  else if(boundAct==='interact'||boundAct==='e'||boundAct==='f'){if(typeof checkNoticeBoardInteract!=='function'||!checkNoticeBoardInteract())interact();}
   else if(boundAct==='loot'){if(!lootNearby())toast('No hay botín cerca');}
   else if(boundAct==='mount')toggleMount();
   else if(boundAct==='talents')togglePanel('pTalents');

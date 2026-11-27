@@ -379,22 +379,36 @@ function bakeTile(g,x,y,px,py){
   const d=deco[i];
   if(d>=20)groundDeco(g,d,px,py,x,y);
 }
+function bakeFrontierTile(g,x,y,px,py){
+  const t=typeof frontierTile==='function'?frontierTile(x,y):T.WATER;
+  const col=TCOL[t]||'#0f172a';
+  g.fillStyle=col;
+  g.fillRect(px,py,TILE,TILE);
+  if(t===T.DIRT||t===T.MUD||t===T.SAND){
+    g.fillStyle='rgba(0,0,0,0.06)';
+    g.fillRect(px+4,py+4,8,8);
+  }else if(t===T.SNOW||t===T.ICE){
+    g.fillStyle='rgba(255,255,255,0.15)';
+    g.fillRect(px+2,py+2,12,12);
+  }
+}
 function bakeChunk(a,b){
   const c=document.createElement('canvas');c.width=CPX;c.height=CPX;
   const g=c.getContext('2d'),x0=a*CK,y0=b*CK;
   for(let ty=0;ty<CK;ty++)for(let tx=0;tx<CK;tx++){
-    const x=x0+tx,y=y0+ty;if(!inb(x,y))continue;
-    bakeTile(g,x,y,tx*TILE,ty*TILE);
+    const x=x0+tx,y=y0+ty;
+    if(inb(x,y))bakeTile(g,x,y,tx*TILE,ty*TILE);
+    else bakeFrontierTile(g,x,y,tx*TILE,ty*TILE);
   }
   return c;
 }
 function getChunk(a,b){
-  const k=b*64+a;let c=chunks.get(k);
+  const k=a+','+b;let c=chunks.get(k);
   if(c){c.t=G.time;return c.cv}
   c={cv:bakeChunk(a,b),t:G.time};chunks.set(k,c);
-  if(chunks.size>140){
+  if(chunks.size>200){
     const arr=Array.from(chunks.entries()).sort((p,q)=>p[1].t-q[1].t);
-    for(let i=0;i<40;i++)chunks.delete(arr[i][0]);
+    for(let i=0;i<60;i++)chunks.delete(arr[i][0]);
   }
   return c.cv;
 }

@@ -103,12 +103,17 @@ function draw(dt){
   const s=dpr*ZM;
   ctx.setTransform(s,0,0,s,-cx*s,-cy*s);
   ctx.lineJoin='round';
-  const x0=Math.max(0,Math.floor(cx/TILE)-1),y0=Math.max(0,Math.floor(cy/TILE)-1),
-        x1=Math.min(W-1,Math.ceil((cx+vw/ZM)/TILE)+1),y1=Math.min(H-1,Math.ceil((cy+vh/ZM)/TILE)+1);
-  // terreno
+  const x0=Math.floor(cx/TILE)-1,y0=Math.floor(cy/TILE)-1,
+        x1=Math.ceil((cx+vw/ZM)/TILE)+1,y1=Math.ceil((cy+vh/ZM)/TILE)+1;
+  // terreno (soporta continente central y frontera procedural infinita)
   const a0=Math.floor(x0/CK),a1=Math.floor(x1/CK),b0=Math.floor(y0/CK),b1=Math.floor(y1/CK);
   for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++)ctx.drawImage(getChunk(a,b),a*CPX,b*CPX,CPX+0.7,CPX+0.7);
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const tt=tiles[idx(x,y)];if(tt===T.WATER||tt===T.BOG)waterFx(x*TILE,y*TILE,x,y,t)}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    if(inb(x,y)){
+      const tt=tiles[idx(x,y)];
+      if(tt===T.WATER||tt===T.BOG)waterFx(x*TILE,y*TILE,x,y,t);
+    }
+  }
   // sombra de zona / día
   const night=nightAmt();
   // objetos ordenados por Y
@@ -240,6 +245,7 @@ function renderMap(){
 let lastTs=0;
 function frame(ts){
   requestAnimationFrame(frame);
+  if(window._batterySaver&&(ts-lastTs)<32)return;
   const dt=Math.min(0.05,((ts-lastTs)/1000)||0.016);lastTs=ts;
   try{
     if(G.started&&P){update(dt);MP.tick(dt)}else if(G.showcase&&P)showcaseTick(dt);

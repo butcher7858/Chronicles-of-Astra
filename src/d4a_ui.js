@@ -3,8 +3,35 @@
    Interfaz: HUD, barra de acción, paneles, tooltips
    ===================================================================== */
 let toastTm=0,banTm=0;
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>e.classList.remove('on'),2200)}
-function banner(h,p){const e=$('banner');$('banH').textContent=h;$('banP').textContent=p||'';e.classList.add('on');clearTimeout(banTm);banTm=setTimeout(()=>e.classList.remove('on'),3200)}
+function toast(t,type){
+  if(!t)return;
+  const container=$('toastContainer');
+  if(container){
+    const el=document.createElement('div');
+    el.className='coa-toast'+(type?' '+type:'');
+    el.textContent=t;
+    el.style.cssText='background:rgba(18,12,6,0.92);border:1px solid var(--gold);color:#ffe9a8;padding:7px 18px;border-radius:18px;font-weight:700;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,0.6);text-shadow:0 1px 3px #000;opacity:0;transform:translateY(-8px);transition:all .22s ease-out;pointer-events:none;max-width:85vw;text-align:center';
+    container.appendChild(el);
+    requestAnimationFrame(()=>{el.style.opacity='1';el.style.transform='translateY(0)'});
+    setTimeout(()=>{
+      el.style.opacity='0';el.style.transform='translateY(-8px)';
+      setTimeout(()=>el.remove(),240);
+    },2600);
+    return;
+  }
+  const e=$('toast');if(!e)return;e.textContent=t;e.classList.add('on');clearTimeout(toastTm);toastTm=setTimeout(()=>e.classList.remove('on'),2200);
+}
+function banner(h,p){
+  const eb=$('epicBanner'),ebH=$('epicBannerTitle'),ebP=$('epicBannerSub');
+  if(eb&&ebH&&ebP){
+    ebH.textContent=h;ebP.textContent=p||'';
+    eb.classList.add('on');
+    clearTimeout(banTm);
+    banTm=setTimeout(()=>eb.classList.remove('on'),3400);
+    return;
+  }
+  const e=$('banner');if(!e)return;$('banH').textContent=h;$('banP').textContent=p||'';e.classList.add('on');clearTimeout(banTm);banTm=setTimeout(()=>e.classList.remove('on'),3200);
+}
 function log(html,cls){
   const box=$('chatLog'),d=document.createElement('div');d.className='m-'+(cls||'gen');d.innerHTML=html;box.appendChild(d);
   while(box.children.length>80)box.removeChild(box.firstChild);box.scrollTop=box.scrollHeight;
@@ -420,12 +447,12 @@ function renderChar(){
   const titleSel=$('pTitleSelect');
   if(titleSel){
     P.titles=P.titles||['novice'];
-    titleSel.innerHTML='<option value="">Sin título</option>'+P.titles.map(t=>'<option value="'+t+'"'+(P.title===t?' selected':'')+'>'+(TITLES[t]?TITLES[t].name:t)+'</option>').join('');
+    titleSel.innerHTML='<option value="">Sin título</option>'+P.titles.map(t=>'<option value="'+t+'"'+(P.title===t?' selected':'')+'>'+getTitleName(t)+'</option>').join('');
     titleSel.onchange=()=>{setTitle(titleSel.value);renderChar()};
   }
   const titleDisp=$('pCharTitleDisplay');
   if(titleDisp){
-    titleDisp.textContent=P.title&&TITLES[P.title]?'«'+TITLES[P.title].name+'»':'';
+    titleDisp.textContent=P.title?'«'+getTitleName(P.title)+'»':'';
   }
 
   const c=CLS[P.cls],red=Math.round(P.armor/(P.armor+40+P.level*10)*100);
