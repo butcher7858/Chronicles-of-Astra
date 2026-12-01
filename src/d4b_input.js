@@ -439,9 +439,15 @@ function initGamepad(){
     if(!G.started)return;
 
     const btn=i=>!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>0.45));
-    const just=i=>btn(i)&&!GAMEPAD.prevBtns[i];
     const ax=i=>(pad.axes&&pad.axes[i]!==undefined)?pad.axes[i]:0;
     const isStd=pad.mapping==='standard';
+    // Soporte D-Pad por ejes en mandos Android/DirectInput (axes 6/7)
+    const dpadUp=btn(12)||(!isStd&&ax(7)<-0.5);
+    const dpadDown=btn(13)||(!isStd&&ax(7)>0.5);
+    const dpadLeft=btn(14)||(!isStd&&ax(6)<-0.5);
+    const dpadRight=btn(15)||(!isStd&&ax(6)>0.5);
+    const btnState=i=>i===12?dpadUp:i===13?dpadDown:i===14?dpadLeft:i===15?dpadRight:btn(i);
+    const just=i=>btnState(i)&&!GAMEPAD.prevBtns[i];
 
     // Movimiento analógico (stick izquierdo o cruceta en mandos no estándar)
     let lx=ax(0),ly=ax(1);
@@ -507,13 +513,13 @@ function initGamepad(){
     }
 
     // Navegación D-Pad dentro de paneles/menú
-    if((openP||menuOpen)&&(btn(12)||btn(13)||btn(14)||btn(15))&&GAMEPAD.navCooldown<=0){
+    if((openP||menuOpen)&&(dpadUp||dpadDown||dpadLeft||dpadRight)&&GAMEPAD.navCooldown<=0){
       GAMEPAD.navCooldown=0.18;
       const root=menuOpen?tm:$(openP);
       const btns=Array.from(root.querySelectorAll('button:not([disabled])'));
       if(btns.length){
         const cur=btns.indexOf(document.activeElement);
-        const dir=(btn(13)||btn(15))?1:-1;
+        const dir=(dpadDown||dpadRight)?1:-1;
         const next=(cur<0?0:(cur+dir+btns.length)%btns.length);
         btns[next].focus();
       }
@@ -557,7 +563,21 @@ function initGamepad(){
       if(typeof togglePanel==='function')togglePanel('pOpts');
     }
 
-    for(let i=0;i<pad.buttons.length;i++)GAMEPAD.prevBtns[i]=btn(i);
+    for(let i=0;i<Math.max(16,pad.buttons.length);i++)GAMEPAD.prevBtns[i]=btnState(i);
+  }
+  if(typeof window!=='undefined'){
+    // Respaldo de teclas Android Gamepad (KeyEvent 96-105)
+    window.addEventListener('keydown',e=>{
+      if(!G.started||P.dead)return;
+      const kc=e.keyCode;
+      if(kc===96){if(!GAMEPAD.active){GAMEPAD.active=true;updateBadge()}if(typeof tryUse==='function')tryUse(0)}
+      else if(kc===97&&typeof dodge==='function')dodge();
+      else if(kc===99)interact();
+      else if(kc===100&&typeof toggleMount==='function')toggleMount();
+      else if(kc===102){GAMEPAD.barSlot=(GAMEPAD.barSlot+11)%12;syncBarHighlight()}
+      else if(kc===103){GAMEPAD.barSlot=(GAMEPAD.barSlot+1)%12;syncBarHighlight()}
+      else if(kc===105&&typeof tryUse==='function')tryUse(GAMEPAD.barSlot);
+    });
   }
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(poll);
 }
