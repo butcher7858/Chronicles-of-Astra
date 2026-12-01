@@ -117,12 +117,24 @@ create table if not exists public.guilds (
 
 create index if not exists idx_guilds_leader_id on public.guilds (leader_id);
 
+-- ---------- 4b. TABLA: ZONAS Y CHUNKS PROCEDURALES DEL MUNDO ----------
+create table if not exists public.world_zones (
+  id          text primary key,
+  seed        int not null default 1337,
+  data        jsonb not null default '{}'::jsonb,
+  updated_by  uuid references auth.users(id) on delete set null,
+  updated_at  timestamptz not null default now()
+);
+
+create index if not exists idx_world_zones_updated on public.world_zones (updated_at desc);
+
 -- ---------- 5. SEGURIDAD A NIVEL DE FILA (Row Level Security - RLS) ----------
 -- Usamos (select auth.uid()) en todas las directivas para optimizar el plan de ejecución y evitar reevaluación por fila
 alter table public.characters      enable row level security;
 alter table public.character_state enable row level security;
 alter table public.chat_messages   enable row level security;
 alter table public.guilds          enable row level security;
+alter table public.world_zones     enable row level security;
 
 -- Políticas para: characters
 drop policy if exists "characters_select_all"  on public.characters;
@@ -221,6 +233,26 @@ grant insert on public.chat_messages to authenticated;
 
 grant select, insert, update, delete on public.guilds to authenticated;
 grant select on public.guilds to anon;
+
+-- Políticas para: world_zones
+drop policy if exists "world_zones_select_all" on public.world_zones;
+drop policy if exists "world_zones_insert_auth" on public.world_zones;
+drop policy if exists "world_zones_update_auth" on public.world_zones;
+
+create policy "world_zones_select_all" on public.world_zones
+  for select to anon, authenticated using (true);
+
+create policy "world_zones_insert_auth" on public.world_zones
+  for insert to authenticated
+  with check ((select auth.uid()) is not null);
+
+create policy "world_zones_update_auth" on public.world_zones
+  for update to authenticated
+  using ((select auth.uid()) is not null)
+  with check ((select auth.uid()) is not null);
+
+grant select on public.world_zones to anon, authenticated;
+grant insert, update on public.world_zones to authenticated;
 
 grant usage, select on all sequences in schema public to authenticated;
 

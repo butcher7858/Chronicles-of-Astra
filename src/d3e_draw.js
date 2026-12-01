@@ -109,18 +109,22 @@ function draw(dt){
   const a0=Math.floor(x0/CK),a1=Math.floor(x1/CK),b0=Math.floor(y0/CK),b1=Math.floor(y1/CK);
   for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++)ctx.drawImage(getChunk(a,b),a*CPX,b*CPX,CPX+0.7,CPX+0.7);
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-    if(inb(x,y)){
-      const tt=tiles[idx(x,y)];
-      if(tt===T.WATER||tt===T.BOG)waterFx(x*TILE,y*TILE,x,y,t);
-    }
+    const tt=inb(x,y)?tiles[idx(x,y)]:(typeof frontierTile==='function'?frontierTile(x,y):T.GRASS);
+    if(tt===T.WATER||tt===T.BOG)waterFx(x*TILE,y*TILE,x,y,t);
   }
   // sombra de zona / día
   const night=nightAmt();
   // objetos ordenados por Y
   const R=[];
-  for(let y=y0;y<=y1+2&&y<H;y++)for(let x=x0;x<=x1;x++){
-    const c=deco[idx(x,y)];if(!c||c>9)continue;
-    const sp=decoSprite(c,x,y,Z[zmap[idx(x,y)]].id);if(sp)R.push({y:y*TILE+27,k:0,sp:sp,x:x*TILE+16,yy:y*TILE+27});
+  for(let y=y0;y<=y1+2;y++)for(let x=x0;x<=x1;x++){
+    if(inb(x,y)){
+      const c=deco[idx(x,y)];if(!c||c>9)continue;
+      const zid=Z[zmap[idx(x,y)]]?Z[zmap[idx(x,y)]].id:'meadow';
+      const sp=decoSprite(c,x,y,zid);if(sp)R.push({y:y*TILE+27,k:0,sp:sp,x:x*TILE+16,yy:y*TILE+27});
+    }else if(typeof frontierDecor==='function'){
+      const fc=frontierDecor(x,y);if(!fc)continue;
+      const sp=decoSprite(fc.d,x,y,fc.z);if(sp)R.push({y:y*TILE+27,k:0,sp:sp,x:x*TILE+16,yy:y*TILE+27});
+    }
   }
   for(const b of BUILD){
     const bx=b.x*TILE,by=(b.y+b.h)*TILE;
@@ -208,7 +212,7 @@ function drawMinimap(t){
   mctx.drawImage(miniBase,0,0);
   mctx.restore();
   const X=wx=>S/2+(wx/TILE-px)*sc,Y=wy=>S/2+(wy/TILE-py)*sc;
-  const exp=(wx,wy)=>G.explored[Math.floor(wy/TILE/CELL)*GW+Math.floor(wx/TILE/CELL)];
+  const exp=(wx,wy)=>{const gx=Math.floor(wx/TILE/CELL),gy=Math.floor(wy/TILE/CELL);if(gx<0||gy<0||gx>=GW||gy>=GH)return 1;return G.explored[gy*GW+gx]};
   for(const w of WAYPOINTS){
     if(!P.disc[w.id])continue;const x=X(w.tx*TILE),y=Y(w.ty*TILE);
     mctx.fillStyle='#6fe8dc';mctx.beginPath();mctx.moveTo(x,y-4);mctx.lineTo(x+3.5,y);mctx.lineTo(x,y+4);mctx.lineTo(x-3.5,y);mctx.fill();

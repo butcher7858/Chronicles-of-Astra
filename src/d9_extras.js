@@ -156,41 +156,51 @@ function guildInvitePlayer(targetName){
   sfx('quest');
   refreshUI();
 }
+function openPlayerTargetMenu(t,cx,cy){
+  if(!t||t.dead)return;
+  const m=$('targetMenu');if(!m)return;
+  const isPlayerOrBot=t.isPlayer||t.bot;
+  const clsInfo=CLS[t.cls]||{name:'Aventurero',color:'#9ae0ff'};
+  const plat=t.remote?(t.plat||'web'):'bot';
+  const canGuildInvite=isPlayerOrBot&&P.guild&&Array.isArray(P.guild.members)&&(P.guild.members.find(x=>x.name===P.name)?.rank==='Líder'||P.guild.members.find(x=>x.name===P.name)?.rank==='Oficial'||P.guild.members[0]?.name===P.name);
+  m.innerHTML='<div class="tm-head"><div><div class="tm-name" style="color:'+clsInfo.color+'">'+esc(t.name)+'</div>'+
+    '<div class="tm-sub">Nv '+(t.level||1)+' · '+esc(clsInfo.name)+(t.guildName?' · &lt;'+esc(t.guildName)+'&gt;':'')+'</div></div>'+
+    (isPlayerOrBot?'<span class="tm-plat">'+esc(plat)+'</span>':'')+'</div>'+
+    (isPlayerOrBot?
+      '<button id="tmDuel">'+svg('duel','#ff5544')+' Desafiar a Duelo</button>'+
+      '<button id="tmTrade">'+svg('bag','#e8c24a')+' Comerciar</button>'+
+      '<button id="tmParty">'+svg('shield','#5cd0ff')+' Invitar a Grupo</button>'+
+      '<button id="tmWhisper">'+svg('shout','#ff7ae8')+' Susurrar</button>'+
+      (canGuildInvite?'<button id="tmGuildInv">'+svg('guild','#5ee88a')+' Invitar a Hermandad</button>':'')+
+      '<button id="tmInspect">'+svg('eye','#9ae0ff')+' Inspeccionar</button>':
+      '<button id="tmAttack">'+svg('sword','#ff4a3a')+' Atacar</button>'+
+      '<button id="tmInspect">'+svg('eye','#9ae0ff')+' Inspeccionar</button>');
+  m.hidden=false;
+  const mw=m.offsetWidth||200,mh=m.offsetHeight||220;
+  m.style.left=clamp(cx,8,window.innerWidth-mw-8)+'px';
+  m.style.top=clamp(cy,8,window.innerHeight-mh-8)+'px';
+
+  if(m.querySelector('#tmWhisper'))m.querySelector('#tmWhisper').onclick=()=>{m.hidden=true;openWhisper(t.name)};
+  if(m.querySelector('#tmParty'))m.querySelector('#tmParty').onclick=()=>{m.hidden=true;partyInvite(t.name)};
+  if(m.querySelector('#tmGuildInv'))m.querySelector('#tmGuildInv').onclick=()=>{m.hidden=true;guildInvitePlayer(t.name)};
+  if(m.querySelector('#tmDuel'))m.querySelector('#tmDuel').onclick=()=>{m.hidden=true;startDuel(t)};
+  if(m.querySelector('#tmTrade'))m.querySelector('#tmTrade').onclick=()=>{m.hidden=true;startTrade(t)};
+  if(m.querySelector('#tmAttack'))m.querySelector('#tmAttack').onclick=()=>{m.hidden=true;tryUse(0)};
+  if(m.querySelector('#tmInspect'))m.querySelector('#tmInspect').onclick=()=>{
+    m.hidden=true;
+    if(typeof openInspector==='function')openInspector(t);
+    else toast(t.name+' · Nivel '+(t.level||1)+' · Vida: '+Math.ceil(t.hp)+'/'+t.maxhp);
+  };
+}
 function initTargetMenu(){
   const tframe=$('tframe');if(!tframe)return;
   const openMenu=e=>{
     e.preventDefault();
-    const t=P&&P.target;if(!t||t.dead)return;
-    const m=$('targetMenu');if(!m)return;
-    const isPlayerOrBot=t.isPlayer||t.bot;
-    const canGuildInvite=isPlayerOrBot&&P.guild&&Array.isArray(P.guild.members)&&(P.guild.members.find(m=>m.name===P.name)?.rank==='Líder'||P.guild.members.find(m=>m.name===P.name)?.rank==='Oficial'||P.guild.members[0]?.name===P.name);
-    m.innerHTML='<div style="background:#140e08;padding:6px 10px;font-weight:700;color:var(--gold);border-bottom:1px solid var(--line);font-size:12px">'+esc(t.name)+'</div>'+
-      (isPlayerOrBot?'<button id="tmWhisper">'+svg('shout','#ff7ae8')+' Susurrar</button>'+
-      '<button id="tmParty">'+svg('shield','#5cd0ff')+' Invitar a Grupo</button>'+
-      (canGuildInvite?'<button id="tmGuildInv">'+svg('guild','#5ee88a')+' Invitar a Hermandad</button>':'')+
-      '<button id="tmDuel">'+svg('duel','#ff5544')+' Duelo</button>'+
-      '<button id="tmTrade">'+svg('bag','#e8c24a')+' Comerciar</button>':
-      '<button id="tmAttack">'+svg('sword','#ff4a3a')+' Atacar</button>')+
-      '<button id="tmInspect">'+svg('eye','#9ae0ff')+' Inspeccionar</button>';
-    m.style.left=Math.min(window.innerWidth-160,e.clientX)+'px';
-    m.style.top=Math.min(window.innerHeight-180,e.clientY)+'px';
-    m.hidden=false;
-
-    if(m.querySelector('#tmWhisper'))m.querySelector('#tmWhisper').onclick=()=>{m.hidden=true;openWhisper(t.name)};
-    if(m.querySelector('#tmParty'))m.querySelector('#tmParty').onclick=()=>{m.hidden=true;partyInvite(t.name)};
-    if(m.querySelector('#tmGuildInv'))m.querySelector('#tmGuildInv').onclick=()=>{m.hidden=true;guildInvitePlayer(t.name)};
-    if(m.querySelector('#tmDuel'))m.querySelector('#tmDuel').onclick=()=>{m.hidden=true;startDuel(t)};
-    if(m.querySelector('#tmTrade'))m.querySelector('#tmTrade').onclick=()=>{m.hidden=true;startTrade(t)};
-    if(m.querySelector('#tmAttack'))m.querySelector('#tmAttack').onclick=()=>{m.hidden=true;tryUse(0)};
-    if(m.querySelector('#tmInspect'))m.querySelector('#tmInspect').onclick=()=>{
-      m.hidden=true;
-      if(typeof openInspector==='function')openInspector(t);
-      else toast(t.name+' · Nivel '+(t.level||1)+' · Vida: '+Math.ceil(t.hp)+'/'+t.maxhp);
-    };
+    if(P&&P.target)openPlayerTargetMenu(P.target,e.clientX,e.clientY);
   };
   tframe.addEventListener('contextmenu',openMenu);
   $('tPort').addEventListener('click',openMenu);
-  document.addEventListener('click',e=>{if($('targetMenu')&&!e.target.closest('#targetMenu')&&!e.target.closest('#tframe'))$('targetMenu').hidden=true});
+  document.addEventListener('click',e=>{if($('targetMenu')&&!e.target.closest('#targetMenu')&&!e.target.closest('#tframe')&&!e.target.closest('#cv'))$('targetMenu').hidden=true});
 }
 
 /* ---------- 4. ÁRBOLES DE TALENTOS (5 NIVELES POR RAMA · 10 CLASES) ---------- */
@@ -829,11 +839,24 @@ function partyLeave(){
   toast('Has abandonado el grupo','info');
   renderPartyFrame();
 }
+function partyKick(id){
+  if(!PARTY.isLeader()||id===P.charId)return;
+  const idx=PARTY.members.findIndex(m=>m.id===id);if(idx<0)return;
+  const m=PARTY.members[idx];
+  PARTY.members.splice(idx,1);
+  if(typeof MP!=='undefined'&&MP.on){
+    MP.send('party_kick',id,{leaverId:id,leaverName:m.name});
+    MP.send('party_sync',null,{members:PARTY.members});
+  }
+  if(PARTY.members.length<=1)PARTY.members=[];
+  toast(m.name+' ha sido expulsado del grupo','info');
+  renderPartyFrame();
+}
 function renderPartyFrame(){
   const f=$('partyFrame');if(!f)return;
   if(!PARTY.inParty()){f.innerHTML='';f._sig='';return}
   const others=PARTY.members.filter(m=>m.id!==P.charId);
-  const sig=others.map(m=>m.id).join(',');
+  const sig=others.map(m=>m.id).join(',')+(PARTY.isLeader()?':L':'');
   if(f._sig!==sig){
     f._sig=sig;
     f.innerHTML='';
@@ -844,13 +867,20 @@ function renderPartyFrame(){
         '<div class="pmem-name"><span>'+esc(m.name)+'</span><span class="pmem-lv" style="color:var(--gold)">'+m.level+'</span></div>'+
         '<div class="pmem-hp"><i style="width:'+Math.round((m.hp||1)/(m.maxhp||1)*100)+'%"></i></div>'+
         '<div class="pmem-mana"><i style="width:'+Math.round((m.res||1)/(m.maxres||1)*100)+'%"></i></div>'+
-        '</div>';
-      el.onclick=()=>{
+        '</div>'+
+        (PARTY.isLeader()?'<button class="pmem-kick" title="Expulsar" style="background:none;border:0;color:#ff8070;font-size:12px;padding:0 3px;cursor:pointer">✕</button>':'');
+      el.onclick=ev=>{
+        if(ev.target.closest('.pmem-kick')){partyKick(m.id);return}
         const b=G.bots.find(x=>x.name===m.name);
         if(b)P.target=b;
       };
       f.appendChild(el);
     });
+    const leaveBtn=document.createElement('button');
+    leaveBtn.textContent='Salir del grupo';
+    leaveBtn.style.cssText='margin-top:3px;padding:3px 6px;font-size:10px;background:rgba(40,16,12,.9);border:1px solid rgba(255,100,80,.4);color:#ff9a8a;border-radius:4px;cursor:pointer';
+    leaveBtn.onclick=partyLeave;
+    f.appendChild(leaveBtn);
   }else{
     others.forEach(m=>{
       const el=f.querySelector('[data-pid="'+m.id+'"]');if(!el)return;
@@ -888,8 +918,9 @@ function sendWhisper(targetName,msg){
 
 /* ---------- 9. DUELOS (DUELS PVP) ---------- */
 let ACTIVE_DUEL=null, duelCountdownTimer=null;
-function beginDuelCountdown(target){
+function beginDuelCountdown(target,origin){
   let countdown=3;
+  const ringOrigin=origin||{x:Math.round((P.x+target.x)/2),y:Math.round((P.y+target.y)/2)};
   float(P.x,P.y-30,'Duelo en 3...','#ffcc00',20);
   sfx('hit');
   duelCountdownTimer=setInterval(()=>{
@@ -904,22 +935,23 @@ function beginDuelCountdown(target){
       clearInterval(duelCountdownTimer);duelCountdownTimer=null;
       float(P.x,P.y-30,'¡A LUCHAR!','#ff4433',24);
       sfx('boom');
-      ACTIVE_DUEL={target:target,origin:{x:P.x,y:P.y},time:0,r:180};
-      G.duelRing={x:P.x,y:P.y,r:180};
+      ACTIVE_DUEL={target:target,origin:ringOrigin,time:0,r:180};
+      G.duelRing={x:ringOrigin.x,y:ringOrigin.y,r:180};
     }
   },1000);
 }
 function startDuel(target){
   if(!target||target.dead){toast('Objetivo no válido para duelo','warn');return}
   if(ACTIVE_DUEL||duelCountdownTimer){toast('Ya hay un duelo en curso','warn');return}
+  const ox=Math.round((P.x+target.x)/2),oy=Math.round((P.y+target.y)/2);
   if(target.remote&&typeof MP!=='undefined'&&MP.on){
-    MP.send('duel_req',target.id,{x:Math.round(P.x),y:Math.round(P.y)});
+    MP.send('duel_req',target.id,{x:ox,y:oy});
     toast('Desafío de duelo enviado a '+target.name,'info');
     return;
   }
   toast('¡Desafío de duelo a '+target.name+'!','info');
   log('<span style="color:#ff5544"><b>[Duelo]</b> Desafías a '+esc(target.name)+' a un duelo.</span>','cmb');
-  beginDuelCountdown(target);
+  beginDuelCountdown(target,{x:ox,y:oy});
 }
 function endDuel(winnerName,loserName){
   if(duelCountdownTimer){clearInterval(duelCountdownTimer);duelCountdownTimer=null;}
@@ -1118,20 +1150,27 @@ function handleMpEvent(ev){
     if(PARTY.members.length<=1)PARTY.members=[];
     toast(d.leaverName+' ha abandonado el grupo','info');
     renderPartyFrame();
+  }else if(ev.t==='party_kick'){
+    if(d.leaverId===P.charId){
+      PARTY.members=[];
+      toast('Has sido expulsado del grupo','warn');
+      renderPartyFrame();
+    }
   }else if(ev.t==='whisper'){
     LAST_WHISPER_SENDER=ev.fromName;
     log('<span style="color:#ff7ae8"><b>[De '+esc(ev.fromName)+']:</b> '+esc(d.msg||'')+'</span>','whisper');
     sfx('coin');
   }else if(ev.t==='duel_req'){
     const src=MP.remote[ev.from];if(!src)return;
+    const org={x:d.x||Math.round((P.x+src.x)/2),y:d.y||Math.round((P.y+src.y)/2)};
     showMpInvite(esc(ev.fromName)+' te desafía a un duelo.',()=>{
-      MP.send('duel_acc',ev.from,{});
-      beginDuelCountdown(src);
+      MP.send('duel_acc',ev.from,{x:org.x,y:org.y});
+      beginDuelCountdown(src,org);
     });
   }else if(ev.t==='duel_acc'){
     const src=MP.remote[ev.from];if(!src)return;
     toast('¡'+ev.fromName+' aceptó el duelo!','warn');
-    beginDuelCountdown(src);
+    beginDuelCountdown(src,{x:d.x||Math.round((P.x+src.x)/2),y:d.y||Math.round((P.y+src.y)/2)});
   }else if(ev.t==='duel_dmg'){
     if(!ACTIVE_DUEL)return;
     const dmg=Math.max(1,Math.round(d.dmg||1));
@@ -1517,13 +1556,16 @@ update=function(dt){
   if(ACTIVE_DUEL){
     ACTIVE_DUEL.time+=dt;
     const tgt=ACTIVE_DUEL.target;
+    const hasHp=tgt&&tgt.maxhp>0&&tgt.hp!==undefined;
     // Si uno de los dos baja a menos del 10% de vida o sale del círculo
-    if(tgt.hp<=tgt.maxhp*0.1){
+    if(!tgt.remote&&hasHp&&tgt.hp<=tgt.maxhp*0.1){
       endDuel(P.name,tgt.name);
     }else if(P.hp<=P.maxhp*0.1){
+      if(tgt.remote&&typeof MP!=='undefined'&&MP.on)MP.send('duel_end',tgt.id,{winner:tgt.name,loser:P.name});
       endDuel(tgt.name,P.name);
     }else if(dist(P,ACTIVE_DUEL.origin)>ACTIVE_DUEL.r){
       toast('Has salido del círculo de duelo');
+      if(tgt.remote&&typeof MP!=='undefined'&&MP.on)MP.send('duel_end',tgt.id,{winner:tgt.name,loser:P.name});
       endDuel(tgt.name,P.name);
     }
   }

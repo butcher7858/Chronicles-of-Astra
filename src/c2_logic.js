@@ -113,7 +113,43 @@ function newGame(cls,name,app){
   addStack('hp1',3);
   if(CLS[cls].res!=='rage')addStack('mp1',2);
   G.explored.fill(0);
+  G.frontierChunks=new Set();
+  G.worldZones=G.worldZones||{};
+  if(typeof clearChunks==='function')clearChunks();
   initWorldEntities();
+}
+
+function ensureFrontierChunksAround(px,py){
+  if(typeof frontierEntitiesForChunk!=='function')return;
+  if(!G.frontierChunks)G.frontierChunks=new Set();
+  if(!G.worldZones)G.worldZones={};
+  const tx=Math.floor(px/TILE),ty=Math.floor(py/TILE);
+  if(tx>=16&&ty>=16&&tx<W-16&&ty<H-16)return;
+  const ca=Math.floor(tx/8),cb=Math.floor(ty/8);
+  for(let b=cb-2;b<=cb+2;b++){
+    for(let a=ca-2;a<=ca+2;a++){
+      const x0=a*8,y0=b*8;
+      if(x0>=0&&y0>=0&&x0+7<W&&y0+7<H)continue;
+      const key=a+','+b;
+      if(G.frontierChunks.has(key))continue;
+      G.frontierChunks.add(key);
+      const zKey='chunk:'+key;
+      const saved=G.worldZones[zKey]&&G.worldZones[zKey].data;
+      const gen=(saved&&Array.isArray(saved.mobs)&&Array.isArray(saved.nodes))?saved:frontierEntitiesForChunk(a,b);
+      if(!saved&&typeof BE!=='undefined'&&BE.saveWorldZone){
+        G.worldZones[zKey]={id:zKey,seed:typeof WORLD_SEED!=='undefined'?WORLD_SEED:1337,data:gen};
+        BE.saveWorldZone(zKey,gen,typeof WORLD_SEED!=='undefined'?WORLD_SEED:1337).catch(()=>{});
+      }
+      for(const md of gen.mobs||[]){
+        const m=makeMob(md.type,md.x,md.y,{level:md.level});
+        m._idx=G.mobs.length;
+        G.mobs.push(m);
+      }
+      for(const nd of gen.nodes||[]){
+        if(!G.nodes.some(n=>n.id===nd.id))G.nodes.push(Object.assign({node:true,open:false,t:0,size:12},nd));
+      }
+    }
+  }
 }
 
 /* ---------- Efectos visuales y texto flotante ---------- */

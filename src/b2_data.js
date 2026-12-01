@@ -1073,9 +1073,10 @@ function genWorld(){
 }
 genWorld();
 
+const WORLD_SEED=1337;
 function frontierTile(tx,ty){
   const n=fbm(tx*0.035,ty*0.035);
-  const n2=hash2(tx,ty);
+  const n2=hash2(tx+WORLD_SEED,ty-WORLD_SEED);
   if(n>0.68)return T.WATER;
   if(n>0.58)return T.BOG;
   if(Math.abs(tx)>750||Math.abs(ty)>600)return n2>0.5?T.ASTRAL:T.CORRUPT;
@@ -1088,7 +1089,49 @@ function frontierTile(tx,ty){
 function frontierSolid(tx,ty){
   const t=frontierTile(tx,ty);
   if(t===T.WATER||t===T.BOG)return true;
-  return hash2(tx*31,ty*17)<0.04;
+  return hash2(tx*31+WORLD_SEED,ty*17-WORLD_SEED)<0.04;
+}
+
+function frontierDecor(tx,ty){
+  if(frontierSolid(tx,ty))return null;
+  const h=hash2(tx*23+WORLD_SEED,ty*29+WORLD_SEED);
+  if(h>=0.04)return null;
+  const t=frontierTile(tx,ty);
+  if(t===T.SNOW||t===T.ICE)return {d:D.SNOWPINE,z:'snow'};
+  if(t===T.DUNE||t===T.SAND)return {d:h<0.02?D.CACTUS:D.PALM,z:'desert'};
+  if(t===T.ASTRAL||t===T.CORRUPT)return {d:D.CRYSTAL,z:'astralvoid'};
+  if(t===T.SWAMP)return {d:D.DEAD,z:'swamp'};
+  return {d:h<0.025?D.OAK:D.PINE,z:'forest'};
+}
+
+function frontierEntitiesForChunk(a,b){
+  const mobs=[],nodes=[],CKSZ=8,x0=a*CKSZ,y0=b*CKSZ;
+  const h0=hash2(a*97+WORLD_SEED,b*131-WORLD_SEED);
+  const cx=x0+4,cy=y0+4;
+  const d=Math.hypot(cx-W/2,cy-H/2);
+  const lv=clamp(Math.floor(55+(d-280)/18),55,100);
+  const t=frontierTile(cx,cy);
+  const pool=(t===T.SNOW||t===T.ICE)?['yeti','golem','icewolf']:
+             (t===T.DUNE||t===T.SAND)?['cinder_golem','ash_stalker','scorpion']:
+             (t===T.ASTRAL||t===T.CORRUPT)?['void_reaver','vortex_horror','astral_chimera']:
+             ['obsidian_destroyer','storm_elemental','crystal_ancient'];
+  const mobCount=h0<0.25?0:h0<0.72?1:2;
+  for(let k=0;k<mobCount;k++){
+    const tx=x0+Math.floor(hash2(a*17+k,b*31)*CKSZ),ty=y0+Math.floor(hash2(a*29,b*43+k)*CKSZ);
+    if(!frontierSolid(tx,ty)){
+      const type=pool[Math.floor(hash2(tx,ty+k)*pool.length)%pool.length];
+      mobs.push({type:type,x:tx*TILE+16,y:ty*TILE+16,level:lv});
+    }
+  }
+  const h1=hash2(a*53-WORLD_SEED,b*71+WORLD_SEED);
+  if(h1<0.35){
+    const nx=x0+Math.floor(hash2(a*11,b*19)*CKSZ),ny=y0+Math.floor(hash2(a*23,b*37)*CKSZ);
+    if(!frontierSolid(nx,ny)){
+      const ntype=h1<0.12?'chest':(t===T.FOREST||t===T.GRASS||t===T.SWAMP?'herb':'ore');
+      nodes.push({id:'fc_'+a+'_'+b,type:ntype,z:'frontier',x:nx*TILE+16,y:ny*TILE+16});
+    }
+  }
+  return {mobs:mobs,nodes:nodes};
 }
 
 function zoneAt(tx,ty){

@@ -72,6 +72,7 @@ function bindAuth(){
       location.reload();
     };
   }
+  if((window.ASTRA_DESKTOP||window.Capacitor)&&$('downloadRow'))$('downloadRow').style.display='none';
   const cs=$('btnConfigSupabase');
   if(cs){
     cs.onclick=()=>{
@@ -305,6 +306,7 @@ async function enterWorld(row){
   $('cPlay').disabled=true;$('cHint').textContent='Entrando a Astra…';
   let st=null;
   try{st=await BE.loadState(row.id)}catch(e){$('cHint').textContent='Error: '+e.message;$('cPlay').disabled=false;return}
+  if(typeof BE.loadWorldZones==='function'){try{G.worldZones=await BE.loadWorldZones()}catch(e){G.worldZones={}}}
   newGame(CLS[row.class]?row.class:'war',row.name,row.appearance);
   P.charId=row.id;P.level=Math.max(1,Math.min(MAXLV,row.level||1));P.kills=row.kills||0;
   if(st){

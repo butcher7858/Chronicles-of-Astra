@@ -238,35 +238,33 @@ function bindInput(){
   window.addEventListener('keyup',e=>{G.keys[keyName(e)]=false;if(e.key==='Shift')G.keys.Shift=false});
   window.addEventListener('blur',()=>{G.keys={}});
   cv.addEventListener('contextmenu',e=>e.preventDefault());
+  let lastTapT=0,lastTapTgt=null;
   cv.addEventListener('pointerdown',e=>{
     if(!G.started||P.dead)return;
+    const tm=$('targetMenu');
+    if(tm&&!tm.hidden&&e.button!==2)tm.hidden=true;
     if(e.pointerType==='touch')document.body.classList.add('touch');
     const isTouch=e.pointerType==='touch'||document.body.classList.contains('touch');
     const w=screenToWorld(e.clientX,e.clientY);
     clickWorld(w.x,w.y,e.button===2||isTouch);
     hideTip();
-    if(e.button===2 && P.target && (P.target.isPlayer || P.target.bot)){
-      const tm=$('targetMenu');
-      if(tm){
-        const t=P.target;
-        const canGuildInvite=t&&P.guild&&Array.isArray(P.guild.members)&&(P.guild.members.find(m=>m.name===P.name)?.rank==='Líder'||P.guild.members.find(m=>m.name===P.name)?.rank==='Oficial'||P.guild.members[0]?.name===P.name);
-        tm.innerHTML='<div style="background:#140e08;padding:6px 10px;font-weight:700;color:var(--gold);border-bottom:1px solid var(--line);font-size:12px">'+esc(t.name)+'</div>'+
-          '<button id="tmWhisper">'+svg('shout','#ff7ae8')+' Susurrar</button>'+
-          '<button id="tmParty">'+svg('shield','#5cd0ff')+' Invitar a Grupo</button>'+
-          (canGuildInvite?'<button id="tmGuildInv">'+svg('guild','#5ee88a')+' Invitar a Hermandad</button>':'')+
-          '<button id="tmDuel">'+svg('duel','#ff5544')+' Duelo</button>'+
-          '<button id="tmTrade">'+svg('bag','#e8c24a')+' Comerciar</button>'+
-          '<button id="tmInspect">'+svg('eye','#9ae0ff')+' Inspeccionar</button>';
-        tm.style.left=Math.min(window.innerWidth-160,e.clientX)+'px';
-        tm.style.top=Math.min(window.innerHeight-180,e.clientY)+'px';
-        tm.hidden=false;
-        if(tm.querySelector('#tmWhisper'))tm.querySelector('#tmWhisper').onclick=()=>{tm.hidden=true;openWhisper(t.name)};
-        if(tm.querySelector('#tmParty'))tm.querySelector('#tmParty').onclick=()=>{tm.hidden=true;partyInvite(t.name)};
-        if(tm.querySelector('#tmGuildInv'))tm.querySelector('#tmGuildInv').onclick=()=>{tm.hidden=true;guildInvitePlayer(t.name)};
-        if(tm.querySelector('#tmDuel'))tm.querySelector('#tmDuel').onclick=()=>{tm.hidden=true;startDuel(t)};
-        if(tm.querySelector('#tmTrade'))tm.querySelector('#tmTrade').onclick=()=>{tm.hidden=true;startTrade(t)};
-        if(tm.querySelector('#tmInspect'))tm.querySelector('#tmInspect').onclick=()=>{tm.hidden=true;openInspector(t)};
+    if(P.target&&(P.target.isPlayer||P.target.bot)){
+      const now=Date.now();
+      const isDoubleTap=isTouch&&(lastTapTgt===P.target)&&(now-lastTapT<380);
+      lastTapT=now;lastTapTgt=P.target;
+      if((e.button===2||isDoubleTap)&&typeof openPlayerTargetMenu==='function'){
+        openPlayerTargetMenu(P.target,e.clientX,e.clientY);
       }
+    }else{
+      lastTapTgt=null;
+    }
+  });
+  cv.addEventListener('dblclick',e=>{
+    if(!G.started||P.dead)return;
+    const w=screenToWorld(e.clientX,e.clientY);
+    clickWorld(w.x,w.y,true);
+    if(P.target&&(P.target.isPlayer||P.target.bot)&&typeof openPlayerTargetMenu==='function'){
+      openPlayerTargetMenu(P.target,e.clientX,e.clientY);
     }
   });
   cv.addEventListener('wheel',e=>{
@@ -328,9 +326,196 @@ function bindInput(){
     });
   }
   try{if(window.matchMedia('(pointer:coarse)').matches||('ontouchstart'in window&&window.innerWidth<1024))document.body.classList.add('touch')}catch(e){}
+  initGamepad();
   window.addEventListener('resize',resize);
   window.addEventListener('beforeunload',saveOnExit);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)saveOnExit()});
   setInterval(()=>{if(G.started)save(false)},20000);
+}
+
+/* ---------- Soporte Universal de Mandos (Gamepad API) ---------- */
+const GAMEPAD={
+  active:false,
+  profile:'generic',
+  prevBtns:[],
+  rStickCooldown:0,
+  navCooldown:0,
+  detectProfile(id){
+    id=(id||'').toLowerCase();
+    if(/playstation|dualshock|dualsense|054c|sony/.test(id))return 'ps';
+    if(/nintendo|switch|pro controller|joy-con|057e/.test(id))return 'nintendo';
+    if(/xbox|xinput|045e|microsoft/.test(id))return 'xbox';
+    return 'generic';
+  },
+  labels(){
+    if(this.profile==='ps')return {a:'✕',b:'○',x:'□',y:'△',lb:'L1',rb:'R1',lt:'L2',rt:'R2',name:'PlayStation'};
+    if(this.profile==='nintendo')return {a:'B',b:'A',x:'Y',y:'X',lb:'L',rb:'R',lt:'ZL',rt:'ZR',name:'Switch'};
+    if(this.profile==='xbox')return {a:'A',b:'B',x:'X',y:'Y',lb:'LB',rb:'RB',lt:'LT',rt:'RT',name:'Xbox'};
+    return {a:'Btn1',b:'Btn2',x:'Btn3',y:'Btn4',lb:'L1',rb:'R1',lt:'L2',rt:'R2',name:'Mando'};
+  },
+  rumble(ms,strong,weak){
+    try{
+      const pads=navigator.getGamepads?navigator.getGamepads():[];
+      for(const p of pads){
+        if(p&&p.connected&&p.vibrationActuator&&p.vibrationActuator.playEffect){
+          p.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:ms||90,weakMagnitude:weak||0.3,strongMagnitude:strong||0.4}).catch(()=>{});
+          break;
+        }
+      }
+    }catch(e){}
+  }
+};
+function padRumble(ms,strong,weak){GAMEPAD.rumble(ms,strong,weak)}
+
+function initGamepad(){
+  const updateBadge=()=>{
+    let b=$('padBadge');
+    if(!b&&$('hud')){
+      b=document.createElement('div');
+      b.id='padBadge';
+      b.style.cssText='position:fixed;bottom:8px;left:10px;z-index:25;padding:3px 8px;border-radius:12px;background:rgba(16,12,8,.82);border:1px solid rgba(224,169,61,.45);color:var(--gold);font-size:11px;font-weight:600;pointer-events:none;display:none';
+      $('hud').appendChild(b);
+    }
+    if(b){
+      if(GAMEPAD.active){b.textContent='🎮 '+GAMEPAD.labels().name;b.style.display='block'}
+      else b.style.display='none';
+    }
+  };
+  window.addEventListener('gamepadconnected',e=>{
+    GAMEPAD.active=true;
+    GAMEPAD.profile=GAMEPAD.detectProfile(e.gamepad&&e.gamepad.id);
+    GAMEPAD.prevBtns=[];
+    updateBadge();
+    if(typeof toast==='function')toast('Mando conectado: '+GAMEPAD.labels().name,'success');
+  });
+  window.addEventListener('gamepaddisconnected',()=>{
+    const pads=navigator.getGamepads?Array.from(navigator.getGamepads()).filter(Boolean):[];
+    if(!pads.length){
+      GAMEPAD.active=false;
+      G.padMove=null;
+      updateBadge();
+      if(typeof toast==='function')toast('Mando desconectado','info');
+    }
+  });
+
+  let lastT=(typeof performance!=='undefined'?performance.now():Date.now());
+  function poll(now){
+    if(typeof requestAnimationFrame==='function')requestAnimationFrame(poll);
+    now=now||(typeof performance!=='undefined'?performance.now():Date.now());
+    const dt=Math.min(0.05,(now-lastT)/1000||0.016);lastT=now;
+    if(!navigator.getGamepads)return;
+    const list=navigator.getGamepads();
+    let pad=null;
+    for(let i=0;i<list.length;i++){if(list[i]&&list[i].connected){pad=list[i];break}}
+    if(!pad){if(GAMEPAD.active){GAMEPAD.active=false;G.padMove=null;updateBadge()}return}
+    if(!GAMEPAD.active){GAMEPAD.active=true;GAMEPAD.profile=GAMEPAD.detectProfile(pad.id);updateBadge()}
+    if(!G.started)return;
+
+    const btn=i=>!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>0.45));
+    const just=i=>btn(i)&&!GAMEPAD.prevBtns[i];
+    const ax=i=>(pad.axes&&pad.axes[i]!==undefined)?pad.axes[i]:0;
+    const isStd=pad.mapping==='standard';
+
+    // Movimiento analógico (stick izquierdo o cruceta en mandos no estándar)
+    let lx=ax(0),ly=ax(1);
+    if(Math.hypot(lx,ly)<0.16){lx=0;ly=0}
+    if(!isStd&&lx===0&&ly===0&&pad.axes.length>=6){
+      const hx=ax(4),hy=ax(5);
+      if(Math.abs(hx)>0.4)lx=hx;
+      if(Math.abs(hy)>0.4)ly=hy;
+    }
+    const mag=Math.hypot(lx,ly);
+    if(mag>0.16){
+      const cl=Math.min(1,mag);
+      G.padMove={on:true,x:lx/mag*cl,y:ly/mag*cl};
+      G.sprintToggle=(cl>0.88)||btn(10);
+    }else{
+      if(G.padMove&&G.padMove.on){G.padMove=null;G.sprintToggle=false}
+    }
+
+    // Stick derecho: cambiar objetivo direccional
+    GAMEPAD.rStickCooldown=Math.max(0,GAMEPAD.rStickCooldown-dt);
+    const rx=ax(2),ry=ax(3);
+    if(GAMEPAD.rStickCooldown<=0&&Math.hypot(rx,ry)>0.65){
+      GAMEPAD.rStickCooldown=0.35;
+      if(typeof cycleTarget==='function')cycleTarget();
+    }
+
+    // Detectar si hay panel abierto para navegación por menú
+    const openP=(typeof PANELS!=='undefined')?PANELS.find(id=>$(id)&&!$(id).hidden):null;
+    const tm=$('targetMenu');
+    const menuOpen=tm&&!tm.hidden;
+    GAMEPAD.navCooldown=Math.max(0,GAMEPAD.navCooldown-dt);
+
+    if(just(1)){ // B / Círculo: cerrar menú/panel o esquivar
+      if(menuOpen){tm.hidden=true}
+      else if(openP){closePanel(openP)}
+      else if(!P.dead&&typeof dodge==='function'){dodge()}
+    }
+    if(just(0)){ // A / Cruz: confirmar en panel o atacar
+      if(menuOpen){
+        const b=tm.querySelector('button:focus')||tm.querySelector('button');
+        if(b)b.click();
+      }else if(openP){
+        const b=$(openP).querySelector('button:focus')||$(openP).querySelector('button:not([data-close])');
+        if(b)b.click();
+      }else if(!P.dead){
+        if(!P.target&&typeof cycleTarget==='function')cycleTarget();
+        if(typeof tryUse==='function')tryUse(0);
+      }
+    }
+
+    // Navegación D-Pad dentro de paneles/menú
+    if((openP||menuOpen)&&(btn(12)||btn(13)||btn(14)||btn(15))&&GAMEPAD.navCooldown<=0){
+      GAMEPAD.navCooldown=0.18;
+      const root=menuOpen?tm:$(openP);
+      const btns=Array.from(root.querySelectorAll('button:not([disabled])'));
+      if(btns.length){
+        const cur=btns.indexOf(document.activeElement);
+        const dir=(btn(13)||btn(15))?1:-1;
+        const next=(cur<0?0:(cur+dir+btns.length)%btns.length);
+        btns[next].focus();
+      }
+    }else if(!openP&&!menuOpen&&!P.dead){
+      const ltHeld=btn(6);
+      if(just(2)){ // X / Cuadrado: interactuar o saquear
+        if(typeof checkNoticeBoardInteract!=='function'||!checkNoticeBoardInteract())interact();
+      }
+      if(just(3)){ // Y / Triángulo: montura
+        if(typeof toggleMount==='function')toggleMount();
+      }
+      if(just(5)){ // RB / R1: cambiar objetivo o slot 5 con LT
+        if(ltHeld){if(typeof tryUse==='function')tryUse(4)}
+        else if(typeof cycleTarget==='function')cycleTarget();
+      }
+      if(just(4)){ // LB / L1: poción rápida o slot 6 con LT
+        if(ltHeld){if(typeof tryUse==='function')tryUse(5)}
+        else if(typeof useQuick==='function')useQuick(0);
+      }
+      if(just(7)){ // RT / R2: habilidad 2 o slot 7 con LT
+        if(typeof tryUse==='function')tryUse(ltHeld?6:1);
+      }
+      if(just(11)){ // R3: alternar zoom
+        G.zoom=G.zoom>1.1?0.75:G.zoom<0.9?1.0:1.25;
+        ZM=G.zoom*(Math.min(vw,vh)<560?0.8:1);
+      }
+      // Cruceta en combate: habilidades rápidas (con LT: slots 8-11)
+      const base=ltHeld?7:1;
+      if(just(12)&&typeof tryUse==='function')tryUse(base+1);
+      if(just(15)&&typeof tryUse==='function')tryUse(base+2);
+      if(just(13)&&typeof tryUse==='function')tryUse(base+3);
+      if(just(14)&&typeof tryUse==='function')tryUse(ltHeld?base:base);
+    }
+
+    if(just(8)){ // Select / Back: Mapa
+      if(typeof openMap==='function')openMap();
+    }
+    if(just(9)){ // Start: Opciones / Pausa
+      if(typeof togglePanel==='function')togglePanel('pOpts');
+    }
+
+    for(let i=0;i<pad.buttons.length;i++)GAMEPAD.prevBtns[i]=btn(i);
+  }
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(poll);
 }
 

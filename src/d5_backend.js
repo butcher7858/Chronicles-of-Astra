@@ -109,6 +109,15 @@ const LocalBE=(function(){
       if(!name)return null;
       const d=load();return (d.guilds||[]).find(x=>x.name.toLowerCase()===name.toLowerCase())||null;
     },
+    async loadWorldZones(){
+      const d=load();return d.world_zones||{};
+    },
+    async saveWorldZone(zoneId,data,seed){
+      if(!zoneId)return null;
+      const d=load();d.world_zones=d.world_zones||{};
+      const row={id:zoneId,seed:seed||1337,data:data||{},updated_at:new Date().toISOString()};
+      d.world_zones[zoneId]=row;store(d);return row;
+    },
     async residents(exclude){
       const lim=Date.now()-7*864e5;
       return load().chars.filter(c=>c.x!=null&&new Date(c.last_seen).getTime()>lim).slice(0,40);
@@ -257,6 +266,20 @@ const SupaBE=USE_SB?(function(){
       if(!name)return null;
       const rows=await api('/rest/v1/guilds?select=*&name=eq.'+q(name)+'&limit=1');
       return rows&&rows[0]||null;
+    },
+    async loadWorldZones(){
+      try{
+        const rows=await raw('/rest/v1/world_zones?select=id,seed,data&order=updated_at.desc&limit=120');
+        const map={};for(const r of rows||[])if(r&&r.id)map[r.id]=r;
+        return map;
+      }catch(e){return {}}
+    },
+    async saveWorldZone(zoneId,data,seed){
+      if(!zoneId||!S)return null;
+      try{
+        return await api('/rest/v1/world_zones?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+          body:{id:zoneId,seed:seed||1337,data:data||{},updated_by:S.user.id,updated_at:new Date().toISOString()}});
+      }catch(e){return null}
     },
     residents(){
       const since=new Date(Date.now()-7*864e5).toISOString();

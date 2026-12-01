@@ -107,6 +107,7 @@ let hintT=0,zoneKey='';
 function inputVec(){
   let dx=(G.keys.d||G.keys.ArrowRight?1:0)-(G.keys.a||G.keys.ArrowLeft?1:0),dy=(G.keys.s||G.keys.ArrowDown?1:0)-(G.keys.w||G.keys.ArrowUp?1:0);
   if(G.joy&&G.joy.on){dx=G.joy.x;dy=G.joy.y}
+  else if(G.padMove&&G.padMove.on){dx=G.padMove.x;dy=G.padMove.y}
   return [dx,dy];
 }
 function updatePlayer(dt){
@@ -305,6 +306,7 @@ function update(dt){
   updateWorld(dt);
   // zona, descubrimientos
   revealAround();
+  if(typeof ensureFrontierChunksAround==='function')ensureFrontierChunksAround(P.x,P.y);
   const z=zoneAt(Math.floor(P.x/TILE),Math.floor(P.y/TILE));
   if(z.id!==zoneKey){
     const first=zoneKey==='';zoneKey=z.id;G.zone=z;

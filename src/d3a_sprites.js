@@ -381,17 +381,36 @@ function bakeTile(g,x,y,px,py){
 }
 function bakeFrontierTile(g,x,y,px,py){
   const t=typeof frontierTile==='function'?frontierTile(x,y):T.WATER;
-  const col=TCOL[t]||'#0f172a';
+  const arr=TCOL[t];
+  const sh=Array.isArray(arr)?Math.floor(hash2(x*7+3,y*11+5)*arr.length):0;
+  const col=Array.isArray(arr)?(arr[sh]||arr[0]):(arr||'#2d4a26');
   g.fillStyle=col;
   g.fillRect(px,py,TILE,TILE);
-  if(t===T.DIRT||t===T.MUD||t===T.SAND){
-    g.fillStyle='rgba(0,0,0,0.06)';
-    g.fillRect(px+4,py+4,8,8);
+  const r=hash2(x*13+1,y*19+7);
+  if(t!==T.WATER&&t!==T.BOG){
+    for(let k=0;k<3;k++){
+      const rr=hash2(x*3+k,y*5+k*7);
+      g.fillStyle=tint(col,(rr-0.5)*0.18);
+      g.fillRect(px+hash2(x+k*9,y)*28,py+hash2(x,y+k*9)*28,2+(rr>0.6?1:0),2);
+    }
+  }
+  if(t===T.GRASS||t===T.FOREST){
+    g.strokeStyle=tint(col,0.2);g.lineWidth=1;
+    for(let k=0;k<3;k++){const gx=px+5+hash2(x+k,y*3)*22,gy=py+8+hash2(x*3,y+k)*18;g.beginPath();g.moveTo(gx,gy);g.lineTo(gx-1,gy-3);g.stroke()}
+  }else if(t===T.SAND||t===T.DUNE){
+    g.strokeStyle='rgba(150,110,60,0.28)';g.lineWidth=1.2;g.beginPath();g.arc(px+10+r*8,py+18,10,Math.PI*1.1,Math.PI*1.9);g.stroke();
   }else if(t===T.SNOW||t===T.ICE){
-    g.fillStyle='rgba(255,255,255,0.15)';
-    g.fillRect(px+2,py+2,12,12);
+    g.fillStyle='rgba(255,255,255,0.85)';for(let k=0;k<3;k++)g.fillRect(px+hash2(x+k,y)*28,py+hash2(x,y+k)*28,1.5,1.5);
+  }else if(t===T.ASTRAL||t===T.CORRUPT){
+    g.fillStyle=t===T.ASTRAL?'rgba(216,180,254,0.35)':'rgba(168,85,247,0.35)';
+    g.beginPath();g.arc(px+16,py+16,6+r*6,0,6.283);g.fill();
+    g.fillStyle='rgba(255,255,255,0.75)';g.fillRect(px+r*24,py+hash2(y,x)*24,1.5,1.5);
+  }else if(t===T.WATER||t===T.BOG){
+    g.strokeStyle=t===T.BOG?'rgba(160,200,120,0.18)':'rgba(255,255,255,0.2)';g.lineWidth=1;
+    g.beginPath();g.ellipse(px+16,py+16,8+r*4,3,0,0,6.283);g.stroke();
   }
 }
+function clearChunks(){chunks.clear()}
 function bakeChunk(a,b){
   const c=document.createElement('canvas');c.width=CPX;c.height=CPX;
   const g=c.getContext('2d'),x0=a*CK,y0=b*CK;
@@ -413,13 +432,14 @@ function getChunk(a,b){
   return c.cv;
 }
 function waterFx(px,py,x,y,t){
-  const i=idx(x,y);
-  if(tiles[i]!==T.WATER&&tiles[i]!==T.BOG)return;
-  const bog=tiles[i]===T.BOG;
+  let tt=T.GRASS,m=0;
+  if(inb(x,y)){const i=idx(x,y);tt=tiles[i];m=shore[i]}
+  else if(typeof frontierTile==='function'){tt=frontierTile(x,y)}
+  if(tt!==T.WATER&&tt!==T.BOG)return;
+  const bog=tt===T.BOG;
   ctx.fillStyle=bog?'rgba(160,200,120,0.10)':'rgba(255,255,255,0.12)';
   const o=Math.sin(t*1.3+x*0.9+y*0.5)*5;
   ctx.fillRect(px+8+o,py+10,12,2);ctx.fillRect(px+4-o,py+22,10,2);
-  const m=shore[i];
   if(m&&!bog){
     ctx.fillStyle='rgba(255,255,255,'+(0.35+0.25*Math.sin(t*2.2+x*1.3+y)).toFixed(2)+')';
     const w=1.5+Math.sin(t*2+x)*1;

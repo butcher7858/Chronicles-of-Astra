@@ -4,15 +4,21 @@
    residentes (personajes guardados que "viven" en el mundo)
    ===================================================================== */
 const MP={
-  on:false,remote:{},res:{},meta:null,acc:0,hbT:0,last:null,down:false,
+  on:false,remote:{},res:{},meta:null,acc:0,hbT:0,syncT:0,last:null,down:false,
+  platform(){
+    if(window.ASTRA_PLATFORM)return window.ASTRA_PLATFORM;
+    if(window.Capacitor||/Android/i.test(navigator.userAgent))return 'apk';
+    if(window.ASTRA_DESKTOP||/Electron/i.test(navigator.userAgent))return 'exe';
+    return 'web';
+  },
   metaOf(){
-    return {id:P.charId,name:P.name,cls:P.cls,level:P.level,app:P.app,x:Math.round(P.x),y:Math.round(P.y),uid:(BE.session()||{}).id};
+    return {id:P.charId,name:P.name,cls:P.cls,level:P.level,app:P.app,x:Math.round(P.x),y:Math.round(P.y),plat:MP.platform(),guild:(P.guild&&P.guild.name)||'',uid:(BE.session()||{}).id};
   },
   mkEnt(m,resident){
     const ang=rand(0,6.283);
     return {id:m.id,name:m.name,cls:CLS[m.cls]?m.cls:'war',level:m.level||1,app:Object.assign(defaultApp(CLS[m.cls]?m.cls:'war'),m.app||{}),
       x:m.x==null?SPAWN_P.x:m.x,y:m.y==null?SPAWN_P.y:m.y,tx:m.x==null?SPAWN_P.x:m.x,ty:m.y==null?SPAWN_P.y:m.y,
-      dir:1,anim:rand(0,6),size:10,bot:true,moving:false,hop:0,mounted:false,remote:!resident,resident:!!resident,wait:rand(0,4),speed:rand(55,90),
+      dir:1,anim:rand(0,6),size:10,bot:true,moving:false,hop:0,mounted:false,remote:!resident,resident:!!resident,plat:m.plat||'web',guildName:m.guild||'',wait:rand(0,4),speed:rand(55,90),
       home:{x:m.x==null?SPAWN_P.x:m.x,y:m.y==null?SPAWN_P.y:m.y},lastPos:Date.now()};
   },
   count(){return Object.keys(MP.remote).length+1},
@@ -93,14 +99,23 @@ const MP={
   },
   tick(dt){
     if(!MP.on)return;
-    MP.acc+=dt;MP.hbT+=dt;
-    if(MP.acc>=0.2){
+    MP.acc+=dt;MP.hbT+=dt;MP.syncT+=dt;
+    const interval=(typeof ACTIVE_DUEL!=='undefined'&&ACTIVE_DUEL)||P.moving||P.combatT>0?0.1:0.25;
+    if(MP.acc>=interval){
       MP.acc=0;
       const hpR=Math.round(P.hp),resR=Math.round(P.res);
       const s=Math.round(P.x)+','+Math.round(P.y)+','+P.dir+','+(P.mounted?1:0)+','+(P.mount||'horse')+','+hpR+','+resR;
-      if(s!==MP.last||MP.hbT>2){
+      if(s!==MP.last||MP.hbT>2.5){
         MP.last=s;MP.hbT=0;
         BE.rt.pos({id:P.charId,x:Math.round(P.x),y:Math.round(P.y),d:P.dir,mo:P.mounted?1:0,mt:P.mount||'horse',l:P.level,hp:hpR,mhp:Math.round(P.maxhp),res:resR,mres:Math.round(P.maxres)});
+      }
+    }
+    if(MP.syncT>=2.0){
+      MP.syncT=0;
+      if(typeof PARTY!=='undefined'&&PARTY.inParty()){
+        const me=PARTY.members.find(m=>m.id===P.charId);
+        if(me){me.hp=Math.round(P.hp);me.maxhp=Math.round(P.maxhp);me.res=Math.round(P.res);me.maxres=Math.round(P.maxres);me.level=P.level}
+        if(PARTY.isLeader())MP.send('party_sync',null,{members:PARTY.members});
       }
     }
     if(MP.meta&&MP.meta.level!==P.level){MP.meta=MP.metaOf();BE.rt.track(MP.meta)}

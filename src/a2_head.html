@@ -356,28 +356,35 @@ body.touch #mobileTopActions{display:flex}
 .help b{color:var(--ink);font-weight:700}
 
 /* ---------- Responsive y Modo Táctil (Móvil Portrait y Landscape) ---------- */
-body.touch{--slotsz:36px;--g:10px}
-body.touch #pframe,body.touch #tframe{width:168px;padding:4px 6px}
-body.touch #pframe{left:8px;top:8px}
-body.touch #tframe{left:182px;top:8px}
-body.touch #pBuffs{left:8px;top:74px}
-body.touch #partyFrame{left:8px;top:106px;width:154px}
-body.touch .uf .portrait{width:34px;height:34px}
-body.touch .uf .portrait svg{width:18px;height:18px}
-body.touch #mini{right:54px;top:8px;width:88px}
-body.touch #miniWrap{width:88px;height:88px;border-width:2px}
-body.touch #zoneName{font-size:10px;padding:2px 4px}
+body.touch{--slotsz:32px;--g:8px}
+body.touch #pframe,body.touch #tframe{width:142px;padding:3px 5px;border-radius:6px;background:rgba(16,12,8,.78)}
+body.touch #pframe{left:6px;top:6px}
+body.touch #tframe{left:154px;top:6px}
+body.touch #pBuffs{left:6px;top:58px}
+body.touch #partyFrame{left:6px;top:84px;width:136px}
+body.touch .uf .portrait{width:28px;height:28px}
+body.touch .uf .portrait svg{width:15px;height:15px}
+body.touch .uf .nm{font-size:11px}
+body.touch #mini{right:46px;top:6px;width:70px;opacity:.88}
+body.touch #miniWrap{width:70px;height:70px;border-width:1.5px}
+body.touch #zoneName{font-size:9px;padding:1px 3px}
 body.touch #clock,body.touch #onl,body.touch #tracker{display:none}
-body.touch #lootFeed{bottom:184px;right:10px}
-body.touch #hint{bottom:70px;font-size:12px}
-body.touch #chat{display:none;position:fixed;top:54px;left:50%;transform:translateX(-50%);bottom:auto;width:min(380px,88vw);z-index:55;background:rgba(14,10,6,.95);border:1.5px solid var(--gold);border-radius:8px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.85)}
+body.touch #lootFeed{bottom:150px;right:8px;max-width:160px;font-size:11px}
+body.touch #hint{bottom:54px;font-size:11px;padding:3px 8px}
+body.touch #joy{opacity:.52;transition:opacity .15s}
+body.touch #joy:active{opacity:1}
+body.touch #tbtns{opacity:.62;transition:opacity .15s}
+body.touch #tbtns:active{opacity:1}
+body.touch #mobileTopActions{top:6px;right:6px;gap:5px}
+body.touch .mtop-btn{width:34px;height:34px;font-size:16px;opacity:.85}
+body.touch #chat{display:none;position:fixed;top:48px;left:50%;transform:translateX(-50%);bottom:auto;width:min(360px,86vw);z-index:55;background:rgba(14,10,6,.95);border:1.5px solid var(--gold);border-radius:8px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.85)}
 body.touch #chat.open{display:flex}
-body.touch #chatLog{height:110px}
+body.touch #chatLog{height:100px}
 body.touch #actionbar2{display:none}
-body.touch #bottom{bottom:10px;max-width:calc(100vw - 320px);gap:3px}
-body.touch #actionbar{gap:3px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+body.touch #bottom{bottom:6px;max-width:calc(100vw - 260px);gap:2px}
+body.touch #actionbar{gap:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:2px 4px;background:rgba(14,10,6,.72);border-radius:8px}
 body.touch .slot .k{display:none}
-body.touch #menu{display:none;position:fixed;top:54px;right:12px;bottom:auto;width:min(340px,calc(100vw - 24px));background:rgba(18,13,8,.97);border:1.5px solid var(--gold);border-radius:10px;padding:10px;z-index:60;box-shadow:0 14px 40px rgba(0,0,0,.9);backdrop-filter:blur(8px);align-items:stretch}
+body.touch #menu{display:none;position:fixed;top:48px;right:10px;bottom:auto;width:min(320px,calc(100vw - 20px));background:rgba(18,13,8,.97);border:1.5px solid var(--gold);border-radius:10px;padding:10px;z-index:60;box-shadow:0 14px 40px rgba(0,0,0,.9);backdrop-filter:blur(8px);align-items:stretch}
 body.touch #menu.open{display:flex}
 body.touch #menu #goldTxt{display:block;text-align:center;margin-bottom:6px;font-size:13px}
 body.touch #menu .row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:none}
@@ -387,11 +394,11 @@ body.touch .panel{max-width:calc(100vw - 16px)!important;max-height:calc(100vh -
 body.touch #pInv,body.touch #pChar{left:50%;right:auto;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 16px))}
 
 @media (max-width:600px){
-  body.touch #tframe{left:8px;top:76px}
-  body.touch #pBuffs{top:144px}
-  body.touch #bottom{bottom:144px;max-width:calc(100vw - 20px)}
-  body.touch #joy{width:104px;height:104px}
-  body.touch #tbtns{width:150px;height:150px}
+  body.touch #tframe{left:6px;top:58px}
+  body.touch #pBuffs{top:112px}
+  body.touch #bottom{bottom:112px;max-width:calc(100vw - 16px)}
+  body.touch #joy{width:92px;height:92px}
+  body.touch #tbtns{width:136px;height:136px}
 }
 @media (max-width:760px){
   :root{--slotsz:38px}
@@ -430,9 +437,14 @@ body.touch #pInv,body.touch #pChar{left:50%;right:auto;top:50%;transform:transla
 .pmem-mana{height:4px;background:#000;border-radius:1px;overflow:hidden;position:relative}
 .pmem-mana>i{position:absolute;inset:0 auto 0 0;width:100%;background:var(--mana)}
 
-#targetMenu{position:fixed;background:rgba(20,15,10,.96);border:1px solid var(--gold);border-radius:6px;box-shadow:0 6px 24px #000c;z-index:999;display:flex;flex-direction:column;min-width:145px;overflow:hidden;font-size:13px;backdrop-filter:blur(4px)}
-#targetMenu button{background:none;border:0;color:var(--ink);padding:8px 12px;text-align:left;display:flex;align-items:center;gap:8px;font-family:var(--f-ui);cursor:pointer}
-#targetMenu button:hover{background:var(--panel2);color:var(--gold)}
+#targetMenu{position:fixed;background:linear-gradient(180deg,rgba(26,19,12,.98),rgba(14,10,6,.99));border:1.5px solid var(--gold);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.88);z-index:999;display:flex;flex-direction:column;min-width:190px;overflow:hidden;font-size:13px;backdrop-filter:blur(8px)}
+#targetMenu .tm-head{background:linear-gradient(90deg,rgba(45,32,18,.95),rgba(22,16,10,.95));padding:8px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+#targetMenu .tm-name{font-weight:700;color:var(--gold);font-size:13px;line-height:1.2}
+#targetMenu .tm-sub{font-size:10.5px;color:var(--muted)}
+#targetMenu .tm-plat{font-size:9px;padding:1px 5px;border-radius:4px;background:rgba(92,208,255,.15);border:1px solid rgba(92,208,255,.4);color:#7fd0ff;text-transform:uppercase;font-weight:700}
+#targetMenu button{background:none;border:0;border-bottom:1px solid rgba(255,255,255,.04);color:var(--ink);padding:9px 12px;text-align:left;display:flex;align-items:center;gap:9px;font-family:var(--f-ui);cursor:pointer;transition:background .12s,color .12s}
+#targetMenu button:last-child{border-bottom:0}
+#targetMenu button:hover,#targetMenu button:focus-visible{background:var(--panel2);color:var(--gold);outline:none}
 
 #pTalents{left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,calc(100% - 2*var(--g)));max-height:88vh}
 .tal-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(90deg,rgba(44,32,18,.9),rgba(24,18,11,.9));border:1px solid #5e4724;border-radius:8px;margin-bottom:12px}
@@ -1039,6 +1051,10 @@ body.touch #pInv,body.touch #pChar{left:50%;right:auto;top:50%;transform:transla
         <a href="javascript:void(0)" id="btnToggleMode" style="color:var(--gold);text-decoration:underline"></a>
         <span style="color:#5e4a2a">·</span>
         <a href="javascript:void(0)" id="btnConfigSupabase" style="color:var(--muted);text-decoration:underline">Configurar Supabase</a>
+      </div>
+      <div id="downloadRow" style="display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <a class="btn sec sm" id="dlWinExe" href="https://github.com/butcher7858/Chronicles-of-Astra/releases/latest/download/Chronicles-of-Astra-win.exe" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:12px">🖥 Descargar Windows (.exe)</a>
+        <a class="btn sec sm" id="dlAndroidApk" href="downloads/Chronicles-of-Astra.apk" download="Chronicles-of-Astra.apk" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:12px">📱 Descargar Android (.apk)</a>
       </div>
       <p class="quote">«Antes de que hubiera reinos hubo un cielo, y el cielo tenía nombre.»</p>
     </section>
