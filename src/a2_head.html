@@ -82,6 +82,9 @@ body.touch .panel>header button{width:36px;height:36px;font-size:20px}
 #actionbar{display:flex;gap:4px;justify-content:center}
 .slot{position:relative;width:var(--slotsz);height:var(--slotsz);flex:none;background:var(--slot);border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;padding:0;box-shadow:inset 0 0 0 1px #000}
 .slot:hover{border-color:var(--gold)}
+.slot.pad-sel{border-color:#7fd0ff;box-shadow:0 0 0 2px rgba(127,208,255,.75),0 0 12px rgba(127,208,255,.5);transform:translateY(-2px)}
+#padCursor{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #7fd0ff;border-radius:50%;box-shadow:0 0 8px rgba(127,208,255,.8),inset 0 0 4px rgba(255,215,0,.6);pointer-events:none;z-index:99995;display:none}
+#padCursor::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--gold)}
 .slot svg{width:64%;height:64%}
 .slot .k{position:absolute;left:3px;top:0;font-size:10px;font-weight:700;color:var(--muted)}
 .slot .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.68);pointer-events:none}
@@ -625,6 +628,9 @@ body.touch #pInv,body.touch #pChar{left:50%;right:auto;top:50%;transform:transla
 /* Ranuras de acción con consumibles */
 .slot{background:linear-gradient(180deg,#1c1610,#0e0b08);border:1px solid #4a361c;border-radius:5px;position:relative;display:flex;align-items:center;justify-content:center;transition:border-color .15s, transform .1s;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .slot:hover{border-color:var(--gold)}
+.slot.pad-sel{border-color:#7fd0ff;box-shadow:0 0 0 2px rgba(127,208,255,.75),0 0 12px rgba(127,208,255,.5);transform:translateY(-2px)}
+#padCursor{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #7fd0ff;border-radius:50%;box-shadow:0 0 8px rgba(127,208,255,.8),inset 0 0 4px rgba(255,215,0,.6);pointer-events:none;z-index:99995;display:none}
+#padCursor::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--gold)}
 .slot.empty-item{opacity:.35}
 .slot .cnt{position:absolute;right:3px;bottom:2px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 0 3px #000, 0 1px 2px #000;pointer-events:none;z-index:2}
 .slot .k{position:absolute;left:3px;top:2px;font-size:9px;color:#d8b87a;font-weight:700;text-shadow:0 1px 2px #000;pointer-events:none;z-index:2}

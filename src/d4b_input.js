@@ -338,7 +338,8 @@ const GAMEPAD={
   active:false,
   profile:'generic',
   prevBtns:[],
-  rStickCooldown:0,
+  barSlot:0,
+  cursor:{x:400,y:300,visible:false,idleT:0},
   navCooldown:0,
   detectProfile(id){
     id=(id||'').toLowerCase();
@@ -379,6 +380,32 @@ function initGamepad(){
     if(b){
       if(GAMEPAD.active){b.textContent='🎮 '+GAMEPAD.labels().name;b.style.display='block'}
       else b.style.display='none';
+    }
+  };
+  const syncBarHighlight=()=>{
+    const bar=$('actionbar');if(!bar)return;
+    const slots=bar.querySelectorAll('.slot');
+    slots.forEach((s,idx)=>s.classList.toggle('pad-sel',GAMEPAD.active&&idx===GAMEPAD.barSlot));
+  };
+  const getCursorEl=()=>{
+    let el=$('padCursor');
+    if(!el&&document.body){
+      el=document.createElement('div');el.id='padCursor';document.body.appendChild(el);
+      GAMEPAD.cursor.x=Math.round(window.innerWidth/2);
+      GAMEPAD.cursor.y=Math.round(window.innerHeight/2);
+    }
+    return el;
+  };
+  const clickAtCursor=(rightClick)=>{
+    const cx=GAMEPAD.cursor.x,cy=GAMEPAD.cursor.y;
+    const el=document.elementFromPoint(cx,cy);
+    if(el&&el.id!=='cv'){el.click();return}
+    if(typeof screenToWorld==='function'&&typeof clickWorld==='function'){
+      const w=screenToWorld(cx,cy);
+      clickWorld(w.x,w.y,!!rightClick);
+      if(rightClick&&P&&P.target&&(P.target.isPlayer||P.target.bot)&&typeof openPlayerTargetMenu==='function'){
+        openPlayerTargetMenu(P.target,cx,cy);
+      }
     }
   };
   window.addEventListener('gamepadconnected',e=>{
@@ -433,13 +460,25 @@ function initGamepad(){
       if(G.padMove&&G.padMove.on){G.padMove=null;G.sprintToggle=false}
     }
 
-    // Stick derecho: cambiar objetivo direccional
-    GAMEPAD.rStickCooldown=Math.max(0,GAMEPAD.rStickCooldown-dt);
+    // Stick derecho: puntero virtual fluido en pantalla
     const rx=ax(2),ry=ax(3);
-    if(GAMEPAD.rStickCooldown<=0&&Math.hypot(rx,ry)>0.65){
-      GAMEPAD.rStickCooldown=0.35;
-      if(typeof cycleTarget==='function')cycleTarget();
+    const rMag=Math.hypot(rx,ry);
+    const curEl=getCursorEl();
+    if(rMag>0.16){
+      const spd=540*dt*Math.min(1,rMag);
+      GAMEPAD.cursor.x=clamp(GAMEPAD.cursor.x+(rx/rMag)*spd,4,window.innerWidth-4);
+      GAMEPAD.cursor.y=clamp(GAMEPAD.cursor.y+(ry/rMag)*spd,4,window.innerHeight-4);
+      GAMEPAD.cursor.visible=true;
+      GAMEPAD.cursor.idleT=0;
+    }else if(GAMEPAD.cursor.visible){
+      GAMEPAD.cursor.idleT+=dt;
+      if(GAMEPAD.cursor.idleT>6)GAMEPAD.cursor.visible=false;
     }
+    if(curEl){
+      curEl.style.display=GAMEPAD.cursor.visible?'block':'none';
+      if(GAMEPAD.cursor.visible){curEl.style.left=GAMEPAD.cursor.x+'px';curEl.style.top=GAMEPAD.cursor.y+'px'}
+    }
+    syncBarHighlight();
 
     // Detectar si hay panel abierto para navegación por menú
     const openP=(typeof PANELS!=='undefined')?PANELS.find(id=>$(id)&&!$(id).hidden):null;
@@ -452,13 +491,15 @@ function initGamepad(){
       else if(openP){closePanel(openP)}
       else if(!P.dead&&typeof dodge==='function'){dodge()}
     }
-    if(just(0)){ // A / Cruz: confirmar en panel o atacar
+    if(just(0)){ // A / Cruz: clic en puntero / confirmar / ataque básico
       if(menuOpen){
         const b=tm.querySelector('button:focus')||tm.querySelector('button');
         if(b)b.click();
       }else if(openP){
         const b=$(openP).querySelector('button:focus')||$(openP).querySelector('button:not([data-close])');
         if(b)b.click();
+      }else if(GAMEPAD.cursor.visible){
+        clickAtCursor(false);
       }else if(!P.dead){
         if(!P.target&&typeof cycleTarget==='function')cycleTarget();
         if(typeof tryUse==='function')tryUse(0);
@@ -477,34 +518,36 @@ function initGamepad(){
         btns[next].focus();
       }
     }else if(!openP&&!menuOpen&&!P.dead){
-      const ltHeld=btn(6);
+      if(just(4)){ // L1 / LB: seleccionar poder anterior en la barra
+        GAMEPAD.barSlot=(GAMEPAD.barSlot+11)%12;
+        syncBarHighlight();
+        if(typeof sfx==='function')sfx('swing');
+      }
+      if(just(5)){ // R1 / RB: seleccionar siguiente poder en la barra
+        GAMEPAD.barSlot=(GAMEPAD.barSlot+1)%12;
+        syncBarHighlight();
+        if(typeof sfx==='function')sfx('swing');
+      }
+      if(just(7)){ // R2 / RT: lanzar poder seleccionado en la barra
+        if(typeof tryUse==='function')tryUse(GAMEPAD.barSlot);
+      }
+      if(just(6)){ // L2 / LT: cambiar objetivo cercano
+        if(typeof cycleTarget==='function')cycleTarget();
+      }
       if(just(2)){ // X / Cuadrado: interactuar o saquear
         if(typeof checkNoticeBoardInteract!=='function'||!checkNoticeBoardInteract())interact();
       }
       if(just(3)){ // Y / Triángulo: montura
         if(typeof toggleMount==='function')toggleMount();
       }
-      if(just(5)){ // RB / R1: cambiar objetivo o slot 5 con LT
-        if(ltHeld){if(typeof tryUse==='function')tryUse(4)}
-        else if(typeof cycleTarget==='function')cycleTarget();
+      if(just(11)){ // R3 (clic stick derecho): menú contextual / clic secundario en puntero
+        clickAtCursor(true);
       }
-      if(just(4)){ // LB / L1: poción rápida o slot 6 con LT
-        if(ltHeld){if(typeof tryUse==='function')tryUse(5)}
-        else if(typeof useQuick==='function')useQuick(0);
-      }
-      if(just(7)){ // RT / R2: habilidad 2 o slot 7 con LT
-        if(typeof tryUse==='function')tryUse(ltHeld?6:1);
-      }
-      if(just(11)){ // R3: alternar zoom
-        G.zoom=G.zoom>1.1?0.75:G.zoom<0.9?1.0:1.25;
-        ZM=G.zoom*(Math.min(vw,vh)<560?0.8:1);
-      }
-      // Cruceta en combate: habilidades rápidas (con LT: slots 8-11)
-      const base=ltHeld?7:1;
-      if(just(12)&&typeof tryUse==='function')tryUse(base+1);
-      if(just(15)&&typeof tryUse==='function')tryUse(base+2);
-      if(just(13)&&typeof tryUse==='function')tryUse(base+3);
-      if(just(14)&&typeof tryUse==='function')tryUse(ltHeld?base:base);
+      // Cruceta: accesos rápidos (pociones / zoom / mochila)
+      if(just(12)&&typeof useQuick==='function')useQuick(0);
+      if(just(13)&&typeof useQuick==='function')useQuick(1);
+      if(just(14)&&typeof togglePanel==='function')togglePanel('pInv');
+      if(just(15)&&typeof togglePanel==='function')togglePanel('pChar');
     }
 
     if(just(8)){ // Select / Back: Mapa
